@@ -1,0 +1,50 @@
+{
+  "id": "shared_ui",
+  "description": "Qt desktop presentation primitives shared by Kcuckoounter and Yodau.",
+  "version": "0.1.0",
+  "cpp_standard": 20,
+  "facade": "qt:qt",
+  "install_artifacts": [
+    "qt:qt"
+  ],
+  "artifacts": [
+    {
+      "id": "qt:qt",
+      "kind": "static_lib",
+      "name": "shared_ui_qt",
+      "root": "app",
+      "owns": [
+        "include",
+        "src"
+      ],
+      "packages": {
+        "qt": [
+          "Core",
+          "Gui",
+          "Widgets"
+        ]
+      }
+    },
+    {
+      "id": "qt_tests:tests",
+      "kind": "qt_app",
+      "name": "shared_ui_qt_tests",
+      "root": "app",
+      "owns": [
+        "tests"
+      ],
+      "entry": "tests/shared_ui_tests.cpp",
+      "dependencies": [
+        "qt:qt"
+      ],
+      "packages": {
+        "qt": [
+          "Test"
+        ]
+      },
+      "tests": {
+        "qttest": true
+      }
+    }
+  ]
+}
