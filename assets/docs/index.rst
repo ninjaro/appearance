@@ -1,21 +1,262 @@
 Shared UI
 =========
 
-Shared UI holds the small Qt desktop presentation primitives that more than one
-application already repeated. It is a utility library, not a framework: it owns
-no windows, widgets, settings, presets or application structure, and it ships
-no fonts, colours or style sheets of its own.
+Shared UI (the ``appearance`` workspace project) is the Qt Widgets presentation
+library behind Appearance: reusable components, the materials they are drawn
+in, and a standalone Studio that exercises them without any host application.
+It provides Qt Widgets components, an Appearance Editor and a separate Studio.
+Qt Quick hosts may open a separate Widgets editor; this is not a QML theme engine.
+No component owns game rules, stream processing or workspace layout.
+
+Hosts own what components mean, when they are available and what a user's
+choice does to application state. Shared UI owns only how supported
+components are presented.
 
 Contents
 --------
 
+``shared_ui/qt/material.hpp``
+    ``platform_profile`` (desktop Qt, desktop KDE, Android) and ``material``
+    (System, Felt, Slate). ``materials_for`` lists what a profile offers —
+    Slate is desktop-only — and ``resolve_material`` degrades a saved choice a
+    profile does not offer to System. ``tokens_for`` returns the colours, faces
+    and radius a material gives components: System reads them from the
+    supplied ``QPalette`` and the platform fonts and installs no style sheet;
+    Felt and Slate use the values of the Kcuckoounter and Yodau kits.
+    ``type_scale`` is 1.25 on Android. ``register_material_fonts`` registers the
+    bundled faces from provider data or an explicit directory, and ``contrast_ratio``/``flatten`` back the
+    Studio's contrast checks.
+
+``shared_ui/qt/presentation.hpp``
+    ``apply_presentation(widget, presentation, surface)`` applies an explicit
+    material, platform profile and optional host context to one widget subtree.
+    Surfaces are window, paper, overlay and instruments; they do not select a
+    host screen or layout. One ``presentation_scope`` is reused per root.
+    Repeated changes replace decoration; they do not accumulate stylesheets.
+    Scope roots are containers, including ``status_strip`` and ``editor_panel``.
+    Owned painted components (action groups, readouts, settings sections and
+    micro-controls) and the Appearance Editor use their ``set_presentation``
+    API and are rejected as scope roots.
+    Their private widgets, including late-created children, remain opaque to
+    ancestor styling. Nested scopes remain independent, including Native previews inside a kit
+    window. Destruction of a root retires its scope; explicitly deleting a scope
+    restores its previous local stylesheet, palette and font, and returns owned
+    components to the enclosing presentation (Native when there is none).
+    Creating a second scope for the same root is rejected.
+
+    ``presentation_for`` and ``material_for`` read the nearest scope. An explicit
+    material argument to ``material_for`` supports decorative variants inside a
+    Native window. ``set_presentation_role`` assigns reusable roles (primary,
+    caption, heading, segmented, canvas, viewport, panel) without changing object
+    names, actions, focus or host state. Roles and late-created children are
+    refreshed after layout; shared components keep control of their internals.
+    Signed-step buttons and numeric figures have dedicated decoration helpers;
+    the host supplies their sign, emphasis and available extent.
+
+    Felt's window, panel, inset, paper and status colours and Slate's window,
+    toolbar, dock and input hierarchy are defined here together with component
+    tokens. ``material_context.felt_surface`` is a host-owned colour, never a
+    palette-selection policy. Optional overlay surface/text/input colours retain
+    a host's coloured controls in an otherwise Native window. The overlay
+    triple is used only when all three colours are valid. A plain Native
+    scope installs no theme stylesheet, follows the current application palette
+    and font, and preserves explicit pre-scope root overrides. It does not set
+    an application-wide palette, font or Qt style. Desktop window treatments
+    are not applied to Android; existing Android components retain their own
+    platform-aware presentation.
+
+``shared_ui/qt/readout_group.hpp``
+    ``readout_group`` presents host-supplied values (label, value, unit,
+    detail, tone, availability) as a metric strip,
+    tiles, or a dense inspector list (Yodau diagnostics; not offered on
+    Android, which falls back to the strip while keeping the request). Labels
+    can be hidden, details shown, and the group marked loading or stale with
+    a host-supplied age; stale is shown by a tag and dashed borders, not
+    colour alone. Unavailable values draw a dash and the host's reason,
+    muted unless the host marks the item negative: a missing observation is
+    not a failure. Every value is a focusable item whose accessible name carries its full label,
+    also when the label is hidden or elided; elided labels keep the full text
+    in a tooltip. The group reports ``QAccessible::Grouping``, lays out
+    right-to-left, and each instance keeps its own presentation state.
+    A value may carry its own freshness when values age independently (two
+    delivery paths of one stream): a value older than its group gets a
+    dashed leading edge and ", stale" in its accessible name. An optional
+    title heads the group and names it. The list variant is an inspector:
+    values and details are plain-text labels, a value with several lines or
+    one that does not fit beside its label wraps below it (the label then
+    wraps across the full row instead of eliding), and
+    ``set_text_selectable`` makes them selectable by mouse and keyboard, the
+    value itself then being the focusable item. ``shown_value`` and
+    ``shown_detail`` report what is drawn. The group grows in height for its
+    width; a host puts it in its own scroll area.
+    ``set_items`` compares every presentation field, including unit, tone and
+    item freshness. An unchanged list does no work. Existing positional cells
+    are reused; unchanged label text retains its selection and focus when
+    another item or a non-text presentation field changes. The host supplies
+    availability and freshness without duplicating item comparison logic.
+
+``shared_ui/qt/status_strip.hpp``
+    ``status_strip`` composes status, preparation progress, a labelled native
+    slider and a trailing label. Classic uses native plain-text labels;
+    Instruments draws explicit ``status_field`` captions, values, secondary
+    continuations and optional ``status_kind`` indicators. The host supplies
+    both the readable/accessibility text and fields; no string is parsed for
+    colons, spaces, units or denominators. An empty field list deliberately
+    draws the supplied plain text, including errors.
+
+    Measurement and placement use the same prospective width. Separators
+    tighten before fields wrap; oversized translated fields wrap without
+    elision. Hidden controls consume no layout space. The original native
+    slider keeps keyboard, focus, accessible-name and range semantics, with
+    its instrument tape mirrored for RTL/inverted presentation. Updates and
+    variant changes retain all child widgets.
+
+    Apply a normal presentation scope to the strip or let it inherit its
+    container. Variant selection does not select a material. Each host owns
+    ranges, values, steps, tick intervals, progress, visibility, commands and
+    clock formatting. There is no game dependency, timer or global theme.
+    Kcuckoounter uses this component for both desktop HUD variants. Its Qt
+    shell hides the trailing clock in Classic; KDE retains its native clock
+    in both variants. The host supplies its chosen table colour to Felt.
+
+``shared_ui/qt/action_group.hpp``
+    ``action_group`` presents host-owned ``QAction`` s as labelled buttons,
+    pills (a Felt/Slate kit form; System keeps native labelled buttons) or a
+    compact form (icon-only where an icon exists, short text otherwise). The
+    host keeps enablement, checked state and shortcuts. Actions that do not
+    fit — and, in the compact form, icon-less ``QAction::LowPriority`` ones —
+    move to a "More actions" menu, so every visible action stays reachable;
+    ``overflow_changed`` reports moves. A host with its own fallback (a
+    crowded slot that opens its controls in a window) sets
+    ``action_overflow::host``: every visible action stays a button and the
+    minimum size is the full extent. One action can be marked primary
+    (Felt's gold Start/Pause, its paper pill). Groups lay out as a row or a
+    column (an edge rail); labelled buttons can show their action's icon;
+    ``set_compact_text`` keeps a short scope beside an icon whose meaning is
+    ambiguous ("All"). Compact buttons show their description on keyboard
+    focus as well as hover, outside the layout. Each button follows its
+    action, is named by its text, takes ``<action name>_button`` as object
+    name, is never narrower than its style draws it, and shows a checked
+    action selected (Felt paper, Slate accent, the platform's own). The kits
+    recolour action icons to the material's text. The group is a
+    ``QAccessible::ToolBar``; touch profiles get 48 dp buttons. System
+    installs no style sheet.
+    Runtime action changes recompute the button form, size hints, parent
+    geometry and overflow without replacing the buttons or host actions.
+    Removing an icon restores text presentation; System uses the action's
+    original icon. Accessibility names continue to follow the full action text.
+
+    ``set_toolbar_style(true)`` supplies flat native toolbar controls with
+    32px desktop/48px Android targets, 20px icons and strong focus. It keeps
+    the existing material and variant. Full ``QAction::text`` names the
+    command; ``iconText`` supplies its short visible text, and ``whatsThis``
+    supplies an accessible description (rich help is converted to plain text).
+    Yodau's real stream cells use this form. Desktop cells use the existing
+    overflow menu; the Android branch explicitly retains inline host overflow
+    policy and touch targets. Desktop fixture tests do not establish device
+    acceptance.
+
+``shared_ui/qt/settings_section.hpp``
+    ``settings_section`` presents host fields using the native Qt form's
+    long-row wrapping. System frames are drawn by the active Qt/KDE style;
+    Felt uses paper and Slate an inspector block. Fields keep their identity,
+    values, enablement and label buddies inside an owned presentation scope.
+    ``add_row`` pairs a label and field; ``add_full_width_row`` spans the form.
+    ``set_fields_expanding`` explicitly chooses expanding inputs or compact
+    controls, otherwise the material supplies its default. Native fonts and
+    spacing follow the active platform style.
+
+    ``set_row_error`` presents only the host's plain-text validation result,
+    with readable material colours, invalid-field decoration and an accessible
+    description. Clearing it restores the previous local stylesheet, tooltip
+    and description; changing material does not discard the error. Repeated
+    identical results do no work. ``set_field_visible`` hides the entire row
+    including any error without changing its value or enablement. The error
+    label is available for stable host metadata. The section reports
+    ``QAccessible::Grouping`` named by its title. Yodau uses it for optional
+    source names and processing-budget controls; uniqueness, file discovery,
+    ranges and processing policy remain entirely in Yodau.
+
+``shared_ui/qt/editor_panel.hpp``
+    ``editor_panel`` is presentation around the host's existing draft widget,
+    with a plain or closable header and a native OK/Cancel footer. Escape,
+    close and buttons emit requests. The component has no settings model,
+    validation, commit, persistence or automatic acceptance behavior.
+
+    ``place_in`` measures the panel against a host-supplied rectangle and
+    alignment. If it cannot fit, it moves the same panel into one owned
+    dialog, preserving the draft and child focus. Repeated calls do not
+    recreate the editor or move it back inline. The footer follows the
+    content's existing tab order in native Qt button order. ``detached`` lets
+    the host supply window metadata; ``dismiss`` hides and retires the window
+    without synchronously discarding the draft. Parent destruction and direct
+    panel deletion reclaim the owned window. Kcuckoounter uses this for its
+    staged card/drawer/sill settings, with its own phase restrictions,
+    card/legend clearance and acceptance/rejection policy. Classic modal and
+    inline fields retain their existing host implementations.
+
+``shared_ui/qt/status_badge.hpp``
+    ``status_badge`` communicates a supplied outcome (positive, negative,
+    warning, progress, neutral, live) with text plus an icon or a dashed edge,
+    never colour alone; ``status_colors_for`` gives each kind's colours, all
+    of which keep 4.5:1 text contrast in every material.
+
+``shared_ui/qt/micro_controls.hpp``
+    ``stepper`` is − value + around a host-bounded number: one tab stop,
+    arrows (mirrored right-to-left), Page and Home/End keys, wheel while
+    focused, ends disabled at the bounds, accessible as a spin box whose value
+    is the shown figure. ``toggle_switch`` is an on/off ``QAbstractButton``;
+    System draws the platform check box, the kits a track and knob. Desktop
+    controls are 26 px and touch controls separate 48 dp targets
+    (``control_extent``). Both can draw on Felt's paper card.
+
+``shared_ui/qt/glyphs.hpp``
+    The generic glyph set (chevron, check, cross, info, warning, plus, minus,
+    more, pause, progress, dot, expand) drawn from one 16-unit stroke set and
+    recoloured per material: ``paint_glyph`` and ``glyph_icon``.
+
+``shared_ui/qt/appearance_model.hpp``
+    ``appearance_model`` holds one host's presets, explicit per-component
+    overrides and their editing lifecycle. The host declares component
+    families (supported), reports whether each is available and visible —
+    neither removes it from the editor — and loads and stores the state.
+    ``choose_preset`` clears available recognized overrides and can be undone; ``dirty``,
+    ``mark_saved`` and ``revert`` back Save and Cancel. Saved values a host or
+    profile does not offer degrade to the preset's choice, are reported by
+    ``fallbacks`` and stay stored until the user picks another; entries for
+    families the host does not declare are kept. Overrides of unavailable
+    families are refused. ``to_variant``/``from_variant`` convert for the
+    host's own storage and ignore malformed values; ``preference_scope`` keeps
+    desktop Qt, desktop KDE and Android selections apart. The model owns no
+    storage and applies nothing.
+
+``shared_ui/qt/appearance_editor.hpp``
+    ``appearance_editor`` is the host-integrated Appearance window over a
+    host's ``appearance_model``: header (who opened it, which profile, what it
+    does not touch), preset cards, the component list with each family's
+    preset/override badge, current variant and visibility, a preview the host
+    builds from real components, the variant cards with "Preset default"
+    first, and an optional host settings panel shown for convenience. Notices
+    cover an undoable preset change, saved choices that fell back, a live
+    trial (Revert/Keep), a trial the host reports unsafe, and a failed save
+    (Copy details/Cancel/Retry). ``commit_style::save_cancel`` gives
+    Reset/Cancel/Try/Save (Kcuckoounter); ``commit_style::dialog`` gives
+    Defaults/Cancel/Apply/OK (Yodau, Chess Tales). The editor only emits
+    ``trial_requested``, ``trial_reverted``, ``save_requested`` and
+    ``finished``; the host stores, applies and answers with ``report_saved``
+    or ``report_save_failed``. Escape reverts a trial or cancels a dialog.
+    Cards and rows are radio buttons (arrow keys, screen readers). Below
+    900 px the columns stack; on the Android profile the editor becomes a
+    phone flow — stacked presets, a component list whose rows open a detail
+    screen with a Back button, and touch-sized Cancel/Apply.
+
 ``shared_ui/qt/fonts.hpp``
-    ``register_fonts`` adds client-supplied font files (asset paths or Qt
-    resources) to the application font database, once per path; empty,
-    missing or unreadable paths are skipped. ``first_family`` returns the first
-    wanted family the database knows, compared case-insensitively, or the
-    platform's general/fixed family. Font database calls belong to the GUI
-    thread after the application object exists.
+    ``register_fonts`` adds font files (asset paths or Qt resources) to the
+    application font database, once per path; empty, missing or unreadable
+    paths are skipped. ``first_family`` returns the first wanted family the
+    database knows, compared case-insensitively, or the platform's
+    general/fixed family. Font database calls belong to the GUI thread after
+    the application object exists.
 
 ``shared_ui/qt/style_sheet.hpp``
     ``apply_style_tokens`` fills ``$name$`` placeholders of a Qt style-sheet
@@ -28,20 +269,172 @@ Contents
 ``shared_ui/qt/icons.hpp``
     ``themed_icon`` returns the first candidate found in the desktop icon
     theme, else a standard pixmap of the application style. Android builds
-    skip theme lookup by design.
+    skip theme lookup by design. ``tinted_icon`` redraws an icon's shape in
+    one colour, so a platform glyph stays visible on a kit's dark surface.
+
+Host consumers
+--------------
+
+Kcuckoounter presents each table slot's Details, Swap, Copy and Copy all —
+``QAction`` s the slot owns, with their checked state, enablement and
+handlers — through ``action_group``: Classic as labelled buttons with icons,
+the Icon rail as a compact column with "All" kept beside its icon, Labelled
+pills with Details as the primary pill, ``action_overflow::host`` so a
+crowded slot keeps opening its own compact window. Its Felt chrome maps to
+the Felt material with the table colour as surface; native chrome maps to
+System, which has no pill form. Yodau's desktop Processing readout dock shows
+three ``readout_group`` inspector sections (active stream, GUI observations,
+effective policy) with per-path freshness and selectable text; its window
+style maps Native to System and Slate to Slate. Both hosts keep their
+commands, data, sampling, persistence, dock and slot layout.
+
+Studio
+------
+
+``appearance_studio`` (``studio/``) is the standalone component Studio. It
+links only the library and feeds stand-in content that follows the hosts'
+actual contracts (the "Sample host" switch); no host code is imported. The
+session sample is Kcuckoounter's Session HUD captions (status, score, pickup
+interval, time) and its slot commands; the stream sample is Yodau's GUI
+observations (input and processed-result delivery, retained summary, policy
+targets) — no decoder, detector or pipeline rates — and its stream-cell
+controls. Captions and checks say which forms a host really uses and which
+are proposals (for example tiles, a stale HUD, status badges for answer
+feedback, or Yodau's stream-cell controls, which Yodau still draws itself).
+The catalogue selects one of the implemented components —
+readout group, action group, settings section, status feedback, stepper and
+switch, and the Appearance editor — and lists proposals without a consumer,
+which are not selectable. The editor page plays two stand-in hosts: one with
+Kcuckoounter's nine desktop families and Classic/Quiet/Felt defaults
+(Save/Try, a convenience panel) and one with Yodau's Native/Slate window
+style and its readout dock (dialog buttons, a hidden Logs family). Its
+previews are the real shared components, and say so where a host still
+draws a choice itself. There Error makes the host fail saves, Stale loads an
+obsolete saved choice and Disabled makes the live trial unsafe.
+The toolbar picks the platform profile and material; the stage shows the real
+component on a synthetic host surface at the chosen available width (a
+360 dp phone frame for the Android simulation, which is labelled as not
+being Android acceptance); the inspector varies the states that component
+has (normal, focused, disabled, and where meaningful loading, stale, error,
+empty), label length (short, long, German), direction, and for the readout
+labels and density. Checks under the stage are computed from the live
+component: WCAG contrast, focus order, elision and overflow, profile
+fallbacks, touch sizes, and whether a KDE profile is actually running under
+KDE.
+
+``appearance_studio --scenario profile=android,material=felt,variant=tiles``
+starts in a given scenario (keys: ``component``, ``profile``, ``material``,
+``variant``, ``actions``, ``sample``, ``state``, ``length``, ``dir``,
+``width``, ``labels``, ``density``), and ``--screenshot out.png`` saves the laid-out window and exits,
+which works under ``QT_QPA_PLATFORM=offscreen``.
+
+Resources
+---------
+
+``assets/brand/fonts`` bundles the Latin subsets used by the materials —
+Archivo and JetBrains Mono (Felt), Noto Sans and DejaVu Sans Mono (Slate) —
+with their licences (SIL OFL 1.1; DejaVu's Bitstream Vera licence). Shared
+check, chevron, stepper, switch and close SVGs are under ``assets/brand``.
+``install_assets`` distributes them under ``share/shared_ui/assets`` with the
+licences. ``material_resource_path`` and default ``register_material_fonts``
+resolve only provider resources: ``:/shared_ui/``, a same-prefix installation,
+then platform shared-data locations. Installed font families take precedence;
+loading a kit must not replace a platform face used by Native windows. The Qt
+artifact declares Core, Gui, Widgets and Svg; SVG image-format support is needed
+for its decorative control assets. A custom SDK prefix must expose its
+``share`` directory through ``XDG_DATA_DIRS`` on Linux, or supply an explicit
+provider font directory to ``register_material_fonts``. Hosts do not maintain
+copies. Missing fonts fall back to platform families; failed loads can be retried.
+The data must accompany the provider in an installed distribution; a static
+library alone does not contain these assets. No package-publication or device
+acceptance is implied by a developer build. Card sets, logos, stream media and
+other domain content remain host-owned.
 
 Boundary
 --------
 
-Clients keep their palettes, materials, component choices, saved presentation
-preferences, bundled font files and licences. A function belongs here only
-after at least two applications use it with the same semantics; code that one
-application needs stays in that application.
+Hosts keep their domain state, the decision which components, variants and
+materials they support, and their own appearance preferences and storage.
+Components never infer permissions or invent values: what exists, whether it
+is fresh and whether it may be shown comes from the host. Extraction follows
+real host demand; a single real host or independent component-test benefit
+can justify it, the Studio alone cannot.
 
 Packaging
 ---------
 
 The installed ``shared_ui`` package exports ``shared_ui::qt__qt``, a static
-library linking Qt Core, Gui and Widgets. The QtTest target is separate and is
-not required by consumers. Package configuration is generated from the authored
-artifact manifest.
+library linking Qt Core, Gui and Widgets. The Studio and the QtTest target are
+separate executables and are not required by consumers. Package configuration
+is generated from the authored artifact manifest.
+
+Configuration and lifecycle contracts
+-------------------------------------
+
+A platform profile constrains presentation. System uses the actual Qt style and
+palette, including a KDE-provided Qt style when installed; selecting the KDE
+profile alone does not install KDE integration. Felt and Slate remain distinct
+materials. ``material_context.felt_surface`` accepts a host-selected table colour
+and derives Felt's panel and readable text without changing domain behaviour.
+Pass the same context to the related components.
+
+Families declare supported options; availability and visibility are independent.
+``appearance_option.support`` constrains profiles and materials. The typed
+``readout_variant_support`` and ``action_variant_support`` helpers are also used
+by the actual widgets. Incompatible cards are disabled; runtime widgets retain
+their requested variant and resolve a supported presentation. Hosts must use
+these constraints when declaring those options, rather than infer compatibility
+from family availability.
+
+An optional family with ``family_role::material`` declares System/Felt/Slate
+using their ``material_id`` values. There may be one such family. Presets include
+its choice alongside component choices; explicit overrides use the same state
+map. Without this family the host supplies the material. The resolved preset
+must be supported on the profile; unavailable or unknown raw selections remain
+stored and reported as fallbacks. A material override may make a saved variant
+unavailable; a safe available variant is shown without rewriting the saved one.
+Choosing a preset or resetting clears only recognized, currently available
+overrides. Explicitly choosing an option or its preset default replaces that
+family's retained choice. Undo restores the complete pre-preset state.
+The host stores each profile separately using ``preference_scope``.
+
+``save_requested(id, state)`` submits an immutable snapshot. Reply with the same
+editor-local ID using ``report_saved(id)`` or ``report_save_failed(id, ...)``.
+The host persists and applies that exact snapshot, with a receiver lifetime safe
+for asynchronous completion. Only one save is outstanding; repeated Save/Apply
+is refused, but editing remains possible. An acknowledgment changes the saved
+baseline, never newer edits. OK closes only if no newer edits remain. Stale
+replies are ignored. A failed save keeps edits, restores any live trial, and
+permits retry. Closing/Cancel while a save is outstanding is refused until the
+host reports its outcome; destroying a parent does not cancel host-owned I/O.
+Keep one model per host storage scope and await the pending outcome before
+loading a different scope into it.
+
+A trial is reverted on Cancel, Escape, hiding, closing, destruction, model
+retirement, loss of trial permission or save failure. A successful save ends the
+trial because the host has accepted and applied the submitted state. Trial
+reversion restores the host's last accepted look, not arbitrary newer edits.
+Hosts must connect rollback with a lifetime that outlives the editor.
+
+A preview factory returns a new unparented widget (ownership transfers to the
+editor) or reuses its current preview. Widgets owned elsewhere and parent cycles
+are refused. Model, profile, material, palette and style changes invalidate the
+preview; call ``invalidate_preview()`` when relevant host state changes.
+``set_host_panel`` likewise takes ownership of an unparented widget; replacement
+or removal deletes it. Hosts retain domain responsibility, not widget ownership.
+These widgets are only edited on the GUI thread.
+
+Validation boundary
+-------------------
+
+The library, Studio and Qt tests are separate artifacts. The visitor root builds
+only the library and mandatory production dependencies; developer artifacts use
+the independent generated graph. The installed target exposes Qt Core, Gui and
+Widgets and its owned public headers, never Studio or QtTest dependencies.
+
+Desktop Qt offscreen tests exercise interactions, palette/font changes, RTL,
+focus, disabled states and logical DPR rendering. Android is a touch-profile
+simulation, not device acceptance. Native KDE, platform screen readers, physical
+high-DPI displays, Android lifecycle and actual host persistence remain separate
+integration acceptance. Existing application visual variants are not retired by
+this library's limited component catalogue.

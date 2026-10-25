@@ -4,12 +4,12 @@
 
 namespace shared_ui::qt {
 void register_fonts(const QStringList& paths) {
-    static QSet<QString> attempted;
+    static QSet<QString> registered;
     for (const QString& path : paths) {
-        if (path.isEmpty() || attempted.contains(path))
+        if (path.isEmpty() || registered.contains(path))
             continue;
-        attempted.insert(path);
-        QFontDatabase::addApplicationFont(path);
+        if (QFontDatabase::addApplicationFont(path) >= 0)
+            registered.insert(path);
     }
 }
 

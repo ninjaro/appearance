@@ -9,6 +9,18 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+if (CMAKE_CXX_STANDARD EQUAL 26 AND CMAKE_VERSION VERSION_LESS 3.25)
+    message(FATAL_ERROR "Ecosystem experimental C++26 requires CMake 3.25 or newer.")
+endif ()
+if (NOT "cxx_std_20" IN_LIST CMAKE_CXX_COMPILE_FEATURES)
+    message(FATAL_ERROR "Ecosystem requires C++20; ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION} does not advertise it. Select a supported compiler or change manifest.cpp_standard after checking project requirements.")
+endif ()
+if (CMAKE_CXX_STANDARD EQUAL 26)
+    message(WARNING "Ecosystem: C++26 is experimental; compiler and standard-library feature support must be verified by the project.")
+endif ()
+set(ECOSYSTEM_RESOLVED_CXX_STANDARD ${CMAKE_CXX_STANDARD} CACHE INTERNAL "Resolved C++ standard" FORCE)
+set(ECOSYSTEM_RESOLVED_CXX_COMPILER "${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}" CACHE INTERNAL "Resolved C++ compiler" FORCE)
+
 include(GNUInstallDirs)
 
 if (NOT CMAKE_BUILD_TYPE)
@@ -20,8 +32,10 @@ set(QT_DEFAULT_MAJOR_VERSION 6)
 find_package(Qt6 6.0 CONFIG REQUIRED COMPONENTS
         Core
         Gui
+        Svg
         Widgets
 )
+set(ECOSYSTEM_RESOLVED_QT_VERSION "${Qt6_VERSION}" CACHE INTERNAL "Resolved Qt version" FORCE)
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
@@ -370,22 +384,83 @@ endif ()
             VERBATIM
     )
 endfunction()
+function(ecosystem_embed_assets target_name)
+    if (COMMAND qt_add_resources)
+        _ecosystem_runtime_asset_files("${CMAKE_CURRENT_SOURCE_DIR}/assets" ecosystem_asset_files)
+        if (ecosystem_asset_files)
+            qt_add_resources(${target_name} "shared_ui_assets"
+                    PREFIX "/shared_ui"
+                    BASE "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+                    FILES ${ecosystem_asset_files}
+            )
+        endif ()
+    endif ()
+endfunction()
 
+_ecosystem_runtime_asset_files("${CMAKE_CURRENT_SOURCE_DIR}/assets" ecosystem_install_assets)
+foreach (source IN LISTS ecosystem_install_assets)
+    file(RELATIVE_PATH relative "${CMAKE_CURRENT_SOURCE_DIR}/assets" "${source}")
+    get_filename_component(parent "${relative}" DIRECTORY)
+    get_filename_component(name "${source}" NAME)
+    get_filename_component(real_source "${source}" REALPATH)
+    install(
+            FILES "${real_source}"
+            DESTINATION "${CMAKE_INSTALL_DATADIR}/shared_ui/assets/${parent}"
+            RENAME "${name}"
+    )
+endforeach ()
 
 
 set(SHARED_UI_QT_QT_HEADERS
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/action_group.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/appearance_editor.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/appearance_model.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/editor_panel.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/fonts.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/glyphs.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/icons.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/material.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/micro_controls.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/presentation.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/readout_group.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/settings_section.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/status_badge.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/status_strip.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/style_sheet.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/material_styles.hpp
 )
 set(SHARED_UI_QT_QT_SOURCES
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/action_group.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/appearance_editor.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/appearance_model.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/editor_panel.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/fonts.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/glyphs.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/icons.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/material.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/micro_controls.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/presentation.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/readout_group.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/settings_section.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/status_badge.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/status_strip.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/style_sheet.cpp
 )
 set(SHARED_UI_QT_QT_RUNTIME_SOURCES
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/action_group.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/appearance_editor.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/appearance_model.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/editor_panel.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/fonts.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/glyphs.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/icons.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/material.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/micro_controls.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/presentation.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/readout_group.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/settings_section.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/status_badge.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/status_strip.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/style_sheet.cpp
 )
 add_library(qt__qt STATIC
@@ -397,13 +472,13 @@ target_compile_features(qt__qt PUBLIC cxx_std_20)
 
 target_include_directories(qt__qt PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/app/include>"
-    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/app/tests/include>"
     "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
 )
 
 target_link_libraries(qt__qt PUBLIC
     Qt6::Core
     Qt6::Gui
+    Qt6::Svg
     Qt6::Widgets
 )
 
@@ -467,7 +542,35 @@ install(TARGETS qt__qt EXPORT shared_uiTargets
         ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/fonts.hpp ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/icons.hpp ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/style_sheet.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/action_group.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/appearance_editor.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/appearance_model.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/editor_panel.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/fonts.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/glyphs.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/icons.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/material.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/micro_controls.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/presentation.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/readout_group.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/settings_section.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/status_badge.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/status_strip.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/style_sheet.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 include(CMakePackageConfigHelpers)
 set(_shared_ui_package_dir "${CMAKE_CURRENT_BINARY_DIR}/shared_ui-package")
@@ -483,6 +586,7 @@ set(QT_DEFAULT_MAJOR_VERSION 6)
 find_package(Qt6 6.0 CONFIG REQUIRED COMPONENTS
         Core
         Gui
+        Svg
         Widgets
 )
 
@@ -501,4 +605,3 @@ install(EXPORT shared_uiTargets NAMESPACE shared_ui::
 install(FILES "${_shared_ui_package_dir}/shared_uiConfig.cmake"
               "${_shared_ui_package_dir}/shared_uiConfigVersion.cmake"
         DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/shared_ui")
-

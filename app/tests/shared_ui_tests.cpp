@@ -70,9 +70,10 @@ void shared_ui_tests::colors_mix_and_format_for_style_sheets() {
 
 void shared_ui_tests::fonts_skip_missing_files_and_fall_back() {
     const QStringList before = QFontDatabase::families();
-    shared_ui::qt::register_fonts({ QString(),
-                                    QStringLiteral(":/missing/font.ttf"),
-                                    QStringLiteral(":/missing/font.ttf") });
+    shared_ui::qt::register_fonts(
+        { QString(), QStringLiteral(":/missing/font.ttf"),
+          QStringLiteral(":/missing/font.ttf") }
+    );
     QCOMPARE(QFontDatabase::families(), before);
     QCOMPARE(
         shared_ui::qt::first_family(
@@ -86,7 +87,7 @@ void shared_ui_tests::fonts_pick_first_known_family() {
     const QStringList families = QFontDatabase::families();
     if (families.isEmpty())
         QSKIP("The platform font database lists no families");
-    const QString known = families.constFirst();
+    const QString& known = families.constFirst();
     QCOMPARE(
         shared_ui::qt::first_family(
             { QStringLiteral("No Such Family 7f3c"), known.toUpper(), known },

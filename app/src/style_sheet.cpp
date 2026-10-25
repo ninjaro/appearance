@@ -39,9 +39,8 @@ apply_style_tokens(const QString& sheet, const QList<style_token>& tokens) {
 }
 
 QColor mix_colors(const QColor& from, const QColor& to, const qreal amount) {
-    const auto channel = [amount](int a, int b) {
-        return static_cast<int>(a + (b - a) * amount + 0.5);
-    };
+    const auto channel
+        = [amount](int a, int b) { return qRound(a + (b - a) * amount); };
     return { channel(from.red(), to.red()), channel(from.green(), to.green()),
              channel(from.blue(), to.blue()) };
 }

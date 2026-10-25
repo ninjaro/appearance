@@ -1,6 +1,6 @@
 {
   "id": "shared_ui",
-  "description": "Qt desktop presentation primitives shared by Kcuckoounter and Yodau.",
+  "description": "Qt Widgets Appearance components, materials and the standalone Studio, shared by Kcuckoounter and Yodau.",
   "version": "0.1.0",
   "cpp_standard": 20,
   "facade": "qt:qt",
@@ -16,6 +16,28 @@
       "owns": [
         "include",
         "src"
+      ],
+      "packages": {
+        "qt": [
+          "Core",
+          "Gui",
+          "Widgets",
+          "Svg"
+        ]
+      }
+    },
+    {
+      "id": "studio:app",
+      "kind": "qt_app",
+      "name": "appearance_studio",
+      "root": "studio",
+      "owns": [
+        "include",
+        "src"
+      ],
+      "entry": "src/main.cpp",
+      "dependencies": [
+        "qt:qt"
       ],
       "packages": {
         "qt": [
@@ -46,5 +68,6 @@
         "qttest": true
       }
     }
-  ]
+  ],
+  "install_assets": true
 }
