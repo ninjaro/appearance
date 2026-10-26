@@ -413,6 +413,8 @@ endforeach ()
 
 set(SHARED_UI_QT_QT_HEADERS
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/action_group.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/adaptive_surface.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/answer_panel.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/appearance_editor.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/appearance_model.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/editor_panel.hpp
@@ -427,10 +429,14 @@ set(SHARED_UI_QT_QT_HEADERS
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/status_badge.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/status_strip.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/style_sheet.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/toolbar_presentation.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/material_styles.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/toolbar_presentation_p.hpp
 )
 set(SHARED_UI_QT_QT_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/action_group.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/adaptive_surface.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/answer_panel.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/appearance_editor.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/appearance_model.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/editor_panel.cpp
@@ -445,9 +451,12 @@ set(SHARED_UI_QT_QT_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/status_badge.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/status_strip.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/style_sheet.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/toolbar_presentation.cpp
 )
 set(SHARED_UI_QT_QT_RUNTIME_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/action_group.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/adaptive_surface.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/answer_panel.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/appearance_editor.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/appearance_model.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/editor_panel.cpp
@@ -462,6 +471,7 @@ set(SHARED_UI_QT_QT_RUNTIME_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/status_badge.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/status_strip.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/style_sheet.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/toolbar_presentation.cpp
 )
 add_library(qt__qt STATIC
     ${SHARED_UI_QT_QT_HEADERS}
@@ -544,6 +554,10 @@ install(TARGETS qt__qt EXPORT shared_uiTargets
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/action_group.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/adaptive_surface.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/answer_panel.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/appearance_editor.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/appearance_model.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
@@ -571,6 +585,8 @@ install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/status_badge.
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/status_strip.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/style_sheet.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/toolbar_presentation.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 include(CMakePackageConfigHelpers)
 set(_shared_ui_package_dir "${CMAKE_CURRENT_BINARY_DIR}/shared_ui-package")

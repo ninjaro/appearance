@@ -5,6 +5,7 @@
 
 #include <QAccessible>
 #include <QAccessibleWidget>
+#include <QBoxLayout>
 #include <QEvent>
 #include <QFormLayout>
 #include <QLabel>
@@ -15,6 +16,18 @@
 
 namespace shared_ui::qt {
 namespace {
+    void touch_height(QWidget& widget, bool touch) {
+        constexpr auto key = "appearance_touch_minimum_height";
+        if (touch) {
+            if (!widget.property(key).isValid())
+                widget.setProperty(key, widget.minimumHeight());
+            widget.setMinimumHeight(std::max(48, widget.property(key).toInt()));
+        } else if (widget.property(key).isValid()) {
+            widget.setMinimumHeight(widget.property(key).toInt());
+            widget.setProperty(key, {});
+        }
+    }
+
     QAccessibleInterface* section_factory(const QString& key, QObject* object) {
         if (key == QLatin1String("shared_ui::qt::settings_section"))
             if (auto* widget = qobject_cast<QWidget*>(object))
@@ -72,6 +85,29 @@ int settings_section::add_row(const QString& text, QWidget* field) {
 
 int settings_section::add_full_width_row(QWidget* field) {
     return append_row({}, field, true);
+}
+
+int settings_section::add_inline_row(
+    const QString& text, const QList<QWidget*>& fields
+) {
+    auto* area = new QWidget;
+    auto* row = new QBoxLayout(QBoxLayout::LeftToRight, area);
+    row->setContentsMargins(0, 0, 0, 0);
+    for (auto* field : fields)
+        row->addWidget(field);
+    if (!fields.isEmpty())
+        area->setFocusProxy(fields.constFirst());
+    row->addStretch();
+    compounds_.append(area);
+    return append_row(text, area, text.isEmpty());
+}
+
+QLabel* settings_section::add_message(const QString& text) {
+    auto* message = new QLabel(text);
+    message->setTextFormat(Qt::PlainText);
+    message->setWordWrap(true);
+    add_full_width_row(message);
+    return message;
 }
 
 int settings_section::append_row(
@@ -297,7 +333,26 @@ void settings_section::restyle() {
         r.label->setMinimumHeight(
             profile_ == platform_profile::android ? 48 : 0
         );
+        if (!qobject_cast<QLabel*>(r.field))
+            touch_height(*r.field, profile_ == platform_profile::android);
     }
+    for (auto* area : compounds_) {
+        qobject_cast<QBoxLayout*>(area->layout())
+            ->setDirection(
+                profile_ == platform_profile::android ? QBoxLayout::TopToBottom
+                                                      : QBoxLayout::LeftToRight
+            );
+        const auto children = area->findChildren<QWidget*>(
+            QString(), Qt::FindDirectChildrenOnly
+        );
+        for (auto* child : children)
+            if (!qobject_cast<QLabel*>(child))
+                touch_height(*child, profile_ == platform_profile::android);
+    }
+    form_->setRowWrapPolicy(
+        profile_ == platform_profile::android ? QFormLayout::WrapAllRows
+                                              : QFormLayout::WrapLongRows
+    );
     footnote_->setFont(small);
     ink(footnote_, muted);
     form_->setFieldGrowthPolicy(

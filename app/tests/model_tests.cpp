@@ -165,6 +165,21 @@ void shared_ui_tests::appearance_obsolete_choice_is_kept() {
     QVERIFY(!model.dirty());
     model.set_override(QStringLiteral("actions"), QStringLiteral("pills"));
     QCOMPARE(model.fallbacks().size(), 1);
+    model.load(
+        { QStringLiteral("classic"),
+          { { QStringLiteral("actions"), QString() } } }
+    );
+    QVERIFY(model.is_override(QStringLiteral("actions")));
+    QCOMPARE(model.fallbacks().size(), 1);
+    QCOMPARE(model.fallbacks().front().family, QStringLiteral("actions"));
+    QVERIFY(model.fallbacks().front().saved.isEmpty());
+    QVERIFY(model.state().overrides.contains(QStringLiteral("actions")));
+    model.load({ QString(), {} });
+    QCOMPARE(model.fallbacks().size(), 1);
+    QVERIFY(model.fallbacks().front().family.isEmpty());
+    QVERIFY(model.fallbacks().front().saved.isEmpty());
+    QCOMPARE(model.fallbacks().front().shown, QStringLiteral("classic"));
+    QVERIFY(!model.dirty());
 }
 
 void shared_ui_tests::appearance_keeps_foreign_entries() {

@@ -1,4 +1,5 @@
 #include "shared_ui/qt/editor_panel.hpp"
+#include "shared_ui/qt/adaptive_surface.hpp"
 
 #include "shared_ui/qt/material.hpp"
 #include "shared_ui/qt/presentation.hpp"
@@ -7,6 +8,7 @@
 #include <QDialogButtonBox>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QScrollArea>
 #include <QShortcut>
 #include <QStyle>
 #include <QToolButton>
@@ -86,13 +88,22 @@ void editor_panel::set_content(QWidget* content) {
     if (content_ == content)
         return;
     if (content_) {
-        column_->removeWidget(content_);
+        if (scroll_) {
+            (void)scroll_->takeWidget();
+            content_->setParent(
+                this
+            ); // retain ownership until deferred deletion
+        } else
+            column_->removeWidget(content_);
         content_->hide();
         content_->deleteLater();
     }
     content_ = content;
     if (content) {
-        column_->insertWidget(1, content);
+        if (scroll_)
+            scroll_->setWidget(content);
+        else
+            column_->insertWidget(1, content);
         // Fields are created by the host after our footer. Keep their own
         // focus chain intact, then append the footer in its native Qt order.
         QList<QWidget*> footer;
@@ -116,58 +127,62 @@ void editor_panel::set_content(QWidget* content) {
     }
 }
 
-QDialog* editor_panel::detached_window() const { return window_; }
+void editor_panel::set_scrollable(bool enabled) {
+    if (enabled == (scroll_ != nullptr))
+        return;
+    const QPointer<QWidget> focus = focusWidget();
+    if (enabled) {
+        if (content_)
+            column_->removeWidget(content_);
+        scroll_ = new QScrollArea(this);
+        scroll_->setFrameShape(QFrame::NoFrame);
+        scroll_->setWidgetResizable(true);
+        column_->insertWidget(1, scroll_, 1);
+        if (content_)
+            scroll_->setWidget(content_);
+    } else {
+        auto* old = scroll_;
+        scroll_ = nullptr;
+        if (content_) {
+            (void)old->takeWidget();
+            column_->insertWidget(1, content_);
+            content_->show();
+        }
+        delete old;
+    }
+    if (focus)
+        focus->setFocus(Qt::OtherFocusReason);
+}
+
+editor_panel::~editor_panel() { delete hosting_.data(); }
+
+QDialog* editor_panel::detached_window() const {
+    return hosting_ ? hosting_->window() : nullptr;
+}
 
 void editor_panel::place_in(
     const QRect& available, const Qt::Alignment alignment
 ) {
-    if (window_)
-        return;
-    ensurePolished();
-    const QSize needed = sizeHint().expandedTo(minimumSizeHint());
-    if (needed.width() > available.width()
-        || needed.height() > available.height()) {
-        QPointer<QWidget> focused = focusWidget();
-        auto* window = new QDialog(home_);
-        window_ = window;
-        window->setWindowTitle(windowTitle());
-        auto* layout = new QVBoxLayout(window);
-        layout->addWidget(this);
-        connect(
-            window, &QDialog::rejected, this, &editor_panel::cancel_requested
+    if (!hosting_) {
+        hosting_ = new adaptive_surface(
+            home_ ? *home_ : *this, *this, surface_overflow::window
         );
-        // Also reclaim an unparented window if its panel is deleted directly.
-        // deleteLater is safe when destruction comes from that same window.
-        connect(this, &QObject::destroyed, window, &QObject::deleteLater);
-        const QPointer<editor_panel> lifetime(this);
-        emit detached(window);
-        if (!lifetime || !window_)
-            return;
-        show();
-        if (!lifetime || !window_)
-            return;
-        window->show();
-        if (focused)
-            focused->setFocus(Qt::OtherFocusReason);
-        return;
+        connect(
+            hosting_, &adaptive_surface::opened, this, &editor_panel::detached
+        );
+        connect(
+            hosting_, &adaptive_surface::closed, this,
+            &editor_panel::cancel_requested
+        );
     }
-    setGeometry(
-        QStyle::alignedRect(layoutDirection(), alignment, needed, available)
-    );
-    show();
-    raise();
+    hosting_->set_window_title(windowTitle());
+    hosting_->set_preferred_focus(focusWidget());
+    hosting_->place_in(available, true, true, alignment);
 }
 
 void editor_panel::dismiss() {
-    const QPointer<QDialog> window = window_;
-    window_ = nullptr;
-    if (window)
-        disconnect(window, nullptr, this, nullptr);
+    if (hosting_)
+        hosting_->dismiss();
     hide();
-    if (window) {
-        window->close();
-        if (window)
-            window->deleteLater();
-    }
 }
 } // namespace shared_ui::qt

@@ -1359,17 +1359,19 @@ void appearance_editor::rebuild_notices() {
     if (!trial_.unavailable.isEmpty())
         add(status_kind::neutral, {}, trial_.unavailable);
     if (const auto change = model_->last_preset_change();
-        change && !change->cleared.isEmpty())
-        add(status_kind::neutral, {},
-            (change->cleared.size() == 1
-                 ? tr("%1 applied. 1 override cleared: %2.")
-                 : tr("%1 applied. %3 overrides cleared: %2."))
-                .arg(
-                    preset_label(change->to),
-                    change->cleared.join(QStringLiteral(", "))
-                )
-                .arg(change->cleared.size()),
+        change && !change->cleared.isEmpty()) {
+        auto message = (change->cleared.size() == 1
+                            ? tr("%1 applied. 1 override cleared: %2.")
+                            : tr("%1 applied. %3 overrides cleared: %2."))
+                           .arg(
+                               preset_label(change->to),
+                               change->cleared.join(QStringLiteral(", "))
+                           );
+        if (change->cleared.size() != 1)
+            message = message.arg(change->cleared.size());
+        add(status_kind::neutral, {}, message,
             { { tr("Undo"), [this] { model_->undo_preset(); } } });
+    }
     for (const appearance_fallback& f : model_->fallbacks()) {
         if (f.family.isEmpty())
             add(status_kind::warning, {},

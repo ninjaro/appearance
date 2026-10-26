@@ -3,10 +3,12 @@
 
 #include "shared_ui/qt/material.hpp"
 
+#include <QAbstractButton>
 #include <QList>
 #include <QString>
 #include <QWidget>
 #include <optional>
+#include <type_traits>
 
 class QFormLayout;
 class QStyleOptionGroupBox;
@@ -17,7 +19,7 @@ namespace shared_ui::qt {
 // card or a Slate inspector block. The host supplies the fields and decides
 // ranges and validity; the section shows the errors it is given, as text
 // under the row and in the field's accessible description.
-class settings_section final : public QWidget {
+class settings_section : public QWidget {
     Q_OBJECT
 public:
     explicit settings_section(
@@ -33,6 +35,33 @@ public:
     int add_row(const QString& text, QWidget* field);
     // An unlabelled spanning row, sharing the same error/visibility contract.
     int add_full_width_row(QWidget* field);
+
+    // Construct a concrete native control, identify it and place its label.
+    // No schema, ranges, values, options, validation or command binding.
+    // Button controls carry their own caption in a spanning row.
+    template <typename Control>
+    Control* add_control(
+        const QString& caption, const QString& identity,
+        const QString& help = {}
+    ) {
+        auto* control = new Control;
+        control->setObjectName(identity);
+        control->setAccessibleName(caption);
+        control->setToolTip(help);
+        control->setAccessibleDescription(help);
+        if constexpr (std::is_base_of_v<QAbstractButton, Control>) {
+            control->setText(caption);
+            add_full_width_row(control);
+        } else
+            add_row(caption, control);
+        return control;
+    }
+
+    // Compound fields share wrapping, visibility and validation with other
+    // rows. Touch profiles arrange these existing controls vertically.
+    int add_inline_row(const QString& text, const QList<QWidget*>& fields);
+    // Plain, wrapping guidance supplied by the host; never parses validation.
+    [[nodiscard]] QLabel* add_message(const QString& text = {});
 
     [[nodiscard]] int row_count() const {
         return static_cast<int>(rows_.size());
@@ -91,6 +120,7 @@ private:
     QFormLayout* form_ = nullptr;
     std::optional<bool> expanding_;
     QList<row> rows_;
+    QList<QWidget*> compounds_;
     material material_ = material::system;
     platform_profile profile_ = platform_profile::desktop_qt;
     material_tokens tokens_;

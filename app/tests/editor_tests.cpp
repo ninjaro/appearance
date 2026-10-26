@@ -5,6 +5,7 @@
 #include <QAccessible>
 #include <QLabel>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QSignalSpy>
 #include <QtTest>
 
@@ -151,6 +152,7 @@ void shared_ui_tests::editor_cards_edit_overrides() {
 }
 
 void shared_ui_tests::editor_preset_change_offers_undo() {
+    QTest::failOnWarning(QRegularExpression(QStringLiteral("QString::arg:.*")));
     editor_host host;
     QTest::mouseClick(host.editor->preset_buttons()[0], Qt::LeftButton);
     QCOMPARE(host.model.preset(), s("classic"));

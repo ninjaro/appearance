@@ -265,11 +265,12 @@ int appearance_model::override_count() const {
 
 QList<appearance_fallback> appearance_model::fallbacks() const {
     QList<appearance_fallback> out;
-    if (!state_.preset.isEmpty() && !preset_available(state_.preset))
+    if ((!state_.preset.isEmpty() || !presets_.isEmpty())
+        && !preset_available(state_.preset))
         out.append({ {}, state_.preset, preset() });
     for (const component_family& f : families_) {
         const QString chosen = state_.overrides.value(f.id);
-        if (!chosen.isEmpty() && !offers(f.id, chosen))
+        if (state_.overrides.contains(f.id) && !offers(f.id, chosen))
             out.append({ f.id, chosen, effective(f.id) });
     }
     return out;

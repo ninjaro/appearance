@@ -8,9 +8,11 @@ class QDialog;
 class QDialogButtonBox;
 class QLabel;
 class QToolButton;
+class QScrollArea;
 class QVBoxLayout;
 
 namespace shared_ui::qt {
+class adaptive_surface;
 enum class editor_header { plain, closable };
 
 // Presentation for a host-owned draft. OK/Cancel/Escape only emit requests;
@@ -20,10 +22,14 @@ class editor_panel final : public QFrame {
     Q_OBJECT
 public:
     explicit editor_panel(QWidget* parent = nullptr);
+    ~editor_panel() override;
     void set_heading(const QString& text, const QString& help = {});
     void set_header_style(editor_header style);
     // Takes widget ownership. Replacing content deletes the old widget later.
     void set_content(QWidget* content);
+    // The same draft and footer, with only the body scrolling. Toggling this
+    // never replaces the draft or changes accept/cancel policy.
+    void set_scrollable(bool enabled);
 
     [[nodiscard]] QWidget* content() const { return content_; }
 
@@ -55,12 +61,13 @@ signals:
 private:
     QPointer<QWidget> home_;
     QPointer<QWidget> content_;
-    QPointer<QDialog> window_;
+    QPointer<adaptive_surface> hosting_;
     QVBoxLayout* column_;
     QFrame* header_;
     QLabel* heading_;
     QToolButton* close_;
     QDialogButtonBox* buttons_;
+    QScrollArea* scroll_ = nullptr;
     QMargins native_margins_;
     int native_spacing_;
 };

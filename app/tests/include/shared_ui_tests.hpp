@@ -7,6 +7,20 @@ class shared_ui_tests final : public QObject {
     Q_OBJECT
 private slots:
     static void fonts_load_provider_data_and_retry();
+    static void adaptive_surface_preserves_content_and_permissions();
+    static void adaptive_surface_repeated_layout_and_scopes();
+    static void adaptive_surface_teardown_is_safe();
+    static void settings_compound_rows_follow_profile();
+    static void editor_scroll_retains_draft_and_footer();
+    static void answer_panel_composes_host_widgets();
+    static void answer_panel_preserves_exact_editors_and_focus();
+    static void answer_panel_feedback_is_presentation_only();
+    static void answer_panel_replaces_and_owns_editors();
+    static void native_toolbar_keeps_native_ownership();
+    static void native_toolbar_tracks_action_changes();
+    static void native_toolbar_restores_system_and_glyphs();
+    static void native_toolbar_lifetimes_are_bounded();
+
     static void appearance_filters_materials_and_variants();
     static void appearance_preserves_unavailable_choices();
     static void editor_correlates_asynchronous_saves();

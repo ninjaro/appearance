@@ -33,7 +33,7 @@ Contents
     Surfaces are window, paper, overlay and instruments; they do not select a
     host screen or layout. One ``presentation_scope`` is reused per root.
     Repeated changes replace decoration; they do not accumulate stylesheets.
-    Scope roots are containers, including ``status_strip`` and ``editor_panel``.
+    Scope roots are containers, including ``status_strip``, ``answer_panel`` and ``editor_panel``.
     Owned painted components (action groups, readouts, settings sections and
     micro-controls) and the Appearance Editor use their ``set_presentation``
     API and are rejected as scope roots.
@@ -156,6 +156,54 @@ Contents
     policy and touch targets. Desktop fixture tests do not establish device
     acceptance.
 
+``shared_ui/qt/toolbar_presentation.hpp``
+    ``set_toolbar_presentation`` decorates an existing QToolBar or KToolBar in
+    place. Qt retains docking, orientation, overflow, action order, menus and
+    button lifetimes. The host supplies labelled/compact presentation and an
+    optional primary QAction, which retains its label and receives the material's
+    primary decoration. Custom QWidgetAction contents remain host-owned.
+
+    Action changes, additions and removals refresh the native buttons without
+    replacing actions or changing shortcuts. Compact icon buttons expose their
+    descriptions on keyboard focus without expanding the toolbar. An icon-less
+    action keeps its text. The existing presentation scope supplies material,
+    palette and font changes; returning to System restores the action's original
+    icon and the toolbar's native icon size. Unconfigured toolbars are untouched.
+
+    ``set_toolbar_icon`` optionally supplies an explicit play/pause glyph for a
+    kit's primary action. It never parses translated text or modifies the
+    QAction's source icon, so native menus retain their icons. The host owns
+    command semantics and supplies this hint when its state changes. The
+    attachment is owned by the native toolbar, with state bounded by current
+    actions. There is no replacement toolbar widget or global theme state.
+
+``shared_ui/qt/answer_panel.hpp``
+    ``answer_panel`` composes a host-owned numeric editor, caption, step buttons,
+    commands and feedback. ``set_widgets`` transfers Qt ownership once;
+    ``set_editor`` replaces the current editor without deleting or rewriting the
+    retired widget. ``add_notice`` places host-owned validation/correction text.
+    QLineEdit and QAbstractSpinBox keep their values, validators, ranges,
+    connections and accessibility metadata. No floating-point stepper or number
+    conversion is used. The host connects steps and submission commands and
+    decides their availability.
+
+    Numeric and chip variants use Native stacked, Felt inline or Felt ring
+    arrangements. ``set_available_area`` takes the host's allocated area for
+    figure sizing, without feeding the panel's own minimum back into the choice.
+    ``show_feedback`` selects the host-requested page. Classic and stamp feedback
+    share the supplied labels and proceed control. Two already-formatted
+    ``answer_feedback_field`` values provide a Felt stamp band; text is escaped,
+    never parsed as arithmetic or correctness. Empty fields hide the band.
+
+    The panel accepts a normal ``apply_presentation`` scope and follows palette,
+    font and material changes. It restores editor focus when chip controls
+    disappear, retains tab order and handles Return on step buttons without
+    repeating actions. Hosts retain cross-panel navigation, Check/Skip/Continue
+    policy and the decision to move the same panel into a compact window.
+    Kcuckoounter uses it with its legacy QSpinBox and signed 64-bit QLineEdit.
+    The Android profile keeps numeric presentation without desktop chip/ring
+    decoration; desktop tests do not establish device acceptance.
+
 ``shared_ui/qt/settings_section.hpp``
     ``settings_section`` presents host fields using the native Qt form's
     long-row wrapping. System frames are drawn by the active Qt/KDE style;
@@ -165,6 +213,19 @@ Contents
     ``set_fields_expanding`` explicitly chooses expanding inputs or compact
     controls, otherwise the material supplies its default. Native fonts and
     spacing follow the active platform style.
+
+    ``add_control<Control>`` constructs a concrete native control with a stable
+    identity, accessible caption and row. Hosts still set ranges, options,
+    values, validation and callbacks. Button controls carry their own captions.
+    ``add_inline_row`` places existing compound fields together on desktop and
+    vertically on the Android profile. ``add_message`` creates wrapping plain
+    guidance. Android rows stack their captions and use 48 dp control targets;
+    returning to desktop restores existing minimum heights. Concrete host forms
+    may derive from the section to bind domain state without another wrapper.
+    Help supplied to ``add_control`` becomes its tooltip and accessible
+    description; clearing validation restores that guidance. These owned painted
+    forms use ``set_presentation`` directly, or inherit from a containing scope.
+    Installing a second container scope on the same component is rejected.
 
     ``set_row_error`` presents only the host's plain-text validation result,
     with readable material colours, invalid-field decoration and an accessible
@@ -194,6 +255,28 @@ Contents
     staged card/drawer/sill settings, with its own phase restrictions,
     card/legend clearance and acceptance/rejection policy. Classic modal and
     inline fields retain their existing host implementations.
+
+    ``set_scrollable`` makes only the body scroll while the header and command
+    footer remain available. The same draft and its focus chain are retained.
+
+``shared_ui/qt/adaptive_surface.hpp``
+    ``adaptive_surface`` hosts one existing widget inline or in a temporary
+    native dialog. It measures active controls before committing geometry;
+    overflowing content exposes an accessible compact trigger. The host supplies
+    visible content, opening permission, title, description and preferred input.
+    An optional live opening predicate rechecks host eligibility at activation;
+    cached display state alone cannot bypass it.
+    It never clones a draft, executes a command or decides whether edits commit.
+
+    Compact windows retain the same content through resizing and restore its
+    parent on Close/Escape. Focus returns to the trigger or visible preferred
+    input. Presentation contexts follow material changes while open; explicit
+    nested scopes remain independent. Home/content destruction retires the owned
+    window safely. ``editor_panel`` uses the same mechanism in immediate-window
+    mode, retaining its existing host-decided draft-retirement semantics.
+    Kcuckoounter supplies gameplay-phase permission and command/input state.
+    Android hosts retain inline behavior; desktop tests do not imply device
+    acceptance.
 
 ``shared_ui/qt/status_badge.hpp``
     ``status_badge`` communicates a supplied outcome (positive, negative,

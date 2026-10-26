@@ -2,12 +2,14 @@
 
 #include "material_styles.hpp"
 #include "shared_ui/qt/action_group.hpp"
+#include "shared_ui/qt/answer_panel.hpp"
 #include "shared_ui/qt/appearance_editor.hpp"
 #include "shared_ui/qt/micro_controls.hpp"
 #include "shared_ui/qt/readout_group.hpp"
 #include "shared_ui/qt/settings_section.hpp"
 #include "shared_ui/qt/status_badge.hpp"
 #include "shared_ui/qt/style_sheet.hpp"
+#include "toolbar_presentation_p.hpp"
 
 #include <QApplication>
 #include <QDynamicPropertyChangeEvent>
@@ -15,6 +17,7 @@
 #include <QRegularExpression>
 #include <QStyle>
 #include <QTimer>
+#include <QToolBar>
 #include <QVariant>
 
 #include <stdexcept>
@@ -243,6 +246,8 @@ namespace {
     }
 
     void restore_components(QWidget& widget, const presentation& value) {
+        if (auto* toolbar = qobject_cast<QToolBar*>(&widget))
+            detail::refresh_toolbar(*toolbar);
         if (local_scope(widget) != nullptr || component(widget, value, false))
             return;
         for (auto* child : widget.findChildren<QWidget*>(
@@ -325,6 +330,12 @@ void presentation_scope::decorate(QWidget& widget) {
     if (&widget != root_ && local_scope(widget))
         return;
     widget.installEventFilter(this);
+    if (auto* toolbar = qobject_cast<QToolBar*>(&widget))
+        detail::refresh_toolbar(*toolbar);
+    // Containers keep ordinary scope propagation, including profile-only
+    // changes that do not emit palette/font events.
+    if (auto* panel = qobject_cast<answer_panel*>(&widget))
+        panel->restyle();
     if (component(widget, current_, surface_ == presentation_surface::paper))
         return;
     const bool changed
