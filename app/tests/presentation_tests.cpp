@@ -10,6 +10,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QToolBar>
 #include <QVBoxLayout>
 #include <QtTest/QtTest>
 #include <stdexcept>
@@ -104,6 +105,12 @@ void shared_ui_tests::presentation_tracks_children_roles_and_native_palette() {
         window, { material::felt, platform_profile::desktop_qt, {} }
     );
     window.show();
+    // Construction emits child ParentChange while QToolBar is still creating
+    // its menu. Scopes must wait for polish instead of refreshing that tree.
+    auto* late_toolbar = new QToolBar(&window);
+    late_toolbar->addAction(QStringLiteral("Late toolbar command"));
+    late_toolbar->show();
+    QCoreApplication::processEvents();
     auto* button = new QPushButton(QStringLiteral("Apply"), &window);
     button->setObjectName(QStringLiteral("host_owned_identity"));
     set_presentation_role(*button, QStringLiteral("primary"));

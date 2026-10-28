@@ -4,8 +4,10 @@
 #include "shared_ui/qt/material.hpp"
 #include "shared_ui/qt/presentation.hpp"
 
+#include <QAbstractButton>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QEvent>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QScrollArea>
@@ -13,6 +15,7 @@
 #include <QStyle>
 #include <QToolButton>
 #include <QVBoxLayout>
+#include <algorithm>
 
 namespace shared_ui::qt {
 editor_panel::editor_panel(QWidget* parent)
@@ -184,5 +187,41 @@ void editor_panel::dismiss() {
     if (hosting_)
         hosting_->dismiss();
     hide();
+}
+} // namespace shared_ui::qt
+
+namespace shared_ui::qt {
+void editor_panel::restyle() {
+    auto controls = buttons_->buttons();
+    for (auto* box : findChildren<QDialogButtonBox*>())
+        if (box != buttons_)
+            controls.append(box->buttons());
+    controls.append(close_);
+    for (auto* control : controls) {
+        const bool touch
+            = presentation_for(*control).profile == platform_profile::android;
+        constexpr auto key = "appearance_editor_native_min_height";
+        auto native = control->property(key);
+        if (touch) {
+            if (!native.isValid()) {
+                native = control->minimumHeight();
+                control->setProperty(key, native);
+            }
+            control->setMinimumHeight(std::max(48, native.toInt()));
+        } else if (native.isValid()) {
+            control->setMinimumHeight(native.toInt());
+            control->setProperty(key, QVariant());
+        }
+    }
+}
+
+bool editor_panel::event(QEvent* event) {
+    const QPointer<editor_panel> guard(this);
+    const bool accepted = QFrame::event(event);
+    if (guard
+        && (event->type() == QEvent::Show || event->type() == QEvent::Polish
+            || event->type() == QEvent::LayoutRequest))
+        restyle();
+    return accepted;
 }
 } // namespace shared_ui::qt

@@ -5,7 +5,8 @@
   "cpp_standard": 20,
   "facade": "qt:qt",
   "install_artifacts": [
-    "qt:qt"
+    "qt:qt",
+    "graphics:qt"
   ],
   "artifacts": [
     {
@@ -62,6 +63,63 @@
       "packages": {
         "qt": [
           "Test"
+        ]
+      },
+      "tests": {
+        "qttest": true
+      }
+    },
+    {
+      "id": "rasterflow:qt",
+      "kind": "static_lib",
+      "owns": [],
+      "packages": {
+        "external_project": {
+          "repository": "https://github.com/ninjaro/rasterflow",
+          "revision": "HEAD",
+          "package": "rasterflow",
+          "artifact": "qt:qt"
+        }
+      },
+      "name": "rasterflow_qt"
+    },
+    {
+      "id": "graphics:qt",
+      "kind": "static_lib",
+      "name": "shared_ui_graphics_qt",
+      "root": "graphics",
+      "owns": [
+        "include",
+        "src"
+      ],
+      "dependencies": [
+        "qt:qt",
+        "rasterflow:qt"
+      ],
+      "packages": {
+        "qt": [
+          "Core",
+          "Gui",
+          "Widgets"
+        ]
+      }
+    },
+    {
+      "id": "graphics_tests:tests",
+      "kind": "qt_app",
+      "name": "shared_ui_graphics_tests",
+      "root": "graphics",
+      "owns": [
+        "tests"
+      ],
+      "entry": "tests/graphics_tests.cpp",
+      "dependencies": [
+        "graphics:qt"
+      ],
+      "packages": {
+        "qt": [
+          "Test",
+          "Svg"
         ]
       },
       "tests": {

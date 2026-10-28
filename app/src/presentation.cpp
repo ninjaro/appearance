@@ -1,4 +1,5 @@
 #include "shared_ui/qt/presentation.hpp"
+#include "shared_ui/qt/editor_panel.hpp"
 
 #include "material_styles.hpp"
 #include "shared_ui/qt/action_group.hpp"
@@ -12,12 +13,18 @@
 #include "toolbar_presentation_p.hpp"
 
 #include <QApplication>
+#include <QCheckBox>
+#include <QComboBox>
 #include <QDynamicPropertyChangeEvent>
 #include <QEvent>
+#include <QPushButton>
 #include <QRegularExpression>
+#include <QSlider>
+#include <QSpinBox>
 #include <QStyle>
 #include <QTimer>
 #include <QToolBar>
+#include <QToolButton>
 #include <QVariant>
 
 #include <stdexcept>
@@ -55,7 +62,7 @@ namespace {
     QString
     sheet_for(const presentation& value, const presentation_surface surface) {
         if (value.profile == platform_profile::android)
-            return {};
+            return {}; // Native inheritance; touch rules belong to controls.
         if (value.value == material::system) {
             const auto& c = value.context;
             if (surface != presentation_surface::overlay
@@ -204,6 +211,164 @@ namespace {
         return result;
     }
 
+    constexpr auto original_control_sheet = "appearance_touch_original_sheet";
+    constexpr auto applied_control_sheet = "appearance_touch_applied_sheet";
+    constexpr auto original_control_palette
+        = "appearance_touch_original_palette";
+    constexpr auto applied_control_palette = "appearance_touch_applied_palette";
+
+    void restore_control(
+        QWidget& widget, const QSize& previous, const QSize& applied
+    ) {
+        const auto last_palette = widget.property(applied_control_palette);
+        QPalette restore_palette = widget.palette();
+        if (last_palette.isValid()) {
+            const auto last = last_palette.value<QPalette>();
+            bool edited = restore_palette.resolveMask() != last.resolveMask();
+            for (int group = 0; group < QPalette::NColorGroups && !edited;
+                 ++group)
+                for (int role = 0; role < QPalette::NColorRoles; ++role) {
+                    const auto cg = static_cast<QPalette::ColorGroup>(group);
+                    const auto cr = static_cast<QPalette::ColorRole>(role);
+                    if (restore_palette.isBrushSet(cg, cr)
+                        && restore_palette.brush(cg, cr)
+                            != last.brush(cg, cr)) {
+                        edited = true;
+                        break;
+                    }
+                }
+            // Changes to inherited system colours are not explicit host edits.
+            if (!edited)
+                restore_palette = widget.property(original_control_palette)
+                                      .value<QPalette>();
+        }
+        if (widget.minimumSize() == applied)
+            widget.setMinimumSize(previous);
+        const auto sheet = widget.property(applied_control_sheet);
+        if (sheet.isValid() && widget.styleSheet() == sheet.toString())
+            widget.setStyleSheet(
+                widget.property(original_control_sheet).toString()
+            );
+        // Unpolish can overwrite the palette; preserve host edits before it.
+        if (last_palette.isValid())
+            widget.setPalette(restore_palette);
+        for (const auto* key :
+             { original_control_sheet, applied_control_sheet,
+               original_control_palette, applied_control_palette,
+               detail::toolbar_original_minimum })
+            widget.setProperty(key, {});
+    }
+
+    void release_controls(auto& states, QWidget& subtree) {
+        for (auto it = states.begin(); it != states.end();) {
+            if (it->widget
+                && (it->widget == &subtree
+                    || subtree.isAncestorOf(it->widget))) {
+                restore_control(*it->widget, it->previous, it->applied);
+                it = states.erase(it);
+            } else
+                ++it;
+        }
+    }
+
+    QString
+    touch_sheet(const QWidget& widget, const presentation_surface surface) {
+        if (qobject_cast<const QToolButton*>(&widget)
+            && qobject_cast<QToolBar*>(widget.parentWidget()))
+            return {}; // QToolBar's local rules own its Qt-created buttons.
+        if (qobject_cast<const QPushButton*>(&widget)
+            || qobject_cast<const QToolButton*>(&widget)) {
+            QString sheet = qobject_cast<const QToolButton*>(&widget)
+                ? QStringLiteral(
+                      "QToolButton { padding: 2px; icon-size: 22px; }"
+                  )
+                : QStringLiteral(
+                      "QPushButton { padding: 8px 14px; icon-size: 22px; }"
+                  );
+            sheet += QStringLiteral(
+                "QAbstractButton[appearance_role=\"primary\"] { padding: 10px "
+                "18px; "
+                "border-radius: 14px; font-weight: 600; }"
+                "QAbstractButton[appearance_role=\"secondary\"] { padding: 8px "
+                "14px; "
+                "border-radius: 12px; font-weight: 600; }"
+                "QAbstractButton[appearance_role=\"compact\"] { padding: 8px "
+                "10px; "
+                "border-radius: 12px; font-weight: 500; }"
+                "QAbstractButton[appearance_role=\"inline-info\"] { padding: "
+                "6px "
+                "10px; "
+                "border-radius: 10px; font-weight: 500; }"
+            );
+            if (surface == presentation_surface::overlay)
+                sheet += QStringLiteral(
+                    "QAbstractButton[appearance_role=\"primary\"] { padding: "
+                    "8px "
+                    "14px; "
+                    "border-radius: 12px; }"
+                );
+            return sheet;
+        }
+        if (qobject_cast<const QSpinBox*>(&widget))
+            return QStringLiteral(
+                "QSpinBox { padding: 8px 12px; }"
+                "QSpinBox::up-button, QSpinBox::down-button { width: 36px; }"
+            );
+        if (qobject_cast<const QComboBox*>(&widget))
+            return QStringLiteral(
+                "QComboBox { padding: 8px 12px; }"
+                "QComboBox::drop-down { width: 40px; }"
+            );
+        if (qobject_cast<const QCheckBox*>(&widget))
+            return QStringLiteral(
+                "QCheckBox { spacing: 12px; padding: 8px 0; }"
+                "QCheckBox::indicator { width: 28px; height: 28px; }"
+            );
+        if (qobject_cast<const QSlider*>(&widget))
+            return QStringLiteral(
+                "QSlider::groove:horizontal { height: 8px; border-radius: 4px; "
+                "}"
+                "QSlider::handle:horizontal { width: 28px; margin: -10px 0; }"
+            );
+        if (qobject_cast<const QToolBar*>(&widget))
+            return QStringLiteral(
+                "QToolBar { spacing: 2px; padding: 2px; }"
+                "QToolButton { padding: 2px; }"
+            );
+        return {};
+    }
+
+    QSize
+    touch_minimum(const QWidget& widget, const presentation_surface surface) {
+        const bool tool = qobject_cast<const QToolButton*>(&widget) != nullptr;
+        if (const auto* button = qobject_cast<const QToolButton*>(&widget);
+            button && qobject_cast<QToolBar*>(widget.parentWidget()))
+            return detail::toolbar_touch_minimum(*button);
+        if (tool || qobject_cast<const QPushButton*>(&widget)) {
+            const int width = tool ? 48 : 0;
+            const auto role = widget.property("appearance_role").toString();
+            if (role == QStringLiteral("primary"))
+                return { width,
+                         surface == presentation_surface::overlay ? 44 + 16
+                                                                  : 48 + 20 };
+            if (role == QStringLiteral("secondary"))
+                return { width, 44 + 16 };
+            if (role == QStringLiteral("compact"))
+                return { width, 40 + 16 };
+            if (role == QStringLiteral("inline-info"))
+                return { width, 38 + 12 };
+            return { width, 48 };
+        }
+        if (qobject_cast<const QToolBar*>(&widget))
+            return { 0, 72 };
+        if (qobject_cast<const QSpinBox*>(&widget)
+            || qobject_cast<const QComboBox*>(&widget)
+            || qobject_cast<const QCheckBox*>(&widget)
+            || qobject_cast<const QSlider*>(&widget))
+            return { 0, 48 };
+        return {};
+    }
+
     bool component(
         QWidget& widget, const presentation& value, const bool paper,
         const bool apply = true
@@ -271,6 +436,19 @@ presentation_scope::presentation_scope(QWidget& root)
         throw std::invalid_argument(
             "Appearance components own their presentation; use set_presentation"
         );
+    // A new nested scope takes over already decorated controls. Release the
+    // ancestor's local overrides before capturing this root's host baseline.
+    for (auto* at = root.parentWidget(); at; at = at->parentWidget())
+        if (auto* enclosing = local_scope(*at)) {
+            if (!enclosing->refreshing_) {
+                release_controls(enclosing->touch_geometry_, root);
+                enclosing->schedule_refresh();
+                previous_sheet_ = root.styleSheet();
+                previous_palette_ = root.palette();
+                previous_font_ = root.font();
+            }
+            break;
+        }
     // QWidget destroys children before QObject clears QPointer. Logical
     // ownership through destroyed avoids restoring a half-destroyed tree.
     root.setProperty(
@@ -287,6 +465,7 @@ presentation_scope::~presentation_scope() {
     if (!root_)
         return;
     refreshing_ = true;
+    restore_touch_geometry();
     presentation_scope* enclosing = nullptr;
     for (auto* at = root_->parentWidget(); at; at = at->parentWidget()) {
         if (auto* owner = local_scope(*at)) {
@@ -297,7 +476,8 @@ presentation_scope::~presentation_scope() {
             break;
     }
     root_->setProperty("appearance_scope_object", QVariant());
-    root_->setStyleSheet(previous_sheet_);
+    if (root_->styleSheet() != previous_sheet_)
+        root_->setStyleSheet(previous_sheet_);
     root_->setPalette(previous_palette_);
     root_->setFont(previous_font_);
     restore_components(
@@ -330,14 +510,26 @@ void presentation_scope::decorate(QWidget& widget) {
     if (&widget != root_ && local_scope(widget))
         return;
     widget.installEventFilter(this);
+    if (current_.profile == platform_profile::android
+        && qobject_cast<QToolButton*>(&widget)
+        && qobject_cast<QToolBar*>(widget.parentWidget())
+        && !widget.property(detail::toolbar_original_minimum).isValid())
+        widget.setProperty(
+            detail::toolbar_original_minimum, widget.minimumSize()
+        );
     if (auto* toolbar = qobject_cast<QToolBar*>(&widget))
         detail::refresh_toolbar(*toolbar);
     // Containers keep ordinary scope propagation, including profile-only
     // changes that do not emit palette/font events.
+    if (auto* editor = qobject_cast<editor_panel*>(&widget))
+        editor->restyle();
     if (auto* panel = qobject_cast<answer_panel*>(&widget))
         panel->restyle();
     if (component(widget, current_, surface_ == presentation_surface::paper))
         return;
+    if (current_.profile == platform_profile::android
+        && touch_minimum(widget, surface_).isValid())
+        touch_controls_.append(&widget);
     const bool changed
         = widget.property("appearance_scope").toString() != selector_;
     widget.setProperty("appearance_scope", selector_);
@@ -350,10 +542,21 @@ void presentation_scope::decorate(QWidget& widget) {
         decorate(*child);
 }
 
+void presentation_scope::restore_touch_geometry() {
+    for (const auto& state : touch_geometry_)
+        if (state.widget)
+            restore_control(*state.widget, state.previous, state.applied);
+    touch_geometry_.clear();
+    touch_controls_.clear();
+}
+
 void presentation_scope::refresh() {
     if (!root_ || refreshing_)
         return;
     refreshing_ = true;
+    // Restore before unpolishing CSS, so Qt never caches a touch minimum as
+    // a host's original minimum. Explicit host edits win over our last value.
+    restore_touch_geometry();
     if (current_.value != material::system)
         register_material_fonts();
     // Native derives from the current system palette/font, preserving only
@@ -396,14 +599,70 @@ void presentation_scope::refresh() {
         palette.setColor(QPalette::Text, current_.context.overlay_text);
         palette.setColor(QPalette::Button, current_.context.overlay_surface);
         palette.setColor(QPalette::Base, current_.context.overlay_input);
+        // The overlay context supplies enabled ink, not a disabled-state
+        // colour policy. Retain native Android ink unless the host explicitly
+        // supplied a disabled brush on this root.
+        if (current_.profile == platform_profile::android)
+            for (const auto role :
+                 { QPalette::WindowText, QPalette::Text, QPalette::ButtonText })
+                palette.setBrush(
+                    QPalette::Disabled, role,
+                    previous_palette_.isBrushSet(QPalette::Disabled, role)
+                        ? previous_palette_.brush(QPalette::Disabled, role)
+                        : QApplication::palette().brush(
+                              QPalette::Disabled, role
+                          )
+                );
     }
     root_->setPalette(palette);
     root_->setFont(font);
     decorate(*root_);
-    const QString sheet = previous_sheet_
+    applied_sheet_ = previous_sheet_
         + isolate_sheet(sheet_for(current_, surface_), selector_);
-    if (root_->styleSheet() != sheet)
-        root_->setStyleSheet(sheet);
+    if (root_->styleSheet() != applied_sheet_)
+        root_->setStyleSheet(applied_sheet_);
+    // Qt stylesheet unpolish can reset inherited palette/font values. Apply
+    // the resolved host overrides after that transition, not before it.
+    root_->setPalette(palette);
+    root_->setFont(font);
+    for (const auto& control : touch_controls_) {
+        if (!control)
+            continue;
+        const auto native_minimum
+            = control->property(detail::toolbar_original_minimum);
+        const auto previous = native_minimum.isValid() ? native_minimum.toSize()
+                                                       : control->minimumSize();
+        const auto previous_palette = control->palette();
+        const auto previous_sheet = control->styleSheet();
+        const auto sheet = previous_sheet
+            + isolate_sheet(touch_sheet(*control, surface_), selector_);
+        control->setProperty(original_control_sheet, previous_sheet);
+        control->setProperty(applied_control_sheet, sheet);
+        if (control->styleSheet() != sheet)
+            control->setStyleSheet(sheet);
+        // A local stylesheet can otherwise replace inherited overlay colours
+        // with QApplication's palette. Preserve all native colour groups,
+        // including disabled ink, and restore the original resolve mask later.
+        QPalette control_palette = previous_palette;
+        for (const auto group :
+             { QPalette::Active, QPalette::Inactive, QPalette::Disabled })
+            for (const auto role :
+                 { QPalette::Window, QPalette::WindowText, QPalette::Base,
+                   QPalette::Text, QPalette::Button, QPalette::ButtonText })
+                control_palette.setBrush(
+                    group, role, previous_palette.brush(group, role)
+                );
+        control->setProperty(original_control_palette, previous_palette);
+        control->setProperty(applied_control_palette, control_palette);
+        control->setPalette(control_palette);
+        if (control == root_)
+            applied_sheet_ = sheet;
+        const auto applied
+            = previous.expandedTo(touch_minimum(*control, surface_))
+                  .boundedTo(control->maximumSize());
+        touch_geometry_.append({ control, previous, applied });
+        control->setMinimumSize(applied);
+    }
     root_->updateGeometry();
     root_->update();
     refreshing_ = false;
@@ -420,6 +679,28 @@ void presentation_scope::schedule_refresh() {
 }
 
 bool presentation_scope::eventFilter(QObject* object, QEvent* event) {
+    if (event->type() == QEvent::ParentChange && !refreshing_ && root_)
+        if (auto* widget = qobject_cast<QWidget*>(object);
+            widget && widget != root_ && !root_->isAncestorOf(widget)) {
+            // Only retire controls we actually decorated. A whole-tree refresh
+            // here can polish a QToolBar while its constructor creates QMenu.
+            release_controls(touch_geometry_, *widget);
+        }
+    if (object == root_ && !refreshing_) {
+        // Host changes made during a scope remain host-owned. Do not restore
+        // a construction-time snapshot over a later explicit preference.
+        if (event->type() == QEvent::StyleChange
+            && root_->styleSheet() != applied_sheet_) {
+            previous_sheet_ = root_->styleSheet();
+            schedule_refresh();
+        } else if (event->type() == QEvent::PaletteChange) {
+            previous_palette_ = root_->palette();
+            schedule_refresh();
+        } else if (event->type() == QEvent::FontChange) {
+            previous_font_ = root_->font();
+            schedule_refresh();
+        }
+    }
     if (event->type() == QEvent::ChildAdded) {
         auto* parent_widget = qobject_cast<QWidget*>(object);
         if (!parent_widget

@@ -14,8 +14,8 @@ namespace shared_ui::qt {
 enum class platform_profile { desktop_qt, desktop_kde, android };
 
 // Visual language of shared components. System follows the platform palette
-// and fonts and installs no style sheet; Felt and Slate are the materials
-// Kcuckoounter and Yodau developed.
+// and fonts (Android adds scoped touch geometry only); Felt and Slate are the
+// materials Kcuckoounter and Yodau developed.
 enum class material { system, felt, slate };
 
 // Empty constraints mean all supported values. Components and editors share

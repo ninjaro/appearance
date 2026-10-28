@@ -110,7 +110,7 @@ void shared_ui_tests::answer_panel_composes_host_widgets() {
     QVERIFY(mobile.step_area()->isHidden());
     QVERIFY(mobile.feedback_band()->isHidden());
     QCOMPARE(widgets.input->buttonSymbols(), QAbstractSpinBox::UpDownArrows);
-    QCOMPARE(widgets.input->styleSheet(), touch_sheet);
+    QVERIFY(widgets.input->styleSheet().startsWith(touch_sheet));
     QCOMPARE(widgets.input->minimumHeight(), 48);
     // A profile-only update must propagate even if System's palette is equal.
     apply_presentation(

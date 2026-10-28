@@ -17,6 +17,11 @@
 namespace shared_ui::qt {
 namespace {
     void touch_height(QWidget& widget, bool touch) {
+        // The body's scope already owns native controls' reversible geometry.
+        // Capturing its active touch minimum here would make it permanent.
+        if (touch
+            && widget.property("appearance_touch_applied_sheet").isValid())
+            return;
         constexpr auto key = "appearance_touch_minimum_height";
         if (touch) {
             if (!widget.property(key).isValid())

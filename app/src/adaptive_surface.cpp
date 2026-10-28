@@ -158,6 +158,11 @@ void adaptive_surface::refresh() {
     const bool compact = needed.width() > available_.width()
         || needed.height() > available_.height();
     if (trigger_) {
+        trigger_->setMinimumSize(
+            presentation_for(*home_).profile == platform_profile::android
+                ? QSize(48, 48)
+                : QSize(0, 0)
+        );
         const auto size = trigger_->sizeHint().boundedTo(available_.size());
         trigger_->resize(size);
         trigger_->move(
@@ -230,6 +235,8 @@ void adaptive_surface::open() {
         auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, window);
         column->addWidget(buttons);
         close = buttons->button(QDialogButtonBox::Close);
+        if (presentation.profile == platform_profile::android)
+            close->setMinimumHeight(48);
         connect(buttons, &QDialogButtonBox::rejected, window, &QDialog::reject);
     }
     connect(window, &QDialog::finished, this, [this, window] {
@@ -239,7 +246,10 @@ void adaptive_surface::open() {
     if (!guard || !window_ || !content_)
         return;
     content_->show();
-    window->show();
+    if (presentation.profile == platform_profile::android)
+        window->showMaximized();
+    else
+        window->show();
     if (!guard || !window_ || !content_)
         return;
     auto* focus = preferred_ ? preferred_.data() : previous_focus_.data();

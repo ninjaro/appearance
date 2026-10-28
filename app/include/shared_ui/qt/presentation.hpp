@@ -40,10 +40,21 @@ protected:
 private:
     void decorate(QWidget& widget);
     void schedule_refresh();
+    void restore_touch_geometry();
+
+    struct touch_geometry {
+        QPointer<QWidget> widget;
+        QSize previous;
+        QSize applied;
+    };
+
+    QList<touch_geometry> touch_geometry_;
+    QList<QPointer<QWidget>> touch_controls_;
     QPointer<QWidget> root_;
     presentation current_;
     presentation_surface surface_ = presentation_surface::window;
     QString previous_sheet_;
+    QString applied_sheet_;
     QPalette previous_palette_;
     QFont previous_font_;
     QString selector_;
@@ -63,7 +74,9 @@ void apply_presentation(
 material_for(const QWidget& widget, material value);
 
 // Role names describe reusable presentation (e.g. "primary", "caption",
-// "segmented", "heading"). Object names and host behavior remain untouched.
+// "segmented", "heading"). Android also offers "compact" and "inline-info"
+// action emphasis; ordinary controls acquire touch geometry from their scope.
+// Object names, native colours and host behavior remain untouched.
 void set_presentation_role(QWidget& widget, const QString& role);
 
 // Existing signed-step and numeric-input treatments. The host supplies the

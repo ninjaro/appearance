@@ -58,7 +58,12 @@ signals:
     // Before showing a new owned window, e.g. for host window metadata.
     void detached(QDialog* window);
 
+protected:
+    bool event(QEvent* event) override;
+
 private:
+    friend class presentation_scope;
+    void restyle();
     QPointer<QWidget> home_;
     QPointer<QWidget> content_;
     QPointer<adaptive_surface> hosting_;

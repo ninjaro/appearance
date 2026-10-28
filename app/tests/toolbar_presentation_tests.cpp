@@ -236,3 +236,62 @@ void shared_ui_tests::native_toolbar_lifetimes_are_bounded() {
     retained->trigger();
     QCOMPARE(triggered.size(), 1);
 }
+
+void shared_ui_tests::toolbar_touch_targets_restore_native_size() {
+    QMainWindow window;
+    auto* bar = new QToolBar(&window);
+    window.addToolBar(bar);
+    for (int index = 0; index < 5; ++index)
+        bar->addAction(
+            window.style()->standardIcon(QStyle::SP_MediaPlay),
+            QStringLiteral("Long translated command %1").arg(index)
+        );
+    set_toolbar_presentation(*bar, toolbar_variant::compact);
+    window.resize(420, 240);
+    window.show();
+    auto* first = button_for(*bar, *bar->actions().first());
+    const auto native = first->minimumSize();
+    const auto native_icon_size = bar->iconSize();
+    apply_presentation(
+        window, { material::system, platform_profile::android, {} }
+    );
+    QCoreApplication::processEvents();
+    QCOMPARE(bar->iconSize(), QSize(28, 28));
+    QToolTip::hideText();
+    QFocusEvent touch_focus(QEvent::FocusIn, Qt::MouseFocusReason);
+    QCoreApplication::sendEvent(first, &touch_focus);
+    QVERIFY(!QToolTip::isVisible());
+    QFocusEvent keyboard_focus(QEvent::FocusIn, Qt::TabFocusReason);
+    QCoreApplication::sendEvent(first, &keyboard_focus);
+    QVERIFY(!QToolTip::isVisible());
+    for (auto* action : bar->actions()) {
+        auto* button = button_for(*bar, *action);
+        QVERIFY(button && button->isVisible());
+        QVERIFY(button->width() >= 48 && button->height() >= 48);
+        QCOMPARE(button->toolButtonStyle(), Qt::ToolButtonIconOnly);
+        const auto* accessible = QAccessible::queryAccessibleInterface(button);
+        QVERIFY(accessible);
+        QCOMPARE(accessible->text(QAccessible::Name), action->text());
+    }
+    window.resize(320, 240);
+    QCoreApplication::processEvents();
+    for (int repeat = 0; repeat < 3; ++repeat) {
+        for (auto* action : bar->actions()) {
+            action->setEnabled(false);
+            action->setEnabled(true);
+        }
+        QCoreApplication::processEvents();
+        QRect previous;
+        for (auto* action : bar->actions()) {
+            auto* button = button_for(*bar, *action);
+            QVERIFY(button->isVisible());
+            QVERIFY(!previous.intersects(button->geometry()));
+            previous = button->geometry();
+        }
+    }
+    apply_presentation(
+        window, { material::system, platform_profile::desktop_qt, {} }
+    );
+    QTRY_COMPARE(first->minimumSize(), native);
+    QCOMPARE(bar->iconSize(), native_icon_size);
+}

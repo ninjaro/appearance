@@ -6,14 +6,18 @@
 #include <QAction>
 #include <QActionEvent>
 #include <QDynamicPropertyChangeEvent>
+#include <QFocusEvent>
 #include <QHash>
 #include <QPointer>
+#include <QStyleOptionToolButton>
 #include <QTimer>
 #include <QToolBar>
 #include <QToolButton>
 #include <QToolTip>
 #include <QVariant>
 #include <QWidgetAction>
+
+#include <algorithm>
 
 namespace shared_ui::qt {
 namespace {
@@ -82,7 +86,8 @@ namespace {
             bar_->setIconSize(
                 felt ? (variant_ == toolbar_variant::compact ? QSize(20, 20)
                                                              : QSize(12, 12))
-                     : native_icon_size_
+                    : desktop ? native_icon_size_
+                              : QSize(28, 28)
             );
             auto* primary_button = primary_
                 ? qobject_cast<QToolButton*>(bar_->widgetForAction(primary_))
@@ -140,6 +145,24 @@ namespace {
                 }
                 if (button->icon().cacheKey() != icon.cacheKey())
                     button->setIcon(icon);
+                constexpr auto key = "appearance_toolbar_native_min_size";
+                auto native = button->property(key);
+                if (!desktop) {
+                    if (!native.isValid()) {
+                        native = button->property(
+                            detail::toolbar_original_minimum
+                        );
+                        if (!native.isValid())
+                            native = button->minimumSize();
+                        button->setProperty(key, native);
+                    }
+                    button->setMinimumSize(native.toSize().expandedTo(
+                        detail::toolbar_touch_minimum(*button)
+                    ));
+                } else if (native.isValid()) {
+                    button->setMinimumSize(native.toSize());
+                    button->setProperty(key, QVariant());
+                }
                 button->setFocusPolicy(Qt::StrongFocus);
                 button->installEventFilter(this);
                 button->updateGeometry();
@@ -175,8 +198,14 @@ namespace {
                     refresh();
             }
             if (auto* button = qobject_cast<QToolButton*>(object)) {
-                if (event->type() == QEvent::FocusIn
+                const auto* focus = dynamic_cast<QFocusEvent*>(event);
+                if (event->type() == QEvent::FocusIn && focus
                     && variant_ == toolbar_variant::compact
+                    && presentation_for(*button).profile
+                        != platform_profile::android
+                    && (focus->reason() == Qt::TabFocusReason
+                        || focus->reason() == Qt::BacktabFocusReason
+                        || focus->reason() == Qt::ShortcutFocusReason)
                     && !button->toolTip().isEmpty()) {
                     show_tooltip(*button);
                 } else if (
@@ -274,6 +303,17 @@ void set_toolbar_presentation(
 
 void set_toolbar_icon(QAction& action, toolbar_icon icon) {
     action.setProperty(icon_key, static_cast<int>(icon));
+}
+
+QSize detail::toolbar_touch_minimum(const QToolButton& button) {
+    QStyleOptionToolButton option;
+    option.initFrom(&button);
+    option.iconSize = button.iconSize();
+    option.toolButtonStyle = button.toolButtonStyle();
+    const auto content = button.style()->sizeFromContents(
+        QStyle::CT_ToolButton, &option, QSize(0, 62), &button
+    );
+    return { 48, std::max(48, content.height()) };
 }
 
 void detail::refresh_toolbar(QToolBar& toolbar) {

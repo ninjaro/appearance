@@ -242,3 +242,81 @@ void shared_ui_tests::editor_scroll_retains_draft_and_footer() {
     delete owner; // teardown before DeferredDelete must own both widgets
     QVERIFY(retired.isNull());
 }
+
+void shared_ui_tests::adaptive_surface_android_uses_touch_window() {
+    QWidget home;
+    auto* input = new QLineEdit(QStringLiteral("exact draft"), &home);
+    input->setMinimumWidth(220);
+    apply_presentation(
+        home, { material::system, platform_profile::android, {} }
+    );
+    adaptive_surface surface(home, *input);
+    surface.set_preferred_focus(input);
+    home.resize(90, 80);
+    home.show();
+    surface.place_in(home.rect());
+    QVERIFY(surface.trigger()->isVisible());
+    QVERIFY(surface.trigger()->height() >= 48);
+    QVERIFY(surface.trigger()->width() >= 48);
+    surface.trigger()->click();
+    QVERIFY(surface.window());
+    QVERIFY(surface.window()->isMaximized());
+    QCOMPARE(presentation_for(*input).profile, platform_profile::android);
+    auto* close = surface.window()->findChild<QDialogButtonBox*>()->button(
+        QDialogButtonBox::Close
+    );
+    QVERIFY(close->minimumHeight() >= 48);
+    surface.window()->reject();
+    QCOMPARE(input->parentWidget(), &home);
+    QCOMPARE(input->text(), QStringLiteral("exact draft"));
+    QVERIFY(!surface.window());
+    apply_presentation(
+        home, { material::system, platform_profile::desktop_qt, {} }
+    );
+    surface.place_in(home.rect());
+    QCOMPARE(surface.trigger()->minimumSize(), QSize(0, 0));
+}
+
+void shared_ui_tests::editor_footer_follows_platform() {
+    QWidget home;
+    auto* column = new QVBoxLayout(&home);
+    auto* panel = new editor_panel(&home);
+    column->addWidget(panel);
+    auto* content = new QWidget;
+    auto* fields = new QVBoxLayout(content);
+    auto* draft = new QLineEdit(QStringLiteral("same draft"));
+    fields->addWidget(draft);
+    auto* nested = new editor_panel(content);
+    fields->addWidget(nested);
+    apply_presentation(
+        *nested, { material::system, platform_profile::desktop_qt, {} }
+    );
+    const auto nested_native
+        = nested->buttons()->button(QDialogButtonBox::Ok)->minimumHeight();
+    panel->set_content(content);
+    home.resize(320, 640);
+    home.show();
+    auto* ok = panel->buttons()->button(QDialogButtonBox::Ok);
+    const auto native = ok->minimumHeight();
+    apply_presentation(
+        home, { material::system, platform_profile::android, {} }
+    );
+    QTRY_VERIFY(ok->height() >= 48);
+    QCOMPARE(
+        nested->buttons()->button(QDialogButtonBox::Ok)->minimumHeight(),
+        nested_native
+    );
+    auto* late = panel->buttons()->addButton(
+        QStringLiteral("Later"), QDialogButtonBox::ActionRole
+    );
+    QTRY_VERIFY(late->height() >= 48);
+    QSignalSpy accepted(panel, &editor_panel::accept_requested);
+    ok->click();
+    QCOMPARE(accepted.size(), 1);
+    QCOMPARE(draft->text(), QStringLiteral("same draft"));
+    apply_presentation(
+        home, { material::system, platform_profile::desktop_qt, {} }
+    );
+    QTRY_COMPARE(ok->minimumHeight(), native);
+    QCOMPARE(late->minimumHeight(), 0);
+}

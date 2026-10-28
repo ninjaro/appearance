@@ -6,12 +6,18 @@
 class shared_ui_tests final : public QObject {
     Q_OBJECT
 private slots:
+    static void touch_controls_are_scoped_and_interactive();
+    static void touch_presentation_restores_host_overrides();
+    static void touch_roles_follow_late_children_and_nested_scopes();
     static void fonts_load_provider_data_and_retry();
     static void adaptive_surface_preserves_content_and_permissions();
     static void adaptive_surface_repeated_layout_and_scopes();
     static void adaptive_surface_teardown_is_safe();
+    static void adaptive_surface_android_uses_touch_window();
     static void settings_compound_rows_follow_profile();
     static void editor_scroll_retains_draft_and_footer();
+    static void editor_footer_follows_platform();
+    static void toolbar_touch_targets_restore_native_size();
     static void answer_panel_composes_host_widgets();
     static void answer_panel_preserves_exact_editors_and_focus();
     static void answer_panel_feedback_is_presentation_only();
@@ -99,5 +105,20 @@ private slots:
     static void status_strip_uses_explicit_fields();
     static void status_strip_measures_before_layout();
     static void status_strip_preserves_control_and_scope();
+    static void carousel_empty_single_and_count_changes();
+    static void carousel_reentrant_callbacks_retire_old_results();
+    static void carousel_callbacks_can_destroy_owner();
+    static void carousel_pending_results_visibility_and_dpi();
+    static void carousel_keyboard_material_and_rtl();
+    static void carousel_default_prefetch_loads_adjacent_images();
+    static void carousel_disabled_prefetch_only_loads_visible_images();
+    static void carousel_provider_window_releases_departed_images_data();
+    static void carousel_provider_window_releases_departed_images();
+    static void carousel_changing_prefetch_preserves_visible_images();
+    static void carousel_supplied_images_survive_window_navigation();
+    static void carousel_geometry_requests_use_settled_dimensions_data();
+    static void carousel_geometry_requests_use_settled_dimensions();
+    static void carousel_navigation_controls_expose_accessible_semantics();
+    static void carousel_visible_images_expose_host_accessible_names();
 };
 #endif

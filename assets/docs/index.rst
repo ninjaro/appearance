@@ -65,6 +65,58 @@ Contents
     are not applied to Android; existing Android components retain their own
     platform-aware presentation.
 
+    An explicit Android scope supplies touch geometry for ordinary QPushButton,
+    QToolButton, QSpinBox, QComboBox, QCheckBox, QSlider and QToolBar controls.
+    It uses the active Qt style and palette, not a desktop material imitation.
+    Control-local, selector-isolated QSS supplies padding, indicator/arrow
+    extents and role emphasis only;
+    minimum sizes are saved and restored separately because Qt stylesheet
+    unpolish can otherwise erase an explicit host minimum. Ordinary targets are
+    at least 48 logical pixels; a host's explicit maximum size takes precedence.
+    Primary, secondary, compact and inline-info button roles retain the existing
+    content extents plus padding. Scope changes and deletion restore local host
+    geometry, including later observable host edits. Root stylesheet, palette and
+    font updates remain host-owned. No QApplication style or global sheet is set.
+    Late children and nested scopes follow the same ownership boundary.
+
+``shared_ui/qt/image_carousel.hpp``
+    ``image_carousel`` presents a circular window of host-provided images.
+    ``set_image_provider(count, callback)`` resets the source and navigation;
+    the callback receives an index and logical display size, and returns a
+    DPR-tagged QPixmap or null while an asynchronous image is unavailable.
+    The host calls ``refresh_images`` on completion, owns source identity,
+    cancels obsolete work and prevents stale source delivery. No image service,
+    decoder, full-resolution cache or domain artwork is owned by the component.
+
+    ``set_visible_range``, ``set_minimum_item_width``, ``set_item_spacing`` and
+    ``set_item_size`` (aspect ratio) configure adaptive geometry. The selected
+    minimum count/width remain real constraints; a host must select values
+    appropriate to its available space. A short collection can repeat images
+    to fill the configured window, preserving circular presentation; demand
+    indices are always unique. Empty collections hide images and disable
+    navigation; one image disables navigation. ``set_images`` instead retains
+    the supplied originals because there is no provider to reload them.
+
+    ``visible_item_indices`` excludes optional neighbouring demand;
+    ``requested_item_indices`` includes it when ``set_prefetch_adjacent`` is
+    enabled (the default). Provider display-pixmap retention is bounded by that
+    window plus at most two neighbours. Disabling prefetch evicts neighbours;
+    enabling it announces demand and loads them on the next refresh/navigation.
+    Geometry, DPI and provider changes invalidate display pixels. A null result
+    remains retryable. Providers and accessibility callbacks may replace data
+    or destroy the carousel; retired callback results are discarded.
+
+    ``demand_changed`` announces settled logical dimensions and also hide/show
+    transitions. Logical indices remain queryable while hidden; the host checks
+    ``isVisible()`` to withdraw asynchronous requests. Supply semantic names
+    through ``set_item_accessible_name_provider``; descriptions include position
+    and total. Navigation buttons keep the stable object names
+    ``carousel_previous_button`` and ``carousel_next_button``. Tab/Space and
+    directional keys operate the buttons; RTL mirrors direction and arrows.
+    The enclosing presentation scope supplies native/material styling and
+    Android touch geometry. An independent ``apply_presentation`` scope can be
+    applied directly to the carousel. No global palette or style is installed.
+
 ``shared_ui/qt/readout_group.hpp``
     ``readout_group`` presents host-supplied values (label, value, unit,
     detail, tone, availability) as a metric strip,
@@ -521,3 +573,94 @@ simulation, not device acceptance. Native KDE, platform screen readers, physical
 high-DPI displays, Android lifecycle and actual host persistence remain separate
 integration acceptance. Existing application visual variants are not retired by
 this library's limited component catalogue.
+
+Optional Rasterflow graphics
+---------------------------
+
+The separate ``graphics:qt`` artifact exports
+``shared_ui::graphics__qt`` (library ``shared_ui_graphics_qt``). Its dependencies
+are ``shared_ui::qt__qt`` and ``rasterflow::qt__qt``. It is not a dependency of
+the Core artifact. Build/install a Core-only SDK for Rasterflow-free consumers;
+a Core+Graphics SDK deliberately imports Rasterflow. One selected SDK prefix
+and one Rasterflow provider must supply a consumer's complete graph. There is
+no runtime plugin or package-component switch that removes dependencies from an
+already selected full SDK. Canonical full-distribution/source-SDK preparation
+includes declared distribution companions, including Graphics; use an explicitly
+selected Core build when that companion is unwanted.
+
+``shared_ui/graphics/qt/raster_image_binding.hpp``
+    ``raster_image_binding(service)`` borrows an externally owned Rasterflow
+    ``image_service`` on its owner thread. All calls and destruction belong to
+    that same thread; do not move an active binding between threads. The host
+    supplies a source handle registered with that service. No path acquisition,
+    source registration, SVG interpretation, worker, scheduler or master cache
+    is implemented here.
+
+    ``set_target(raster_image_target)`` atomically sets source, element ID,
+    optional source-coordinate viewport, logical size, DPR, priority, deadline
+    and expected-use hint. Times use the supplied service's monotonic clock.
+    Physical demand is ``ceil(logical * DPR)`` with checked finite positive DPR
+    and integer overflow rejection. Empty size/source withdraws the primary
+    image. An empty element ID explicitly requests the whole document; a named
+    element never requests the other elements or a complete catalogue.
+
+    ``image()`` borrows only Rasterflow's strict target-coverage result; it does
+    not retain pixels or permit a smaller cached master as a quality fallback.
+    ``status()`` preserves native preparing, pending, ready, missing, failed and
+    resource-constrained outcomes. ``changed`` notifies current pixels or status;
+    it delivers no old image payload. Query the current target after notification.
+    Source replacement uses the native consumer's current intent; reentrant
+    changes/destruction cannot publish an obsolete submission afterward.
+    Native input rejection (for example a foreign service handle) raises its
+    validation error and restores the previous binding intent. Already-known
+    missing elements use explicit native inspection demand rather than an invalid
+    raster submission, preserving Missing during resize/reopen without a document
+    fallback or invented pixels.
+
+    ``set_prefetch`` accepts explicit physical-pixel native image requests with
+    ``required=false``. It rejects required entries rather than changing their
+    meaning. ``set_active(false)`` withdraws both primary and speculative demand;
+    destruction retires this consumer only. A retired service is reported as
+    failed/unavailable and is never recreated. The binding does not withdraw an
+    independent preparation obligation established by the host's registration.
+
+``shared_ui/graphics/qt/svg_image_view.hpp``
+    ``svg_image_view(service, parent)`` owns a binding, display geometry and
+    visibility. ``set_source(handle, element, viewport)`` preserves its current
+    size/DPR. ``binding()`` lets the host set priority/deadline and prefetch;
+    the view owns logical dimensions, DPR and active state. Hide withdraws demand;
+    show restores it. Resize, content-margin and DPI changes update physical
+    demand. The view neither parses nor rasterizes SVG.
+
+    ``set_fit`` accepts Qt's aspect-ratio modes; ``set_alignment`` honours RTL.
+    ``set_placeholder`` supplies optional host presentation while pixels are
+    unavailable. Otherwise loading/error text uses the current scoped material
+    and native palette. Set an accessible name using QWidget's ordinary API;
+    the accessible description reports current availability/reason. System stays
+    native; incoming artwork is not recoloured by a material. The view retains
+    only its host placeholder, not delivered QImages or a display-pixmap cache.
+
+    ``paint_raster_image`` shares fit/alignment for a host's existing custom
+    canvas without adding a child widget. The host owns its destination rectangle,
+    clipping, composition and domain fallback. The helper changes no painter
+    style or clipping and never creates demand during painting.
+
+Custom canvases and image providers
+    ``raster_physical_size(logical, dpr)`` shares the binding's checked
+    ``ceil(logical * DPR)`` conversion. Empty logical dimensions return an empty
+    physical size; invalid DPR and overflowing dimensions are rejected. Rasterflow
+    still owns size buckets, admission and residency.
+
+    ``raster_image_covers(image, logical, dpr)`` applies Rasterflow's existing
+    strict fitted-size coverage rule to current bytes. Image DPR metadata does
+    not substitute for sufficient physical pixels. ``raster_image_pixmap``
+    returns a fitted, smooth, display-sized and DPR-tagged pixmap only when
+    coverage is sufficient; otherwise it returns null. Neither function retains
+    images, submits demand, chooses sources or authorizes quality fallback.
+    Pixmap conversion belongs to the GUI thread with a live QApplication.
+
+    Compose an existing ``image_carousel`` provider with ``raster_image_pixmap``
+    and the host's accepted image lookup. The carousel keeps its existing bounded
+    display pixmaps; there is no second graphics carousel or master-image cache.
+    A custom canvas can instead paint the borrowed QImage directly with
+    ``paint_raster_image``, keeping its own geometry and scene transforms.

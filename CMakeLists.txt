@@ -421,6 +421,7 @@ set(SHARED_UI_QT_QT_HEADERS
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/fonts.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/glyphs.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/icons.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/image_carousel.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/material.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/micro_controls.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/presentation.hpp
@@ -443,6 +444,7 @@ set(SHARED_UI_QT_QT_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/fonts.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/glyphs.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/icons.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/image_carousel.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/material.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/micro_controls.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/presentation.cpp
@@ -463,6 +465,7 @@ set(SHARED_UI_QT_QT_RUNTIME_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/fonts.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/glyphs.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/icons.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/image_carousel.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/material.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/micro_controls.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/presentation.cpp
@@ -569,6 +572,8 @@ install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/fonts.hpp DES
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/glyphs.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/icons.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/image_carousel.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/material.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
