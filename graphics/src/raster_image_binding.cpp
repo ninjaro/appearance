@@ -34,6 +34,32 @@ namespace {
             && !request.source.contains(request.element_id);
     }
 
+    // A retired service cannot validate admission. Still reject malformed
+    // retained geometry, using its public size rules and immutable metadata.
+    void
+    validate_retained_geometry(const rasterflow::qt::image_request& request) {
+        (void)rasterflow::normalized_size(
+            request.physical_size.width(), request.physical_size.height(), 1
+        );
+        const auto& viewport = request.viewport;
+        if (!viewport.isNull()
+            && (viewport.isEmpty() || !std::isfinite(viewport.x())
+                || !std::isfinite(viewport.y())
+                || !std::isfinite(viewport.width())
+                || !std::isfinite(viewport.height())))
+            throw std::invalid_argument("invalid source viewport");
+        if (request.source.is_inspected(request.element_id)
+            && request.source.contains(request.element_id)) {
+            const auto bounds = viewport.isNull()
+                ? request.source.bounds(request.element_id)
+                : viewport;
+            (void)rasterflow::normalized_size(
+                request.physical_size.width(), request.physical_size.height(),
+                bounds.height() / bounds.width()
+            );
+        }
+    }
+
     rasterflow::qt::metadata_request
     metadata_for(const rasterflow::qt::image_request& request) {
         return { .source = request.source,
@@ -166,7 +192,14 @@ void raster_image_binding::submit() {
         for (const auto& request : prefetch_)
             append(request);
     }
-    consumer_->replace_desired(std::move(desired), std::move(inspections));
+    if (service_)
+        consumer_->replace_desired(std::move(desired), std::move(inspections));
+    else if (active_) {
+        if (request_.source.is_valid() && !request_.physical_size.isEmpty())
+            validate_retained_geometry(request_);
+        for (const auto& request : prefetch_)
+            validate_retained_geometry(request);
+    }
     if (lifetime && revision == revision_)
         emit changed();
 }

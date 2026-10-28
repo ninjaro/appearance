@@ -6,10 +6,20 @@
 class shared_ui_tests final : public QObject {
     Q_OBJECT
 private slots:
+    static void initTestCase();
     static void touch_controls_are_scoped_and_interactive();
     static void touch_presentation_restores_host_overrides();
     static void touch_roles_follow_late_children_and_nested_scopes();
     static void fonts_load_provider_data_and_retry();
+    static void rotated_master_uses_smooth_single_transform_data();
+    static void rotated_master_uses_smooth_single_transform();
+    static void item_geometry_bounds_all_orientations();
+    static void item_scene_layers_and_painter_state();
+    static void item_scene_annotations_fallbacks_and_variants();
+    static void scene_transition_keeps_native_controls_and_layers();
+    static void scene_transition_retargets_and_finishes_once();
+    static void scene_transition_validates_and_survives_reentrancy();
+    static void control_overlay_composes_without_replacing_content();
     static void adaptive_surface_preserves_content_and_permissions();
     static void adaptive_surface_repeated_layout_and_scopes();
     static void adaptive_surface_teardown_is_safe();

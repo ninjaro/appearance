@@ -47,6 +47,13 @@ QByteArray slow_artwork() {
 }
 }
 
+void graphics_tests::initTestCase() {
+#ifdef Q_OS_ANDROID
+    // Multiple surviving/deleted windows share this one test activity.
+    QApplication::setQuitOnLastWindowClosed(false);
+#endif
+}
+
 void graphics_tests::shared_views_use_one_service_and_one_raster() {
     image_service service;
     const auto source = source_for(service);
@@ -313,6 +320,303 @@ void graphics_tests::view_fit_material_placeholder_and_viewport() {
     QTRY_COMPARE(view.binding().status().state, image_state::missing);
     QCOMPARE(view.grab().toImage().pixelColor(30, 30), QColor(Qt::blue));
     QCOMPARE(view.accessibleName(), QStringLiteral("SVG image"));
+}
+
+void graphics_tests::retired_binding_updates_local_intent() {
+    auto service = std::make_unique<image_service>();
+    raster_image_binding binding(*service);
+    const auto source = source_for(*service);
+    raster_image_target target { .source = source,
+                                 .element_id = "red",
+                                 .viewport = {},
+                                 .logical_size = { 80, 80 } };
+    binding.set_target(target);
+    QTRY_VERIFY(!binding.image().isNull());
+    const auto consumer = binding.findChild<rasterflow::qt::image_consumer*>();
+    QVERIFY(consumer);
+    const QPointer<image_service> lifetime(service.get());
+    service.reset();
+    QVERIFY(!lifetime);
+    QVERIFY(binding.image().isNull());
+    QCOMPARE(binding.status().state, image_state::failed);
+    QVERIFY(binding.status().reason.contains("unavailable"));
+    rasterflow::qt::image_request prefetch { .source = source,
+                                             .element_id = "green",
+                                             .physical_size = { 40, 40 },
+                                             .required = false,
+                                             .priority = 0,
+                                             .deadline_us = {},
+                                             .viewport = {} };
+    try {
+        for (int i = 0; i < 4; ++i) {
+            target.logical_size = QSize(90 + i, 90 + i);
+            binding.set_target(target);
+            QVERIFY(binding.target() == target);
+            binding.set_active(false);
+            QVERIFY(!binding.is_active());
+            binding.set_prefetch({ prefetch });
+            binding.set_prefetch({});
+            binding.set_active(true);
+            target.source = {};
+            binding.set_target(target);
+            QVERIFY(binding.target().source == source_handle {});
+            target.source = source;
+            binding.set_target(target);
+            QVERIFY(binding.image().isNull());
+            QCOMPARE(binding.status().state, image_state::failed);
+        }
+    } catch (const std::exception& error) {
+        QFAIL(error.what());
+    }
+    QCOMPARE(binding.findChildren<rasterflow::qt::image_consumer*>().size(), 1);
+    QCOMPARE(binding.findChild<rasterflow::qt::image_consumer*>(), consumer);
+    QVERIFY(binding.findChildren<image_service*>().isEmpty());
+    // Native retirement remains strict. Successful local updates above must
+    // never reach this submission API, even when clearing all demand.
+    QVERIFY_THROWS_EXCEPTION(std::logic_error, consumer->replace_desired({}));
+}
+
+void graphics_tests::retired_view_events_remain_unavailable() {
+    using namespace shared_ui::qt;
+    auto service = std::make_unique<image_service>();
+    const auto source = source_for(*service);
+    QWidget window;
+    svg_image_view view(*service, &window);
+    view.resize(100, 100);
+    view.set_source(source, "red");
+    window.show();
+    QTRY_VERIFY(!view.binding().image().isNull());
+    const auto ready_frame = view.grab().toImage();
+    service.reset();
+    QVERIFY(view.binding().image().isNull());
+    QVERIFY(view.grab().toImage() != ready_frame);
+    QPixmap placeholder(20, 20);
+    placeholder.fill(Qt::blue);
+    view.set_placeholder(placeholder);
+    try {
+        for (int i = 0; i < 4; ++i) {
+            view.resize(120 + i, 120 + i);
+            view.hide();
+            view.show();
+            view.set_source({}, "green");
+            view.set_source(source, i % 2 == 0 ? "green" : "red");
+            QEvent dpi(QEvent::DevicePixelRatioChange);
+            QApplication::sendEvent(&view, &dpi);
+            apply_presentation(
+                view,
+                { i % 2 == 0 ? material::felt : material::system,
+                  platform_profile::desktop_qt,
+                  {} }
+            );
+            QCoreApplication::processEvents();
+            QVERIFY(view.binding().image().isNull());
+            QCOMPARE(view.binding().status().state, image_state::failed);
+            QVERIFY(view.accessibleDescription().contains("unavailable"));
+            QCOMPARE(
+                view.grab().toImage().pixelColor(30, 30), QColor(Qt::blue)
+            );
+        }
+    } catch (const std::exception& error) {
+        QFAIL(error.what());
+    }
+    // A new handle is presentation intent only, never an implicit attachment
+    // to another service or a reason to create a replacement consumer.
+    image_service other;
+    const auto other_source = source_for(other);
+    const auto before = other.observations().scheduling;
+    view.set_source(other_source, "green");
+    QCoreApplication::processEvents();
+    QVERIFY(other.observations().scheduling == before);
+    QVERIFY(view.binding().image().isNull());
+    QVERIFY(view.accessibleDescription().contains("unavailable"));
+}
+
+void graphics_tests::retired_intent_still_rejects_invalid_geometry() {
+    auto service = std::make_unique<image_service>();
+    raster_image_binding binding(*service);
+    const raster_image_target original { .source = source_for(*service),
+                                         .element_id = "red",
+                                         .viewport = {},
+                                         .logical_size = { 80, 80 } };
+    binding.set_target(original);
+    QTRY_VERIFY(!binding.image().isNull());
+    service.reset();
+    const QSignalSpy changed(&binding, &raster_image_binding::changed);
+    auto target = original;
+    target.device_pixel_ratio = 0;
+    QVERIFY_THROWS_EXCEPTION(std::invalid_argument, binding.set_target(target));
+    target.device_pixel_ratio = std::numeric_limits<qreal>::infinity();
+    QVERIFY_THROWS_EXCEPTION(std::invalid_argument, binding.set_target(target));
+    target = original;
+    target.logical_size = QSize(std::numeric_limits<int>::max(), 80);
+    QVERIFY_THROWS_EXCEPTION(std::overflow_error, binding.set_target(target));
+    target = original;
+    target.viewport = QRectF(0, 0, 0, 10);
+    QVERIFY_THROWS_EXCEPTION(std::invalid_argument, binding.set_target(target));
+    target.viewport = QRectF(0, 0, std::numeric_limits<qreal>::quiet_NaN(), 10);
+    QVERIFY_THROWS_EXCEPTION(std::invalid_argument, binding.set_target(target));
+    QVERIFY(binding.target() == original);
+    QCOMPARE(changed.size(), 0);
+
+    rasterflow::qt::image_request prefetch { .source = original.source,
+                                             .element_id = "red",
+                                             .physical_size = { 40, 40 },
+                                             .required = false,
+                                             .priority = 0,
+                                             .deadline_us = {},
+                                             .viewport = {} };
+    binding.set_prefetch({ prefetch });
+    const auto notices = changed.size();
+    auto invalid = prefetch;
+    invalid.required = true;
+    QVERIFY_THROWS_EXCEPTION(
+        std::invalid_argument, binding.set_prefetch({ invalid })
+    );
+    invalid = prefetch;
+    invalid.source = {};
+    QVERIFY_THROWS_EXCEPTION(
+        std::invalid_argument, binding.set_prefetch({ invalid })
+    );
+    invalid = prefetch;
+    invalid.physical_size = {};
+    QVERIFY_THROWS_EXCEPTION(
+        std::invalid_argument, binding.set_prefetch({ invalid })
+    );
+    invalid = prefetch;
+    invalid.viewport = QRectF(0, 0, -1, 10);
+    QVERIFY_THROWS_EXCEPTION(
+        std::invalid_argument, binding.set_prefetch({ invalid })
+    );
+    invalid = prefetch;
+    invalid.physical_size = QSize(std::numeric_limits<int>::max(), 80);
+    QVERIFY_THROWS_EXCEPTION(
+        std::overflow_error, binding.set_prefetch({ invalid })
+    );
+    binding.set_prefetch({ prefetch });
+    QCOMPARE(changed.size(), notices); // No rejected intent or notification.
+    QVERIFY(binding.target() == original);
+
+    // Inactive intent is validated on activation, just as with a live service.
+    // This includes malformed geometry saved before the service retired.
+    auto dormant_service = std::make_unique<image_service>();
+    raster_image_binding dormant(*dormant_service);
+    auto dormant_target = original;
+    dormant_target.source = source_for(*dormant_service);
+    dormant_target.viewport = QRectF(0, 0, -1, 10);
+    dormant.set_active(false);
+    dormant.set_target(dormant_target);
+    dormant_service.reset();
+    QVERIFY_THROWS_EXCEPTION(std::invalid_argument, dormant.set_active(true));
+    QVERIFY(!dormant.is_active());
+    dormant_target.viewport = {};
+    dormant.set_target(dormant_target);
+    prefetch.source = dormant_target.source;
+    prefetch.viewport = QRectF(0, 0, -1, 10);
+    dormant.set_prefetch({ prefetch });
+    QVERIFY_THROWS_EXCEPTION(std::invalid_argument, dormant.set_active(true));
+    QVERIFY(!dormant.is_active());
+    dormant.set_prefetch({});
+    dormant.set_active(true);
+    QVERIFY(dormant.is_active());
+    QVERIFY(dormant.image().isNull());
+}
+
+void graphics_tests::retirement_can_reenter_or_destroy_data() {
+    QTest::addColumn<QString>("action");
+    for (const auto* action :
+         { "target", "active", "prefetch", "delete-binding", "delete-view" })
+        QTest::newRow(action) << QString::fromLatin1(action);
+}
+
+void graphics_tests::retirement_can_reenter_or_destroy() {
+    QFETCH(QString, action);
+    auto service = std::make_unique<image_service>();
+    const QPointer<image_service> service_lifetime(service.get());
+    const auto source = source_for(*service);
+    auto view = std::make_unique<svg_image_view>(*service);
+    auto binding = std::make_unique<raster_image_binding>(*service);
+    const QPointer<svg_image_view> view_lifetime(view.get());
+    const QPointer<raster_image_binding> binding_lifetime(binding.get());
+    const QPointer<rasterflow::qt::image_consumer> view_consumer(
+        view->binding().findChild<rasterflow::qt::image_consumer*>()
+    );
+    const QPointer<rasterflow::qt::image_consumer> binding_consumer(
+        binding->findChild<rasterflow::qt::image_consumer*>()
+    );
+    QObject context;
+    bool retiring = false;
+    bool handled = false;
+    QString error;
+    connect(binding.get(), &raster_image_binding::changed, &context, [&] {
+        if (service_lifetime) {
+            if (!retiring && !binding->image().isNull()) {
+                retiring = true;
+                service.reset(); // Actual retirement during publication.
+            }
+            return;
+        }
+        if (handled)
+            return;
+        handled = true;
+        try {
+            if (action == "delete-binding") {
+                binding.reset();
+            } else if (action == "delete-view") {
+                view.reset();
+            } else if (action == "target") {
+                auto target = binding->target();
+                target.element_id = "green";
+                binding->set_target(target);
+                view->set_source(source, "green");
+                view->resize(120, 120);
+            } else if (action == "active") {
+                binding->set_active(false);
+                binding->set_active(true);
+                view->hide();
+                view->show();
+            } else {
+                binding->set_prefetch(
+                    { { .source = source,
+                        .element_id = "green",
+                        .physical_size = { 40, 40 },
+                        .required = false,
+                        .priority = 0,
+                        .deadline_us = {},
+                        .viewport = {} } }
+                );
+                binding->set_prefetch({});
+            }
+        } catch (const std::exception& failure) {
+            error = QString::fromUtf8(failure.what());
+        }
+    });
+    view->resize(100, 100);
+    view->show();
+    view->set_source(source, "red");
+    binding->set_target(
+        { .source = source,
+          .element_id = "red",
+          .viewport = {},
+          .logical_size = { 80, 80 } }
+    );
+    QTRY_VERIFY(handled);
+    QVERIFY2(error.isEmpty(), qPrintable(error));
+    QVERIFY(!service_lifetime);
+    if (binding) {
+        QVERIFY(binding->image().isNull());
+        QCOMPARE(binding->status().state, image_state::failed);
+        if (action == "target")
+            QCOMPARE(binding->target().element_id, QStringLiteral("green"));
+    }
+    if (view) {
+        QVERIFY(view->binding().image().isNull());
+        QVERIFY(view->accessibleDescription().contains("unavailable"));
+    }
+    view.reset();
+    binding.reset();
+    QVERIFY(!view_lifetime && !binding_lifetime);
+    QVERIFY(!view_consumer && !binding_consumer);
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::MetaCall);
 }
 
 void graphics_tests::rapid_resize_and_dpi_invalidation() {

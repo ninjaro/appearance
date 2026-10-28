@@ -9,6 +9,12 @@
 using shared_ui::qt::apply_style_tokens;
 using shared_ui::qt::style_token;
 
+void shared_ui_tests::initTestCase() {
+#ifdef Q_OS_ANDROID
+    QApplication::setQuitOnLastWindowClosed(false);
+#endif
+}
+
 void shared_ui_tests::tokens_replace_in_one_pass() {
     // Declaration order must not matter: `$gold$` cannot eat `$gold_light$`.
     const QString sheet = QStringLiteral(

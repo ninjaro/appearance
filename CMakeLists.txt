@@ -417,15 +417,18 @@ set(SHARED_UI_QT_QT_HEADERS
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/answer_panel.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/appearance_editor.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/appearance_model.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/control_overlay.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/editor_panel.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/fonts.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/glyphs.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/icons.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/image_carousel.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/item_scene.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/material.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/micro_controls.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/presentation.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/readout_group.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/scene_transition.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/settings_section.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/status_badge.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/status_strip.hpp
@@ -440,15 +443,18 @@ set(SHARED_UI_QT_QT_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/answer_panel.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/appearance_editor.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/appearance_model.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/control_overlay.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/editor_panel.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/fonts.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/glyphs.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/icons.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/image_carousel.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/item_scene.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/material.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/micro_controls.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/presentation.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/readout_group.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/scene_transition.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/settings_section.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/status_badge.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/status_strip.cpp
@@ -461,15 +467,18 @@ set(SHARED_UI_QT_QT_RUNTIME_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/answer_panel.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/appearance_editor.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/appearance_model.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/control_overlay.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/editor_panel.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/fonts.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/glyphs.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/icons.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/image_carousel.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/item_scene.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/material.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/micro_controls.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/presentation.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/readout_group.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/scene_transition.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/settings_section.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/status_badge.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/src/status_strip.cpp
@@ -565,6 +574,8 @@ install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/appearance_ed
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/appearance_model.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/control_overlay.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/editor_panel.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/fonts.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
@@ -575,6 +586,8 @@ install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/icons.hpp DES
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/image_carousel.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/item_scene.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/material.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/micro_controls.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
@@ -582,6 +595,8 @@ install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/micro_control
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/presentation.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/readout_group.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/scene_transition.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/settings_section.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 

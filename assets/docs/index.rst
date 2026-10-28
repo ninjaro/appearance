@@ -624,6 +624,15 @@ selected Core build when that companion is unwanted.
     failed/unavailable and is never recreated. The binding does not withdraw an
     independent preparation obligation established by the host's registration.
 
+    After service retirement, setters retain local presentation
+    intent and notify observers without submitting even an empty native demand.
+    ``image()`` stays empty and ``status()`` stays unavailable, including while
+    hidden or after choosing another source. Geometry and request-shape errors
+    remain errors, with inactive geometry still deferred until activation.
+    Native source affinity/admission cannot be revalidated once
+    the service is gone; retaining a handle is not admission or rebinding to
+    another service. Create a new binding explicitly for a new service lifetime.
+
 ``shared_ui/graphics/qt/svg_image_view.hpp``
     ``svg_image_view(service, parent)`` owns a binding, display geometry and
     visibility. ``set_source(handle, element, viewport)`` preserves its current
@@ -664,3 +673,54 @@ Custom canvases and image providers
     display pixmaps; there is no second graphics carousel or master-image cache.
     A custom canvas can instead paint the borrowed QImage directly with
     ``paint_raster_image``, keeping its own geometry and scene transforms.
+
+Decorated item scenes
+---------------------
+
+``shared_ui/qt/item_scene.hpp`` is part of the base Qt artifact. It accepts
+transient presentation facts and borrowed QImages, with no application-domain
+or Rasterflow dependency. ``item_geometry_for`` measures the safe region for a
+finite layout angle between 0 and 90 degrees, reserving item jitter up to 3.5
+degrees. Invalid geometry produces an empty region. Frame variants and labels
+never change image-demand geometry.
+
+``paint_item_scene`` composes Classic, Thin or Piping frames, material-aware
+shadows and paper, transformed images or text, underlays, annotations, notches
+and legends. ``item_scene_layer`` permits separate frame/content painting while
+preserving the caller's painter state. Images and localized labels are supplied
+by the host; no source selection, image cache, scheduler or domain model is
+created. The host remains responsible for information visibility, image quality,
+accessibility descriptions, random transforms and the lifetime of its state.
+
+Scene transitions and control overlays
+--------------------------------------
+
+``shared_ui/qt/scene_transition.hpp`` supplies a non-interactive visual layer,
+one native-style timeline, rectangle/rotation sampling, clipping and separate
+frame/content composition. The caller approves paths and provides a stable
+ordered cohort of native surfaces and their canvases. No placement algorithm,
+application identities, commands, images or resource scheduling are owned here.
+
+``reset`` installs a cohort at its endpoints. ``transition`` accepts new paths
+for that same cohort, preserving sampled angles on interruption. Native controls
+are projected from ``sample().frame`` in ``frame_changed``; content can move
+independently along ``sample().content``. The caller keeps any typed orientation
+and resize operations together. Renderer callbacks receive index, logical size,
+angle and layer, and can use ``paint_item_scene`` with current visual facts.
+They should paint without entering an event loop or executing application commands.
+
+The layer stays below native controls and does not take focus or mouse events.
+Borrowed canvas painting is suppressed only during content motion. ``complete``
+settles at the endpoint, while ``cancel`` stops without discarding the cohort.
+``clear`` releases the callback/cohort and restores ordinary canvas painting;
+call it before destroying domain state captured by the renderer. Invalid paths,
+foreign widgets or unannounced cohort changes are rejected before retargeting.
+Hidden/disabled animation finishes immediately. Hosts retain animation eligibility;
+Android defaults to immediate presentation.
+
+``shared_ui/qt/control_overlay.hpp`` composes a supplied action group and content
+panel, with row/column arrangements, secondary commands and material-aware primary
+placement. It owns Qt composition, not command availability or persistence.
+Repeated unchanged arrangements preserve layout items and focus. Compose it with
+the existing ``adaptive_surface`` for inline/dialog overflow; it does not create
+another hosting or draft-transaction system.

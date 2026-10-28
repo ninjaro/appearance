@@ -1,0 +1,680 @@
+#include "shared_ui/qt/item_scene.hpp"
+#include <QFontMetricsF>
+#include <algorithm>
+#include <cmath>
+#include <utility>
+#include <vector>
+
+namespace shared_ui::qt {
+QPointF item_geometry::bounded_offset(const QPointF& offset) const {
+    return { std::clamp(offset.x(), -jitter_limit, jitter_limit),
+             std::clamp(offset.y(), -jitter_limit, jitter_limit) };
+}
+
+item_geometry item_geometry_for(
+    const QSizeF& size, qreal rotation, const QPointF& selection_offset
+) {
+    item_geometry result;
+    if (!std::isfinite(size.width()) || !std::isfinite(size.height())
+        || size.width() <= 0 || size.height() <= 0 || !std::isfinite(rotation)
+        || rotation < 0 || rotation > 90 || !std::isfinite(selection_offset.x())
+        || !std::isfinite(selection_offset.y()))
+        return result;
+    const qreal outer_margin
+        = std::min(3.0, std::min(size.width(), size.height()) / 8.0);
+    const QRectF slot_rect
+        = QRectF(QPointF(), size)
+              .adjusted(
+                  outer_margin, outer_margin, -outer_margin, -outer_margin
+              );
+    result.min_dim = std::min(slot_rect.width(), slot_rect.height());
+    if (result.min_dim <= 0.0) {
+        return result;
+    }
+    const qreal frame_margin = std::min(
+        std::clamp(result.min_dim * 0.05, 4.0, 10.0), result.min_dim / 8.0
+    );
+    const QRectF base_frame_rect = slot_rect.adjusted(
+        frame_margin, frame_margin, -frame_margin, -frame_margin
+    );
+    result.frame = base_frame_rect.translated(selection_offset);
+    const qreal frame_short
+        = std::min(result.frame.width(), result.frame.height());
+    const qreal inset = std::min(
+        std::clamp(result.min_dim * 0.08, 4.0, 12.0), frame_short / 4.0
+    );
+    result.jitter_limit = std::min(inset * 0.6, frame_short / 16.0);
+    QSizeF item_size
+        = result.frame.adjusted(inset, inset, -inset, -inset).size();
+
+    // Bound all rotations in [-3.5, 3.5], not only one random draw. cos(theta)
+    // <= 1 gives a conservative envelope even for very unusual aspect ratios.
+    // Reserve room for the frame/card strokes and integer pixmap rounding.
+    const qreal stroke_room = std::min(4.0, frame_short / 8.0);
+    const qreal sine = std::sin(3.5 * std::acos(-1.0) / 180.0);
+    result.rotation = rotation;
+    // Fit the card plus its existing bounded jitter at every intermediate
+    // orientation. At 0/90 this is exactly the endpoint calculation.
+    const qreal fraction = result.rotation / 90.0;
+    item_size = QSizeF(
+        std::lerp(item_size.width(), item_size.height(), fraction),
+        std::lerp(item_size.height(), item_size.width(), fraction)
+    );
+    const qreal radians = result.rotation * std::acos(-1.0) / 180.0;
+    const qreal cosine = result.rotation == 0.0
+        ? 1.0
+        : (result.rotation == 90.0 ? 0.0 : std::cos(radians));
+    const qreal slot_sine = result.rotation == 0.0
+        ? 0.0
+        : (result.rotation == 90.0 ? 1.0 : std::sin(radians));
+    const qreal envelope_width
+        = cosine * (item_size.width() + item_size.height() * sine)
+        + slot_sine * (item_size.height() + item_size.width() * sine);
+    const qreal envelope_height
+        = slot_sine * (item_size.width() + item_size.height() * sine)
+        + cosine * (item_size.height() + item_size.width() * sine);
+    const qreal scale = std::min(
+        { 1.0,
+          (result.frame.width() - 2.0 * (stroke_room + result.jitter_limit))
+              / envelope_width,
+          (result.frame.height() - 2.0 * (stroke_room + result.jitter_limit))
+              / envelope_height }
+    );
+    item_size *= std::max(0.0, scale);
+    result.item = QRectF(
+        result.frame.center()
+            - QPointF(item_size.width() / 2.0, item_size.height() / 2.0),
+        item_size
+    );
+    return result;
+}
+
+int item_geometry::legend_clearance(item_frame variant, qreal height) const {
+    if (variant != item_frame::piping || min_dim < 64.0)
+        return 0;
+    return static_cast<int>(std::ceil(height - frame.bottom() + 9.0));
+}
+
+namespace {
+    qreal font_point_size(const QRectF& item_rect) {
+        qreal point_size = item_rect.height() * 0.10;
+        return std::clamp(point_size, 8.0, 20.0);
+    }
+
+    int blend_color_channel(int from, int to, qreal strength) {
+        const qreal clamped = std::clamp(strength, 0.0, 1.0);
+        return static_cast<int>(from + (to - from) * clamped);
+    }
+
+    QColor blend_color(const QColor& from, const QColor& to, qreal strength) {
+        QColor blended(
+            blend_color_channel(from.red(), to.red(), strength),
+            blend_color_channel(from.green(), to.green(), strength),
+            blend_color_channel(from.blue(), to.blue(), strength),
+            blend_color_channel(from.alpha(), to.alpha(), strength)
+        );
+        return blended;
+    }
+
+    void
+    paint_image(QPainter& painter, const QImage& image, const QRectF& area) {
+        if (image.isNull() || area.isEmpty())
+            return;
+        const QSizeF extent
+            = QSizeF(image.size()).scaled(area.size(), Qt::KeepAspectRatio);
+        painter.drawImage(
+            QRectF(
+                area.center()
+                    - QPointF(extent.width() / 2, extent.height() / 2),
+                extent
+            ),
+            image
+        );
+    }
+
+    class scene_painter {
+    public:
+        explicit scene_painter(const item_scene& value)
+            : scene(value) { }
+
+        void paint(
+            QPainter& painter, const item_geometry& geometry,
+            item_scene_layer layer
+        ) const;
+
+    private:
+        const item_scene& scene;
+        void paint_slot_frame(
+            QPainter& painter, const item_geometry& geometry
+        ) const;
+        void paint_piping_frame(
+            QPainter& painter, const item_geometry& geometry,
+            const QColor& fill, const QColor& border
+        ) const;
+        void draw_item_mat(
+            QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
+            qreal rotation_deg, const QPointF& offset, bool top_item
+        ) const;
+        static void apply_item_transform(
+            QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
+            qreal rotation_deg, const QPointF& offset
+        );
+        void draw_table_marking(
+            QPainter& painter, const QRectF& frame_rect, qreal min_dim,
+            qreal scale
+        ) const;
+        void draw_item_index(
+            QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
+            const QPointF& offset
+        ) const;
+        static void draw_item_shape(
+            QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
+            qreal rotation_deg, const QPointF& offset, const QColor& fill,
+            const QColor& border
+        );
+        static void draw_item_image(
+            QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
+            qreal rotation_deg, const QPointF& offset, const QImage& image
+        );
+        static void draw_item_text(
+            QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
+            qreal rotation_deg, const QPointF& offset, const QString& text
+        );
+        static void draw_item_center_text(
+            QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
+            qreal rotation_deg, const QPointF& offset, const QString& text
+        );
+        void draw_item_extra_lines(
+            QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
+            const QPointF& offset, const QStringList& extra_lines
+        ) const;
+    };
+
+    void scene_painter::paint_slot_frame(
+        QPainter& painter, const item_geometry& geometry
+    ) const {
+        if (geometry.item.isEmpty())
+            return;
+        const QColor slot_fill_color = scene.tone == item_tone::negative
+            ? QColor(70, 70, 70)
+            : scene.surface.darker(125);
+        const auto accent
+            = tokens_for(material::felt, scene.style.profile, scene.palette)
+                  .accent;
+        const QColor slot_border_color = scene.selected
+            ? accent
+            : (scene.tone == item_tone::negative
+                   ? QColor(35, 35, 35)
+                   : (scene.tone == item_tone::positive ? QColor(40, 110, 70)
+                                                        : accent));
+        if (scene.frame == item_frame::piping) {
+            paint_piping_frame(
+                painter, geometry, slot_fill_color, slot_border_color
+            );
+            return;
+        }
+        painter.setPen(
+            QPen(slot_border_color, scene.frame == item_frame::thin ? 1.0 : 6.6)
+        );
+        painter.setBrush(QBrush(slot_fill_color));
+        painter.drawRoundedRect(geometry.frame, 10.0, 10.0);
+    }
+
+    void scene_painter::paint_piping_frame(
+        QPainter& painter, const item_geometry& geometry, const QColor& fill,
+        const QColor& border
+    ) const {
+        // Gold hairline, soft outer ring and inset vignette. The caller's
+        // notch and legends occupy the frame line, outside the safe area.
+        const QRectF& frame = geometry.frame;
+        const shared_ui::qt::material_tokens material = tokens_for(
+            material::felt, scene.style.profile, scene.palette,
+            scene.style.context
+        );
+        const qreal radius = std::clamp(geometry.min_dim * 0.045, 6.0, 16.0);
+        const QColor line = scene.alert ? material.negative_fill : border;
+        painter.save();
+        painter.setBrush(Qt::NoBrush);
+        // Outer bloom; a correction glows wider and stronger (D-FEED-2's edge).
+        const qreal ring = std::min(6.0, geometry.min_dim / 40.0 + 2.0);
+        std::vector<std::pair<qreal, qreal>> blooms { { ring, 0.09 } };
+        if (scene.alert)
+            blooms
+                = { { ring * 2.4, 0.10 }, { ring * 1.4, 0.22 }, { 3.0, 0.9 } };
+        for (const auto& [spread, alpha] : blooms) {
+            QColor bloom = line;
+            bloom.setAlphaF(static_cast<float>(alpha));
+            painter.setPen(QPen(bloom, spread));
+            painter.drawRoundedRect(
+                frame.adjusted(
+                    -spread / 2.0, -spread / 2.0, spread / 2.0, spread / 2.0
+                ),
+                radius + spread / 2.0, radius + spread / 2.0
+            );
+        }
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(fill);
+        painter.drawRoundedRect(frame, radius, radius);
+        // Inset shadow: darker toward the frame, clear in the middle.
+        const qreal depth = std::min(40.0, geometry.min_dim * 0.12);
+        constexpr int steps = 8;
+        for (int i = 0; i < steps; ++i) {
+            const qreal t = static_cast<qreal>(i) / steps;
+            const qreal inset = depth * t;
+            QColor shade(0, 0, 0);
+            shade.setAlphaF(
+                static_cast<float>(0.3 * (1.0 - t) * (1.0 - t) / 2.2)
+            );
+            painter.setPen(QPen(shade, depth / steps + 0.5));
+            painter.setBrush(Qt::NoBrush);
+            const qreal half = depth / steps / 2.0;
+            painter.drawRoundedRect(
+                frame.adjusted(
+                    inset + half, inset + half, -inset - half, -inset - half
+                ),
+                std::max(0.0, radius - inset), std::max(0.0, radius - inset)
+            );
+        }
+        painter.setPen(QPen(line, 1.5));
+        painter.setBrush(Qt::NoBrush);
+        painter.drawRoundedRect(frame, radius, radius);
+
+        if (geometry.min_dim < 64.0) {
+            painter.restore();
+            return;
+        }
+        QFont notch_font(material.mono_family);
+        const qreal font_px = std::clamp(geometry.min_dim * 0.035, 9.0, 11.0);
+        notch_font.setPixelSize(static_cast<int>(font_px));
+        notch_font.setLetterSpacing(QFont::AbsoluteSpacing, font_px * 0.14);
+        const QFontMetricsF metrics(notch_font);
+        const QColor table_fill = scene.surface;
+        if (!scene.notch.isEmpty()) {
+            const QString& text = scene.notch;
+            const QSizeF size(
+                metrics.horizontalAdvance(text) + 24.0, metrics.height() + 4.0
+            );
+            QRectF notch(
+                QPointF(
+                    frame.center().x() - size.width() / 2.0,
+                    frame.top() - size.height() / 2.0
+                ),
+                size
+            );
+            notch.moveTop(std::max(0.0, notch.top()));
+            painter.setPen(QPen(line, 1.5));
+            painter.setBrush(table_fill);
+            painter.drawRoundedRect(
+                notch, size.height() / 2.0, size.height() / 2.0
+            );
+            painter.setFont(notch_font);
+            painter.setPen(line);
+            painter.drawText(notch, Qt::AlignCenter, text);
+        }
+        // Bottom legends cut the line like a fieldset legend.
+        const auto legend = [&](const QString& text, const QFont& font,
+                                const QColor& color, bool left) {
+            const QFontMetricsF legend_metrics(font);
+            const qreal available = frame.width() / 2.0 - radius - 12.0;
+            const QString shown
+                = legend_metrics.elidedText(text, Qt::ElideRight, available);
+            if (shown.isEmpty())
+                return;
+            const qreal width = legend_metrics.horizontalAdvance(shown) + 12.0;
+            const qreal height = legend_metrics.height();
+            const QRectF box(
+                left ? frame.left() + radius + 4.0
+                     : frame.right() - radius - 4.0 - width,
+                frame.bottom() - height / 2.0, width, height
+            );
+            painter.fillRect(
+                QRectF(box.left(), box.top(), box.width(), box.height() / 2.0),
+                table_fill
+            );
+            painter.fillRect(
+                QRectF(
+                    box.left(), box.center().y(), box.width(),
+                    box.height() / 2.0
+                ),
+                fill
+            );
+            painter.setFont(font);
+            painter.setPen(color);
+            painter.drawText(box, Qt::AlignCenter, shown);
+        };
+        if (!scene.leading_legend.isEmpty()) {
+            QColor gold = line;
+            gold.setAlphaF(0.75f);
+            legend(scene.leading_legend.toUpper(), notch_font, gold, true);
+        }
+        const QString& index = scene.trailing_legend;
+        if (!index.isEmpty()) {
+            QFont index_font(material.mono_family);
+            index_font.setPixelSize(static_cast<int>(font_px) + 1);
+            QColor paper = material.card;
+            paper.setAlphaF(0.75f);
+            legend(index, index_font, paper, false);
+        }
+        painter.restore();
+    }
+
+    void scene_painter::draw_item_mat(
+        QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
+        qreal rotation_deg, const QPointF& offset, bool top_item
+    ) const {
+        if (scene.style.value != shared_ui::qt::material::felt)
+            return;
+        const qreal short_side
+            = std::min(item_rect.width(), item_rect.height());
+        // Shadow falls down the screen whatever the card's orientation.
+        const qreal drop
+            = std::min(10.0, short_side * 0.05) * (top_item ? 1.0 : 0.5);
+        const qreal blur = std::min(24.0, short_side * 0.1);
+        painter.save();
+        painter.translate(0.0, drop);
+        apply_item_transform(
+            painter, item_rect, layout_rotation, rotation_deg, offset
+        );
+        painter.setPen(Qt::NoPen);
+        constexpr int layers = 6;
+        for (int i = 0; i < layers; ++i) {
+            const qreal spread
+                = blur * (1.0 - static_cast<qreal>(i) / layers) / 2.0;
+            painter.setBrush(QColor(0, 0, 0, top_item ? 20 : 10));
+            painter.drawRoundedRect(
+                item_rect.adjusted(-spread, -spread, spread, spread),
+                9.0 + spread, 9.0 + spread
+            );
+        }
+        painter.restore();
+        if (!top_item || scene.frame != item_frame::piping)
+            return;
+        const qreal mat = std::clamp(short_side * 0.025, 1.5, 4.0);
+        painter.save();
+        apply_item_transform(
+            painter, item_rect, layout_rotation, rotation_deg, offset
+        );
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(tokens_for(
+                             material::felt, scene.style.profile, scene.palette,
+                             scene.style.context
+        )
+                             .card);
+        painter.drawRoundedRect(
+            item_rect.adjusted(-mat, -mat, mat, mat), 9.0 + mat, 9.0 + mat
+        );
+        painter.restore();
+    }
+
+    void scene_painter::apply_item_transform(
+        QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
+        qreal rotation_deg, const QPointF& offset
+    ) {
+        const QPointF transform_center = item_rect.center() + offset;
+        painter.translate(transform_center);
+        painter.rotate(rotation_deg + layout_rotation);
+        painter.translate(-item_rect.center());
+    }
+
+    void scene_painter::draw_table_marking(
+        QPainter& painter, const QRectF& frame_rect, qreal min_dim, qreal scale
+    ) const {
+        const auto& marking = scene.marking;
+        if (!marking.isNull()) {
+            const QSizeF extent = scene.marking_size * scale;
+            paint_image(
+                painter, marking,
+                QRectF(
+                    frame_rect.center()
+                        - QPointF(extent.width() / 2, extent.height() / 2),
+                    extent
+                )
+            );
+            return;
+        }
+
+        if (scene.marking_fallback.isEmpty())
+            return;
+        QColor marking_color(QStringLiteral("#D4AF37"));
+        marking_color.setAlpha(150);
+        QFont marking_font = painter.font();
+        marking_font.setBold(true);
+        marking_font.setPointSizeF(std::clamp(min_dim * 0.09, 9.0, 18.0));
+        painter.setFont(marking_font);
+
+        painter.save();
+        painter.setPen(marking_color);
+        const bool long_side_horizontal
+            = frame_rect.width() >= frame_rect.height();
+        const QPointF marking_center = frame_rect.center();
+        if (!long_side_horizontal) {
+            painter.translate(marking_center);
+            painter.rotate(90.0);
+            painter.translate(-marking_center);
+        }
+
+        const QRectF marking_rect = frame_rect.adjusted(
+            frame_rect.width() * 0.08, frame_rect.height() * 0.08,
+            -frame_rect.width() * 0.08, -frame_rect.height() * 0.08
+        );
+        painter.drawText(marking_rect, Qt::AlignCenter, scene.marking_fallback);
+        painter.restore();
+    }
+
+    void scene_painter::draw_item_index(
+        QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
+        const QPointF& offset
+    ) const {
+        const QString& index_text = scene.index;
+        if (index_text.isEmpty() || scene.frame == item_frame::piping) {
+            return;
+        }
+
+        QFont index_font = painter.font();
+        index_font.setBold(true);
+        index_font.setPointSizeF(
+            std::clamp(font_point_size(item_rect) * 0.6, 6.0, 12.0)
+        );
+        painter.setFont(index_font);
+        painter.setPen(QColor(40, 80, 50));
+
+        painter.save();
+        apply_item_transform(
+            painter, item_rect, layout_rotation, scene.transform.rotation,
+            offset
+        );
+        const QRectF index_rect
+            = item_rect.adjusted(8.0, 8.0, -8.0, -item_rect.height() * 0.7);
+        painter.drawText(index_rect, Qt::AlignRight | Qt::AlignTop, index_text);
+        painter.restore();
+    }
+
+    void scene_painter::draw_item_shape(
+        QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
+        qreal rotation_deg, const QPointF& offset, const QColor& fill,
+        const QColor& border
+    ) {
+        painter.save();
+        apply_item_transform(
+            painter, item_rect, layout_rotation, rotation_deg, offset
+        );
+        painter.setPen(QPen(border, 1.6));
+        painter.setBrush(QBrush(fill));
+        painter.drawRoundedRect(item_rect, 9.0, 9.0);
+        painter.restore();
+    }
+
+    void scene_painter::draw_item_image(
+        QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
+        qreal rotation_deg, const QPointF& offset, const QImage& image
+    ) {
+        painter.save();
+        painter.setRenderHint(QPainter::SmoothPixmapTransform);
+        apply_item_transform(
+            painter, item_rect, layout_rotation, rotation_deg, offset
+        );
+        paint_image(painter, image, item_rect);
+        painter.restore();
+    }
+
+    void scene_painter::draw_item_text(
+        QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
+        qreal rotation_deg, const QPointF& offset, const QString& text
+    ) {
+        QFont font = painter.font();
+        font.setBold(true);
+        font.setPointSizeF(font_point_size(item_rect));
+        painter.setFont(font);
+        painter.setPen(QColor(20, 60, 35));
+
+        painter.save();
+        apply_item_transform(
+            painter, item_rect, layout_rotation, rotation_deg, offset
+        );
+
+        const qreal bottom_margin = item_rect.height() * 0.45;
+        const QRectF text_rect
+            = item_rect.adjusted(8.0, 8.0, -8.0, -bottom_margin);
+        painter.drawText(
+            text_rect, Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap, text
+        );
+        painter.restore();
+    }
+
+    void scene_painter::draw_item_center_text(
+        QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
+        qreal rotation_deg, const QPointF& offset, const QString& text
+    ) {
+        QFont font = painter.font();
+        font.setBold(true);
+        font.setPointSizeF(font_point_size(item_rect));
+        painter.setFont(font);
+        painter.setPen(QColor(20, 60, 35));
+
+        painter.save();
+        apply_item_transform(
+            painter, item_rect, layout_rotation, rotation_deg, offset
+        );
+        painter.drawText(item_rect, Qt::AlignCenter, text);
+        painter.restore();
+    }
+
+    void scene_painter::draw_item_extra_lines(
+        QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
+        const QPointF& offset, const QStringList& extra_lines
+    ) const {
+        QFont extra_font = painter.font();
+        extra_font.setBold(false);
+        extra_font.setPointSizeF(
+            std::clamp(font_point_size(item_rect) * 0.75, 7.0, 14.0)
+        );
+        painter.setFont(extra_font);
+        painter.setPen(QColor(30, 70, 40));
+
+        painter.save();
+        apply_item_transform(
+            painter, item_rect, layout_rotation, scene.transform.rotation,
+            offset
+        );
+
+        const QRectF extra_rect
+            = item_rect.adjusted(8.0, item_rect.height() * 0.58, -8.0, -8.0);
+        if (!extra_lines.isEmpty()) {
+            // Annotation contrast remains independent of surface and image.
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(QColor(250, 250, 250, 245));
+            painter.drawRoundedRect(extra_rect, 4.0, 4.0);
+            painter.setPen(QColor(30, 70, 40));
+        }
+        painter.drawText(
+            extra_rect, Qt::AlignHCenter | Qt::AlignBottom | Qt::TextWordWrap,
+            extra_lines.join('\n')
+        );
+        painter.restore();
+    }
+
+    void scene_painter::paint(
+        QPainter& painter, const item_geometry& geometry, item_scene_layer layer
+    ) const {
+        if (geometry.item.isEmpty())
+            return;
+        if (layer != item_scene_layer::content)
+            paint_slot_frame(painter, geometry);
+        if (layer == item_scene_layer::frame)
+            return;
+        const auto& rect = geometry.item;
+        const qreal rotation = geometry.rotation;
+        const QPointF offset = geometry.bounded_offset(scene.transform.offset);
+        const qreal jitter = scene.transform.rotation;
+        const bool annotations_only
+            = scene.content == item_content::annotations;
+        const bool docked
+            = annotations_only && scene.style.value == material::felt;
+        draw_table_marking(
+            painter,
+            docked ? geometry.frame.adjusted(
+                         0, 0, 0, -geometry.frame.height() * 0.42
+                     )
+                   : geometry.frame,
+            geometry.min_dim, docked ? 0.72 : 1.0
+        );
+        if (scene.content == item_content::empty)
+            return;
+        if (annotations_only) {
+            draw_item_index(painter, rect, rotation, offset);
+        } else {
+            for (const auto& underlay : scene.underlays) {
+                const auto delta = geometry.bounded_offset(underlay.offset);
+                draw_item_mat(
+                    painter, rect, rotation, underlay.rotation, delta, false
+                );
+                draw_item_shape(
+                    painter, rect, rotation, underlay.rotation, delta,
+                    QColor(248, 248, 248, 235), QColor(220, 220, 220, 210)
+                );
+            }
+            draw_item_mat(painter, rect, rotation, jitter, offset, true);
+            draw_item_shape(
+                painter, rect, rotation, jitter, offset,
+                blend_color(
+                    QColor(250, 250, 250), QColor(214, 232, 255, 250),
+                    scene.highlight
+                ),
+                blend_color(
+                    QColor(210, 210, 210, 220), QColor(120, 170, 235, 235),
+                    scene.highlight
+                )
+            );
+            if (!scene.image.isNull())
+                draw_item_image(
+                    painter, rect, rotation, jitter, offset, scene.image
+                );
+            else if (scene.centered_fallback)
+                draw_item_center_text(
+                    painter, rect, rotation, jitter, offset, scene.fallback
+                );
+            else if (!scene.fallback.isEmpty())
+                draw_item_text(
+                    painter, rect, rotation, jitter, offset, scene.fallback
+                );
+        }
+        if (!scene.annotations.isEmpty())
+            draw_item_extra_lines(
+                painter, rect, rotation, offset, scene.annotations
+            );
+        if (!annotations_only)
+            draw_item_index(painter, rect, rotation, offset);
+    }
+} // namespace
+
+void paint_item_scene(
+    QPainter& painter, const item_geometry& geometry, const item_scene& scene,
+    item_scene_layer layer
+) {
+    if (scene.frame == item_frame::piping)
+        register_material_fonts();
+    painter.save();
+    scene_painter(scene).paint(painter, geometry, layer);
+    painter.restore();
+}
+} // namespace shared_ui::qt
