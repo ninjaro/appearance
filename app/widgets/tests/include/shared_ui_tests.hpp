@@ -23,6 +23,8 @@ private slots:
     static void adaptive_surface_preserves_content_and_permissions();
     static void adaptive_surface_repeated_layout_and_scopes();
     static void adaptive_surface_teardown_is_safe();
+    static void adaptive_surface_measurement_is_reversible();
+    static void adaptive_surface_undersized_touch_targets();
     static void adaptive_surface_android_uses_touch_window();
     static void settings_compound_rows_follow_profile();
     static void editor_scroll_retains_draft_and_footer();

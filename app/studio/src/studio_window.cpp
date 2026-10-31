@@ -206,9 +206,9 @@ QWidget* studio_window::build_catalogue() {
         [this](QListWidgetItem* item) {
             if (applying_ || !item || !item->data(component_role).isValid())
                 return;
-            scenario_.component
-                = static_cast<component_kind>(item->data(component_role).toInt()
-                );
+            scenario_.component = static_cast<component_kind>(
+                item->data(component_role).toInt()
+            );
             apply();
         }
     );
@@ -540,9 +540,11 @@ void studio_window::update_checks() {
     const material shown
         = shared_ui::qt::resolve_material(s.material, s.profile);
     if (shown != s.material)
-        all.append({ tr("Saved material not offered on this profile — System "
-                        "shown"),
-                     chip_kind::info });
+        all.append(
+            { tr("Saved material not offered on this profile — System "
+                 "shown"),
+              chip_kind::info }
+        );
     if (s.profile == platform_profile::desktop_kde && shown == material::system)
         all.append(
             running_kde()
@@ -554,8 +556,9 @@ void studio_window::update_checks() {
                           chip_kind::warn }
         );
     if (s.profile == platform_profile::android)
-        all.append({ tr("Touch profile · 1.25× type and spacing"),
-                     chip_kind::info });
+        all.append(
+            { tr("Touch profile · 1.25× type and spacing"), chip_kind::info }
+        );
     for (const check& c : all) {
         auto* chip = new check_chip(c.text, c.kind, checks_);
         checks_layout_->addWidget(chip);

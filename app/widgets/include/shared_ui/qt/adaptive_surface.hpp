@@ -24,6 +24,8 @@ public:
         surface_overflow overflow = surface_overflow::compact_trigger
     );
     ~adaptive_surface() override;
+    // Owned by this attachment. If home is smaller than the required touch
+    // target, the trigger is placed in the nearest containing ancestor.
     [[nodiscard]] QToolButton* trigger() const;
     [[nodiscard]] QDialog* window() const;
     void set_description(const QString& text, const QString& description);
@@ -67,6 +69,7 @@ private:
     bool allowed_ = false;
     bool refreshing_ = false;
     bool queued_ = false;
+    bool window_active_ = false;
 };
 } // namespace shared_ui::qt
 #endif

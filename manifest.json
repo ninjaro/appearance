@@ -5,7 +5,6 @@
   "cpp_standard": 20,
   "facade": "qt:qt",
   "install_artifacts": [
-    "qt:qt",
     "graphics:qt"
   ],
   "artifacts": [
@@ -13,7 +12,7 @@
       "id": "qt:qt",
       "kind": "static_lib",
       "name": "shared_ui_qt",
-      "root": "app",
+      "root": "app/widgets",
       "owns": [
         "include",
         "src"
@@ -31,7 +30,7 @@
       "id": "studio:app",
       "kind": "qt_app",
       "name": "appearance_studio",
-      "root": "studio",
+      "root": "app/studio",
       "owns": [
         "include",
         "src"
@@ -52,7 +51,7 @@
       "id": "qt_tests:tests",
       "kind": "qt_app",
       "name": "shared_ui_qt_tests",
-      "root": "app",
+      "root": "app/widgets",
       "owns": [
         "tests"
       ],
@@ -87,7 +86,7 @@
       "id": "graphics:qt",
       "kind": "static_lib",
       "name": "shared_ui_graphics_qt",
-      "root": "graphics",
+      "root": "app/graphics",
       "owns": [
         "include",
         "src"
@@ -108,7 +107,7 @@
       "id": "graphics_tests:tests",
       "kind": "qt_app",
       "name": "shared_ui_graphics_tests",
-      "root": "graphics",
+      "root": "app/graphics",
       "owns": [
         "tests"
       ],

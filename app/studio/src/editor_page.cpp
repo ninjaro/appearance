@@ -168,13 +168,17 @@ namespace {
                 readout(readout_variant::list, true);
             else
                 slot_actions(QStringLiteral("classic"));
-            note(tr("Presentation only. The host retains rules and workspace "
-                    "policy; card artwork and video are never recoloured."));
+            note(
+                tr("Presentation only. The host retains rules and workspace "
+                   "policy; card artwork and video are never recoloured.")
+            );
         } else if (family == QLatin1String("hud")) {
             if (option == QLatin1String("instruments")) {
                 readout(readout_variant::strip, false);
-                note(tr("Proposal: the shared strip. The trainer still paints "
-                        "its own Instrument strip over the same status text."));
+                note(
+                    tr("Proposal: the shared strip. The trainer still paints "
+                       "its own Instrument strip over the same status text.")
+                );
             } else {
                 text(tr("Status: Running  Score: 14/16  Time: 00:04:12"));
                 note(tr("The Classic status text, unchanged."));
@@ -183,12 +187,14 @@ namespace {
             if (option == QLatin1String("shown")) {
                 auto* group = new readout_group(box);
                 group->set_presentation(shown, profile);
-                group->set_items({ { s("Pickup interval"),
-                                     s("300"),
-                                     s("ms"),
-                                     {},
-                                     shared_ui::qt::readout_tone::normal,
-                                     true } });
+                group->set_items(
+                    { { s("Pickup interval"),
+                        s("300"),
+                        s("ms"),
+                        {},
+                        shared_ui::qt::readout_tone::normal,
+                        true } }
+                );
                 column->addWidget(group);
             } else {
                 auto* slider = new QSlider(Qt::Horizontal, box);
@@ -197,13 +203,19 @@ namespace {
                 slider->setAccessibleName(tr("Card pickup interval (ms)"));
                 column->addWidget(slider);
             }
-            note(tr("Hidden removes only the text: the slider, its value and "
-                    "permission to change it stay with the trainer."));
-        } else if (family == QLatin1String("frame")
-                   || family == QLatin1String("answer")
-                   || family == QLatin1String("toolbar")) {
-            note(tr("Drawn by the trainer itself; not an Appearance component "
-                    "yet."));
+            note(
+                tr("Hidden removes only the text: the slider, its value and "
+                   "permission to change it stay with the trainer.")
+            );
+        } else if (
+            family == QLatin1String("frame")
+            || family == QLatin1String("answer")
+            || family == QLatin1String("toolbar")
+        ) {
+            note(
+                tr("Drawn by the trainer itself; not an Appearance component "
+                   "yet.")
+            );
         } else if (family == QLatin1String("feedback")) {
             if (option == QLatin1String("stamp")) {
                 auto* badge = new shared_ui::qt::status_badge(
@@ -213,15 +225,19 @@ namespace {
                 column->addWidget(badge, 0, Qt::AlignHCenter);
             }
             text(tr("You've set 3 while the correct answer is 4."));
-            note(tr("A wrong training answer or a permitted skip shows this "
-                    "with Continue; a terminal wrong answer ends the deck; a "
-                    "correct answer resumes at once. The stamp badge is a "
-                    "proposal for the trainer's own band."));
+            note(
+                tr("A wrong training answer or a permitted skip shows this "
+                   "with Continue; a terminal wrong answer ends the deck; a "
+                   "correct answer resumes at once. The stamp badge is a "
+                   "proposal for the trainer's own band.")
+            );
         } else if (family == QLatin1String("actions")) {
             slot_actions(option);
-            note(tr("The trainer's Details, Swap, Copy and Copy all, drawn by "
-                    "Appearance. Hidden while cards run or a quiz is open; a "
-                    "crowded slot opens them in a window."));
+            note(
+                tr("The trainer's Details, Swap, Copy and Copy all, drawn by "
+                   "Appearance. Hidden while cards run or a quiz is open; a "
+                   "crowded slot opens them in a window.")
+            );
         } else if (family == QLatin1String("settings")) {
             if (option == QLatin1String("card")) {
                 auto* section
@@ -245,9 +261,11 @@ namespace {
                 section->setMinimumWidth(280);
                 column->addWidget(section, 0, Qt::AlignHCenter);
             }
-            note(tr("Opens from Details with staged OK/Cancel. The card "
-                    "preview is Appearance's settings section, a proposal: the "
-                    "trainer still draws its own card, drawer and sill."));
+            note(
+                tr("Opens from Details with staged OK/Cancel. The card "
+                   "preview is Appearance's settings section, a proposal: the "
+                   "trainer still draws its own card, drawer and sill.")
+            );
         } else if (family == QLatin1String("readout")) {
             const auto variant = option == QLatin1String("list")
                 ? readout_variant::list
@@ -267,12 +285,16 @@ namespace {
             for (const QString& name : { s("−"), s("+"), s("90°"), tr("Fit"),
                                          tr("Enlarge"), tr("Close") })
                 list.append(new QAction(name, group));
-            list[4]->setIcon(shared_ui::qt::glyph_icon(
-                shared_ui::qt::glyph::expand, tokens.text, 14
-            ));
-            list[5]->setIcon(shared_ui::qt::glyph_icon(
-                shared_ui::qt::glyph::cross, tokens.text, 14
-            ));
+            list[4]->setIcon(
+                shared_ui::qt::glyph_icon(
+                    shared_ui::qt::glyph::expand, tokens.text, 14
+                )
+            );
+            list[5]->setIcon(
+                shared_ui::qt::glyph_icon(
+                    shared_ui::qt::glyph::cross, tokens.text, 14
+                )
+            );
             group->set_actions(list);
             group->set_presentation(shown, profile);
             group->set_variant(
@@ -280,11 +302,15 @@ namespace {
                                                    : action_variant::labelled
             );
             column->addWidget(group);
-            note(tr("Proposal: Yodau still draws its own stream-cell "
-                    "controls."));
+            note(
+                tr("Proposal: Yodau still draws its own stream-cell "
+                   "controls.")
+            );
         } else if (family == QLatin1String("logs")) {
-            note(tr("Yodau keeps its own log toolbar; not an Appearance "
-                    "component yet."));
+            note(
+                tr("Yodau keeps its own log toolbar; not an Appearance "
+                   "component yet.")
+            );
         } else {
             delete box;
             return nullptr;
@@ -425,25 +451,29 @@ namespace {
                                    "Gameplay, scoring "
                                    "and drills are not affected here.") }
                 );
-                editor->set_trial({ true, tr("Try on table"),
-                                    unsafe
-                                        ? tr("A drill is being scored. Changes "
-                                             "reach the table when you save.")
-                                        : QString(),
-                                    tr("Gameplay keeps running.") });
+                editor->set_trial(
+                    { true, tr("Try on table"),
+                      unsafe ? tr("A drill is being scored. Changes "
+                                  "reach the table when you save.")
+                             : QString(),
+                      tr("Gameplay keeps running.") }
+                );
             } else {
-                editor->set_identity({ tr("Yodau"), tr("Appearance"),
-                                       tr("Changes never touch processing, "
-                                          "lines, streams or dock layout.") });
-                editor->set_trial({ true,
-                                    {},
-                                    unsafe
-                                        ? tr("Two streams are recording. "
-                                             "Changes are shown in the preview "
-                                             "only and reach the main window "
-                                             "when you press OK.")
-                                        : QString(),
-                                    {} });
+                editor->set_identity(
+                    { tr("Yodau"), tr("Appearance"),
+                      tr("Changes never touch processing, "
+                         "lines, streams or dock layout.") }
+                );
+                editor->set_trial(
+                    { true,
+                      {},
+                      unsafe ? tr("Two streams are recording. "
+                                  "Changes are shown in the preview "
+                                  "only and reach the main window "
+                                  "when you press OK.")
+                             : QString(),
+                      {} }
+                );
             }
         }
 
@@ -465,40 +495,52 @@ namespace {
                 hidden += f.visible ? 0 : 1;
                 unavailable += f.available ? 0 : 1;
             }
-            out.append({ tr(
-                "Only the %n family(ies) this host declares are listed",
-                static_cast<int>(model->families().size())
-            ) });
+            out.append(
+                { tr(
+                    "Only the %n family(ies) this host declares are listed",
+                    static_cast<int>(model->families().size())
+                ) }
+            );
             if (hidden > 0)
-                out.append({ tr(
-                    "Hidden is not unsupported: %n not shown now, still "
-                    "editable",
-                    hidden
-                ) });
+                out.append(
+                    { tr(
+                        "Hidden is not unsupported: %n not shown now, still "
+                        "editable",
+                        hidden
+                    ) }
+                );
             if (unavailable > 0)
-                out.append({ tr("%n unavailable family(ies) read-only, saved "
-                                "value kept",
-                                unavailable),
-                             chip_kind::info });
+                out.append(
+                    { tr("%n unavailable family(ies) read-only, saved "
+                         "value kept",
+                         unavailable),
+                      chip_kind::info }
+                );
             if (!model->fallbacks().isEmpty())
                 out.append(
                     { tr("Obsolete saved choice degrades and stays stored") }
                 );
             if (fail_)
-                out.append({ tr("Synthetic host fails every save — try Save"),
-                             chip_kind::warn });
+                out.append(
+                    { tr("Synthetic host fails every save — try Save"),
+                      chip_kind::warn }
+                );
             if (sc.state == scenario_state::disabled)
                 out.append(
                     { tr("Live trial not offered: the host reports it unsafe"),
                       chip_kind::info }
                 );
-            out.append({ tr("Preferences scope · %1")
-                             .arg(shared_ui::qt::preference_scope(sc.profile)),
-                         chip_kind::info });
-            out.append({ tr("Host saw %1 save(s), %2 trial update(s)")
-                             .arg(host.saves)
-                             .arg(host.trials),
-                         chip_kind::info });
+            out.append(
+                { tr("Preferences scope · %1")
+                      .arg(shared_ui::qt::preference_scope(sc.profile)),
+                  chip_kind::info }
+            );
+            out.append(
+                { tr("Host saw %1 save(s), %2 trial update(s)")
+                      .arg(host.saves)
+                      .arg(host.trials),
+                  chip_kind::info }
+            );
             return out;
         }
 
@@ -554,8 +596,7 @@ namespace {
                 }
             );
             QObject::connect(
-                host.model, &appearance_model::changed, editor,
-                [this, &host] {
+                host.model, &appearance_model::changed, editor, [this, &host] {
                     host.requested_material
                         = host.model->presentation_material();
                     if (changed)
@@ -584,9 +625,11 @@ namespace {
                         : readout_variant::strip;
                     option.support
                         = shared_ui::qt::readout_variant_support(variant);
-                } else if ((f.id == QLatin1String("actions")
-                            || f.id == QLatin1String("cell"))
-                           && option.id == QLatin1String("pills"))
+                } else if (
+                    (f.id == QLatin1String("actions")
+                     || f.id == QLatin1String("cell"))
+                    && option.id == QLatin1String("pills")
+                )
                     option.support = shared_ui::qt::action_variant_support(
                         action_variant::pills
                     );
@@ -600,65 +643,67 @@ namespace {
         // stored IDs and the Classic, Quiet and Felt preset defaults
         // (desktop_ui/preset and desktop_ui/overrides/*).
         static void declare_kc(synthetic_host& host) {
-            host.model->set_families({
-                material_family({ material::system, material::felt }),
-                family(
-                    "frame", "Slot frame",
-                    { { "classic", "Classic", "Original frame" },
-                      { "thin", "Thin", "Thin outline" },
-                      { "piping", "Gold piping", "D-SLOT-2" } },
-                    "On table"
-                ),
-                family(
-                    "speed", "Pickup interval text",
-                    { { "shown", "Shown", "Pickup interval: 300 ms" },
-                      { "hidden", "Hidden",
-                        "Slider only; the value stays in its accessible "
-                        "name" } },
-                    "On window"
-                ),
-                family(
-                    "answer", "Answer entry",
-                    { { "numeric", "Numeric", "Typed count" },
-                      { "chips", "Chip stepper", "−2, −1, +1, +2" } },
-                    "Not shown now · appears with a question", false
-                ),
-                family(
-                    "feedback", "Answer feedback",
-                    { { "classic", "Classic text", "The correction" },
-                      { "stamp", "Count stamp",
-                        "ACCUMULATED COUNT, YOU and WAS" } },
-                    "Not shown now · appears after a wrong answer", false
-                ),
-                family(
-                    "actions", "Slot actions",
-                    { { "classic", "Classic", "Labelled buttons" },
-                      { "rail", "Icon rail", "Right edge, icons" },
-                      { "pills", "Labelled pills",
-                        "Paper Details, outlined pills" } },
-                    "On a paused slot"
-                ),
-                family(
-                    "settings", "Slot settings",
-                    { { "classic", "Classic", "Inline or dialog" },
-                      { "card", "Settings card", "Centered" },
-                      { "drawer", "Edge drawer", "Right edge" },
-                      { "sill", "Bottom sill", "Bottom edge" } },
-                    "Not shown now · opens from a slot's Details", false
-                ),
-                family(
-                    "toolbar", "Main toolbar",
-                    { { "classic", "Classic", "Icons over text" },
-                      { "compact", "Compact", "Icons only" } },
-                    "On window"
-                ),
-                family(
-                    "hud", "Session HUD",
-                    { { "classic", "Classic", "Status text" },
-                      { "instruments", "Instrument strip", "D-HUD-1" } },
-                    "On window"
-                ),
-            });
+            host.model->set_families(
+                {
+                    material_family({ material::system, material::felt }),
+                    family(
+                        "frame", "Slot frame",
+                        { { "classic", "Classic", "Original frame" },
+                          { "thin", "Thin", "Thin outline" },
+                          { "piping", "Gold piping", "D-SLOT-2" } },
+                        "On table"
+                    ),
+                    family(
+                        "speed", "Pickup interval text",
+                        { { "shown", "Shown", "Pickup interval: 300 ms" },
+                          { "hidden", "Hidden",
+                            "Slider only; the value stays in its accessible "
+                            "name" } },
+                        "On window"
+                    ),
+                    family(
+                        "answer", "Answer entry",
+                        { { "numeric", "Numeric", "Typed count" },
+                          { "chips", "Chip stepper", "−2, −1, +1, +2" } },
+                        "Not shown now · appears with a question", false
+                    ),
+                    family(
+                        "feedback", "Answer feedback",
+                        { { "classic", "Classic text", "The correction" },
+                          { "stamp", "Count stamp",
+                            "ACCUMULATED COUNT, YOU and WAS" } },
+                        "Not shown now · appears after a wrong answer", false
+                    ),
+                    family(
+                        "actions", "Slot actions",
+                        { { "classic", "Classic", "Labelled buttons" },
+                          { "rail", "Icon rail", "Right edge, icons" },
+                          { "pills", "Labelled pills",
+                            "Paper Details, outlined pills" } },
+                        "On a paused slot"
+                    ),
+                    family(
+                        "settings", "Slot settings",
+                        { { "classic", "Classic", "Inline or dialog" },
+                          { "card", "Settings card", "Centered" },
+                          { "drawer", "Edge drawer", "Right edge" },
+                          { "sill", "Bottom sill", "Bottom edge" } },
+                        "Not shown now · opens from a slot's Details", false
+                    ),
+                    family(
+                        "toolbar", "Main toolbar",
+                        { { "classic", "Classic", "Icons over text" },
+                          { "compact", "Compact", "Icons only" } },
+                        "On window"
+                    ),
+                    family(
+                        "hud", "Session HUD",
+                        { { "classic", "Classic", "Status text" },
+                          { "instruments", "Instrument strip", "D-HUD-1" } },
+                        "On window"
+                    ),
+                }
+            );
             const auto preset
                 = [](const char* id, const char* label, const char* note,
                      const QStringList& values) {
@@ -674,26 +719,28 @@ namespace {
                           p.choices.insert(keys[i], values[i]);
                       return p;
                   };
-            host.model->set_presets({
-                preset(
-                    "classic", "Classic", "Original look",
-                    { s("system"), s("classic"), s("shown"), s("numeric"),
-                      s("classic"), s("classic"), s("classic"), s("classic"),
-                      s("classic") }
-                ),
-                preset(
-                    "quiet", "Quiet", "Thin outline, no readout text",
-                    { s("system"), s("thin"), s("hidden"), s("numeric"),
-                      s("classic"), s("classic"), s("classic"), s("classic"),
-                      s("classic") }
-                ),
-                preset(
-                    "felt", "Felt", "Green-and-gold kit",
-                    { s("felt"), s("piping"), s("shown"), s("numeric"),
-                      s("stamp"), s("pills"), s("card"), s("classic"),
-                      s("instruments") }
-                ),
-            });
+            host.model->set_presets(
+                {
+                    preset(
+                        "classic", "Classic", "Original look",
+                        { s("system"), s("classic"), s("shown"), s("numeric"),
+                          s("classic"), s("classic"), s("classic"),
+                          s("classic"), s("classic") }
+                    ),
+                    preset(
+                        "quiet", "Quiet", "Thin outline, no readout text",
+                        { s("system"), s("thin"), s("hidden"), s("numeric"),
+                          s("classic"), s("classic"), s("classic"),
+                          s("classic"), s("classic") }
+                    ),
+                    preset(
+                        "felt", "Felt", "Green-and-gold kit",
+                        { s("felt"), s("piping"), s("shown"), s("numeric"),
+                          s("stamp"), s("pills"), s("card"), s("classic"),
+                          s("instruments") }
+                    ),
+                }
+            );
             host.saved = { s("felt"), { { s("speed"), s("hidden") } } };
             host.obsolete = { s("felt"), { { s("actions"), s("glass") } } };
         }
@@ -703,28 +750,30 @@ namespace {
         // and stay with Yodau.
         static void
         declare_yd(synthetic_host& host, const platform_profile profile) {
-            host.model->set_families({
-                material_family({ material::system, material::slate }),
-                family(
-                    "readout", "Processing readout",
-                    { { "list", "Inspector list",
-                        "Titled sections, selectable text" },
-                      { "strip", "Strip", "Proposal" },
-                      { "tiles", "Tiles", "Proposal" } },
-                    "In its own dock · hidden by default", false
-                ),
-                family(
-                    "cell", "Stream cell controls",
-                    { { "labelled", "Labelled", "Proposal" },
-                      { "compact", "Compact", "Proposal" } },
-                    "On every stream cell"
-                ),
-                family(
-                    "logs", "Log controls",
-                    { { "toolbar", "Toolbar", "Yodau's own" } },
-                    "Not shown now · Logs dock hidden", false
-                ),
-            });
+            host.model->set_families(
+                {
+                    material_family({ material::system, material::slate }),
+                    family(
+                        "readout", "Processing readout",
+                        { { "list", "Inspector list",
+                            "Titled sections, selectable text" },
+                          { "strip", "Strip", "Proposal" },
+                          { "tiles", "Tiles", "Proposal" } },
+                        "In its own dock · hidden by default", false
+                    ),
+                    family(
+                        "cell", "Stream cell controls",
+                        { { "labelled", "Labelled", "Proposal" },
+                          { "compact", "Compact", "Proposal" } },
+                        "On every stream cell"
+                    ),
+                    family(
+                        "logs", "Log controls",
+                        { { "toolbar", "Toolbar", "Yodau's own" } },
+                        "Not shown now · Logs dock hidden", false
+                    ),
+                }
+            );
             const bool android = profile == platform_profile::android;
             shared_ui::qt::appearance_preset native {
                 s("native"),

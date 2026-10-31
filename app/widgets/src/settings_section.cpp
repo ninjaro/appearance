@@ -338,7 +338,9 @@ void settings_section::restyle() {
         r.label->setMinimumHeight(
             profile_ == platform_profile::android ? 48 : 0
         );
-        if (!qobject_cast<QLabel*>(r.field))
+        // A compound's layout owns its minimum. Assigning 48 to the wrapper
+        // overrides the sum of its children's touch targets in QFormLayout.
+        if (!qobject_cast<QLabel*>(r.field) && !compounds_.contains(r.field))
             touch_height(*r.field, profile_ == platform_profile::android);
     }
     for (auto* area : compounds_) {

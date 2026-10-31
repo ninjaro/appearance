@@ -16,32 +16,44 @@
 
 namespace shared_ui::qt {
 namespace {
-    // Read active children directly: QWidgetItem's cached minimum can still
-    // describe a hidden stacked page after the host changes its visibility.
-    QSize measured(QWidget& widget) {
-        auto* box = qobject_cast<QBoxLayout*>(widget.layout());
+    QRect containing_bounds(QWidget& widget) {
+        QRect bounds = widget.contentsRect();
+        for (auto* at = widget.parentWidget(); at; at = at->parentWidget())
+            bounds = bounds.intersected(QRect(
+                widget.mapFrom(at, at->contentsRect().topLeft()),
+                at->contentsRect().size()
+            ));
+        return bounds;
+    }
+
+    // Read the current tree without changing constraints. In particular, an
+    // HFW label's measured extent must never become a persistent minimum.
+    QSize measured(QWidget& widget);
+
+    QSize measured_layout(QLayout& layout) {
+        auto* box = qobject_cast<QBoxLayout*>(&layout);
         if (!box)
-            return widget.sizeHint()
-                .expandedTo(widget.minimumSizeHint())
-                .expandedTo(widget.minimumSize());
+            return layout.minimumSize().expandedTo(layout.sizeHint());
         const bool horizontal = box->direction() == QBoxLayout::LeftToRight
             || box->direction() == QBoxLayout::RightToLeft;
         QSize total(0, 0);
         int count = 0;
         for (int i = 0; i < box->count(); ++i) {
-            auto* child = box->itemAt(i)->widget();
-            if (!child || child->isHidden())
+            auto* item = box->itemAt(i);
+            auto* child = item->widget();
+            if (child && child->isHidden())
                 continue;
-            QSize size = child->minimumSizeHint();
-            if (child->hasHeightForWidth()) {
-                size = size.expandedTo(child->sizeHint());
-                size.setHeight(
-                    std::max(size.height(), child->heightForWidth(size.width()))
-                );
-                child->setMinimumSize(size);
-            }
-            size = size.expandedTo(child->minimumSize());
-            const int gap = count++ ? std::max(0, box->spacing()) : 0;
+            QSize size;
+            if (child)
+                size = measured(*child);
+            else if (auto* nested = item->layout())
+                size = measured_layout(*nested);
+            else
+                size = item->minimumSize();
+            const int gap
+                = item->isEmpty() || !count ? 0 : std::max(0, box->spacing());
+            if (!item->isEmpty())
+                ++count;
             total = horizontal ? QSize(
                                      total.width() + gap + size.width(),
                                      std::max(total.height(), size.height())
@@ -52,13 +64,33 @@ namespace {
                                  );
         }
         const auto margins = box->contentsMargins();
-        return (total
-                + QSize(
-                    margins.left() + margins.right(),
-                    margins.top() + margins.bottom()
-                ))
-            .expandedTo(widget.minimumSize());
+        return total
+            + QSize(
+                   margins.left() + margins.right(),
+                   margins.top() + margins.bottom()
+            );
     }
+
+    QSize measured(QWidget& widget) {
+        QSize size = widget.layout() ? measured_layout(*widget.layout())
+                                     : widget.minimumSizeHint();
+        if (widget.layout()) {
+            const auto margins = widget.contentsMargins();
+            size += QSize(
+                margins.left() + margins.right(),
+                margins.top() + margins.bottom()
+            );
+        }
+        size = size.expandedTo(widget.minimumSize());
+        if (widget.hasHeightForWidth()) {
+            size.setWidth(std::max(size.width(), widget.sizeHint().width()));
+            size.setHeight(
+                std::max(size.height(), widget.heightForWidth(size.width()))
+            );
+        }
+        return size;
+    }
+
 }
 
 adaptive_surface::adaptive_surface(
@@ -149,11 +181,17 @@ void adaptive_surface::place_in(
 }
 
 void adaptive_surface::refresh() {
-    if (refreshing_ || !home_ || !content_)
+    if (refreshing_) {
+        schedule();
+        return;
+    }
+    if (!home_ || !content_)
         return;
     refreshing_ = true;
     const QPointer<adaptive_surface> guard(this);
     content_->ensurePolished();
+    if (content_->layout())
+        content_->layout()->activate();
     const QSize needed = measured(*content_);
     const bool compact = needed.width() > available_.width()
         || needed.height() > available_.height();
@@ -163,17 +201,56 @@ void adaptive_surface::refresh() {
                 ? QSize(48, 48)
                 : QSize(0, 0)
         );
-        const auto size = trigger_->sizeHint().boundedTo(available_.size());
+        // Size first, then position using the actual touch extent. A native
+        // size hint can be smaller than its explicit 48-pixel minimum.
+        const auto size
+            = trigger_->sizeHint().expandedTo(trigger_->minimumSize());
+        QWidget* parent = home_;
+        while (parent->parentWidget()
+               && (containing_bounds(*parent).width() < size.width()
+                   || containing_bounds(*parent).height() < size.height()))
+            parent = parent->parentWidget();
+        const bool focused = trigger_->hasFocus();
+        if (trigger_->parentWidget() != parent) {
+            trigger_->setParent(parent);
+            trigger_->setMinimumSize(0, 0);
+        }
+        if (parent != home_
+            || trigger_->property("appearance_scope_object").isValid()) {
+            apply_presentation(*trigger_, presentation_for(*home_));
+            trigger_->setMinimumSize(
+                presentation_for(*home_).profile == platform_profile::android
+                    ? QSize(48, 48)
+                    : QSize(0, 0)
+            );
+        }
         trigger_->resize(size);
-        trigger_->move(
-            available_.x()
-                + std::max(0, (available_.width() - size.width()) / 2),
-            available_.y()
-                + std::max(0, available_.height() - size.height() - 2)
+        const auto area = QRect(
+            home_->mapTo(parent, available_.topLeft()), available_.size()
         );
-        trigger_->setVisible(visible_ && (compact || window_));
+        const auto bounds = containing_bounds(*parent);
+        const QPoint desired(
+            area.center().x() - size.width() / 2,
+            area.bottom() - size.height() - 1
+        );
+        trigger_->move(
+            std::clamp(
+                desired.x(), bounds.left(),
+                std::max(bounds.left(), bounds.right() - size.width() + 1)
+            ),
+            std::clamp(
+                desired.y(), bounds.top(),
+                std::max(bounds.top(), bounds.bottom() - size.height() + 1)
+            )
+        );
+        trigger_->setVisible(
+            visible_ && (compact || window_)
+            && (parent == home_ || home_->isVisible())
+        );
         trigger_->setEnabled(allowed_);
         trigger_->raise();
+        if (focused && trigger_->isVisible())
+            trigger_->setFocus(Qt::OtherFocusReason);
     }
     if (window_) {
         if (!visible_ || !allowed_)
@@ -226,6 +303,8 @@ void adaptive_surface::open() {
     const auto presentation = presentation_for(*content_);
     auto* window = new QDialog(home_ == content_ ? nullptr : home_.data());
     window_ = window;
+    window_active_ = false;
+    window->installEventFilter(this);
     window->setWindowTitle(title_);
     apply_presentation(*window, presentation);
     auto* column = new QVBoxLayout(window);
@@ -270,6 +349,15 @@ void adaptive_surface::restore(QDialog* window) {
         emit closed();
         return;
     }
+    // Reparenting/hiding the active dialog can leave the native window system
+    // with no active application window. Restore only activation we owned;
+    // closing a background surface must not activate the application.
+    const bool return_activation = window_active_
+        && QApplication::applicationState() == Qt::ApplicationActive
+        && (!QApplication::activeWindow()
+            || QApplication::activeWindow() == window
+            || (home_ && QApplication::activeWindow() == home_->window()));
+    window_active_ = false;
     window_ = nullptr;
     disconnect(window, nullptr, this, nullptr);
     if (content_ && home_) {
@@ -283,6 +371,8 @@ void adaptive_surface::restore(QDialog* window) {
     refresh();
     if (!guard)
         return;
+    if (return_activation && home_)
+        home_->window()->activateWindow();
     if (trigger_ && trigger_->isVisible() && trigger_->isEnabled())
         trigger_->setFocus(Qt::OtherFocusReason);
     else if (
@@ -314,7 +404,7 @@ void adaptive_surface::dismiss() {
 }
 
 void adaptive_surface::schedule() {
-    if (queued_ || refreshing_)
+    if (queued_)
         return;
     queued_ = true;
     QTimer::singleShot(0, this, [this] {
@@ -323,7 +413,23 @@ void adaptive_surface::schedule() {
     });
 }
 
-bool adaptive_surface::eventFilter(QObject*, QEvent* event) {
+bool adaptive_surface::eventFilter(QObject* watched, QEvent* event) {
+    if (watched == window_) {
+        if (event->type() == QEvent::WindowActivate)
+            window_active_ = true;
+        else if (
+            event->type() == QEvent::WindowDeactivate
+            && ((QApplication::activeWindow()
+                 && QApplication::activeWindow() != window_)
+                || QApplication::applicationState() != Qt::ApplicationActive)
+        )
+            window_active_ = false;
+    }
+    if (watched == home_
+        && (event->type() == QEvent::Move || event->type() == QEvent::Resize
+            || event->type() == QEvent::Show || event->type() == QEvent::Hide
+            || event->type() == QEvent::ParentChange))
+        schedule();
     if (event->type() == QEvent::LayoutRequest
         || event->type() == QEvent::StyleChange
         || event->type() == QEvent::FontChange

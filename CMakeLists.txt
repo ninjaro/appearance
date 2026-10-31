@@ -412,78 +412,78 @@ endforeach ()
 
 
 set(SHARED_UI_QT_QT_HEADERS
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/action_group.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/adaptive_surface.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/answer_panel.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/appearance_editor.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/appearance_model.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/control_overlay.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/editor_panel.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/fonts.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/glyphs.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/icons.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/image_carousel.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/item_scene.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/material.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/micro_controls.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/presentation.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/readout_group.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/scene_transition.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/settings_section.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/status_badge.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/status_strip.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/style_sheet.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/toolbar_presentation.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/material_styles.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/toolbar_presentation_p.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/action_group.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/adaptive_surface.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/answer_panel.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/appearance_editor.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/appearance_model.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/control_overlay.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/editor_panel.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/fonts.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/glyphs.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/icons.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/image_carousel.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/item_scene.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/material.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/micro_controls.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/presentation.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/readout_group.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/scene_transition.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/settings_section.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/status_badge.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/status_strip.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/style_sheet.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/toolbar_presentation.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/material_styles.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/toolbar_presentation_p.hpp
 )
 set(SHARED_UI_QT_QT_SOURCES
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/action_group.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/adaptive_surface.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/answer_panel.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/appearance_editor.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/appearance_model.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/control_overlay.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/editor_panel.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/fonts.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/glyphs.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/icons.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/image_carousel.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/item_scene.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/material.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/micro_controls.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/presentation.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/readout_group.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/scene_transition.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/settings_section.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/status_badge.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/status_strip.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/style_sheet.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/toolbar_presentation.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/action_group.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/adaptive_surface.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/answer_panel.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/appearance_editor.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/appearance_model.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/control_overlay.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/editor_panel.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/fonts.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/glyphs.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/icons.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/image_carousel.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/item_scene.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/material.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/micro_controls.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/presentation.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/readout_group.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/scene_transition.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/settings_section.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/status_badge.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/status_strip.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/style_sheet.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/toolbar_presentation.cpp
 )
 set(SHARED_UI_QT_QT_RUNTIME_SOURCES
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/action_group.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/adaptive_surface.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/answer_panel.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/appearance_editor.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/appearance_model.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/control_overlay.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/editor_panel.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/fonts.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/glyphs.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/icons.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/image_carousel.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/item_scene.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/material.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/micro_controls.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/presentation.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/readout_group.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/scene_transition.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/settings_section.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/status_badge.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/status_strip.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/style_sheet.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/src/toolbar_presentation.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/action_group.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/adaptive_surface.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/answer_panel.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/appearance_editor.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/appearance_model.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/control_overlay.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/editor_panel.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/fonts.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/glyphs.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/icons.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/image_carousel.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/item_scene.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/material.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/micro_controls.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/presentation.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/readout_group.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/scene_transition.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/settings_section.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/status_badge.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/status_strip.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/style_sheet.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/toolbar_presentation.cpp
 )
 add_library(qt__qt STATIC
     ${SHARED_UI_QT_QT_HEADERS}
@@ -493,7 +493,7 @@ add_library(qt__qt STATIC
 target_compile_features(qt__qt PUBLIC cxx_std_20)
 
 target_include_directories(qt__qt PUBLIC
-    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/app/include>"
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include>"
     "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
 )
 
@@ -564,49 +564,49 @@ install(TARGETS qt__qt EXPORT shared_uiTargets
         ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/action_group.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/action_group.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/adaptive_surface.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/adaptive_surface.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/answer_panel.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/answer_panel.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/appearance_editor.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/appearance_editor.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/appearance_model.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/appearance_model.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/control_overlay.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/control_overlay.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/editor_panel.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/editor_panel.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/fonts.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/fonts.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/glyphs.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/glyphs.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/icons.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/icons.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/image_carousel.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/image_carousel.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/item_scene.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/item_scene.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/material.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/material.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/micro_controls.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/micro_controls.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/presentation.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/presentation.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/readout_group.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/readout_group.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/scene_transition.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/scene_transition.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/settings_section.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/settings_section.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/status_badge.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/status_badge.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/status_strip.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/status_strip.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/style_sheet.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/style_sheet.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/include/shared_ui/qt/toolbar_presentation.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/toolbar_presentation.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 include(CMakePackageConfigHelpers)
 set(_shared_ui_package_dir "${CMAKE_CURRENT_BINARY_DIR}/shared_ui-package")

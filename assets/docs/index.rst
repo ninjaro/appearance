@@ -8,9 +8,25 @@ It provides Qt Widgets components, an Appearance Editor and a separate Studio.
 Qt Quick hosts may open a separate Widgets editor; this is not a QML theme engine.
 No component owns game rules, stream processing or workspace layout.
 
+All presentation implementation lives under ``app/``: ``app/widgets`` owns
+``qt:qt`` and its tests, ``app/graphics`` owns optional ``graphics:qt`` and its
+tests, and ``app/studio`` owns ``studio:app``. These are independent artifacts,
+not a nonvisual core. Public include paths and target identities are unchanged.
+The basic Widgets visitor/SDK does not require Rasterflow; Graphics requires its
+declared Core Widgets and Rasterflow closure. Studio and tests are developer
+selections and do not enter the ordinary library install or application payload.
+
 Hosts own what components mean, when they are available and what a user's
 choice does to application state. Shared UI owns only how supported
 components are presented.
+
+Adaptive surfaces measure without changing child minimum sizes. Compact Android
+controls retain a 48 by 48 logical-pixel target; when their home is smaller, the
+same trigger moves to the nearest containing ancestor. Use the attachment's
+``trigger()`` accessor rather than assuming its QWidget parent. Closing an active
+compact dialog restores its owning window; closing a background dialog does not
+activate that window. Compound settings rows leave aggregate minimum sizes to
+Qt's layout while applying touch minima to the individual controls.
 
 Contents
 --------
@@ -426,7 +442,7 @@ commands, data, sampling, persistence, dock and slot layout.
 Studio
 ------
 
-``appearance_studio`` (``studio/``) is the standalone component Studio. It
+``appearance_studio`` (``app/studio/``) is the standalone component Studio. It
 links only the library and feeds stand-in content that follows the hosts'
 actual contracts (the "Sample host" switch); no host code is imported. The
 session sample is Kcuckoounter's Session HUD captions (status, score, pickup

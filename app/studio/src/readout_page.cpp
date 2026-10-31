@@ -61,8 +61,7 @@ namespace {
         readout_page()
             : group_(new readout_group) {
             QObject::connect(
-                group_, &readout_group::presentation_changed, group_,
-                [this] {
+                group_, &readout_group::presentation_changed, group_, [this] {
                     if (changed && !applying_)
                         changed();
                 }
@@ -99,8 +98,8 @@ namespace {
                      "the inspector list)");
         }
 
-        [[nodiscard]] QList<variant_choice> variants(const scenario& s
-        ) const override {
+        [[nodiscard]] QList<variant_choice>
+        variants(const scenario& s) const override {
             return { readout_choice(readout_variant::strip, s.profile),
                      readout_choice(readout_variant::tiles, s.profile),
                      readout_choice(readout_variant::list, s.profile) };
@@ -191,14 +190,17 @@ namespace {
                 shared_ui::qt::flatten(t.muted, panel), panel
             );
             const qreal values = shared_ui::qt::contrast_ratio(t.text, panel);
-            out.append({ tr("Contrast · labels %1:1 · values %2:1")
-                             .arg(labels, 0, 'f', 1)
-                             .arg(values, 0, 'f', 1),
-                         labels >= 4.5 && values >= 4.5 ? chip_kind::ok
-                                                        : chip_kind::warn });
+            out.append(
+                { tr("Contrast · labels %1:1 · values %2:1")
+                      .arg(labels, 0, 'f', 1)
+                      .arg(values, 0, 'f', 1),
+                  labels >= 4.5 && values >= 4.5 ? chip_kind::ok
+                                                 : chip_kind::warn }
+            );
             const qsizetype count = group_->items().size();
             if (count == 0)
-                out.append({ tr("Empty: nothing focusable, nothing invented") }
+                out.append(
+                    { tr("Empty: nothing focusable, nothing invented") }
                 );
             else if (s.state == scenario_state::focused)
                 out.append({ tr("Focus ring on first item") });
@@ -214,8 +216,10 @@ namespace {
                           chip_kind::warn }
                     );
                 else
-                    out.append({ tr("No text clipped at %1 px")
-                                     .arg(s.available_width()) });
+                    out.append(
+                        { tr("No text clipped at %1 px")
+                              .arg(s.available_width()) }
+                    );
             }
             if (!s.labels)
                 out.append(
@@ -225,12 +229,13 @@ namespace {
             const bool stream = s.sample == sample_set::stream;
             if (s.state == scenario_state::stale)
                 out.append(
-                    stream
-                        ? check { tr("One delivery path stale (dashed edge + "
-                                     "host text); the other stays live") }
-                        : check { tr("Proposal: the trainer's HUD has no "
-                                     "stale state"),
-                                  chip_kind::info }
+                    stream ? check { tr(
+                                 "One delivery path stale (dashed edge + "
+                                 "host text); the other stays live"
+                             ) }
+                           : check { tr("Proposal: the trainer's HUD has no "
+                                        "stale state"),
+                                     chip_kind::info }
                 );
             if (s.state == scenario_state::loading)
                 out.append(
@@ -238,9 +243,11 @@ namespace {
                       chip_kind::info }
                 );
             if (s.state == scenario_state::error)
-                out.append({ tr(
-                    "Missing value drawn as a dash with the host's reason"
-                ) });
+                out.append(
+                    { tr(
+                        "Missing value drawn as a dash with the host's reason"
+                    ) }
+                );
             if (group_->text_selectable())
                 out.append({ tr("Values wrap and are selectable plain text") });
             if (stream)

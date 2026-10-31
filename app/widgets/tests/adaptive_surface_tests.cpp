@@ -6,6 +6,7 @@
 #include <QAccessible>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QFrame>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
@@ -14,11 +15,15 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <QtTest>
+#include <utility>
 
 using namespace shared_ui::qt;
 
 void shared_ui_tests::adaptive_surface_preserves_content_and_permissions() {
-    QWidget home;
+    QWidget viewport;
+    viewport.resize(640, 480);
+    viewport.show();
+    QWidget home(&viewport);
     auto* content = new QWidget(&home);
     auto* column = new QVBoxLayout(content);
     auto* input = new QLineEdit(QStringLiteral("unsaved draft"), content);
@@ -71,7 +76,7 @@ void shared_ui_tests::adaptive_surface_preserves_content_and_permissions() {
     QCOMPARE(input->text(), QStringLiteral("unsaved draft"));
     QCOMPARE(clicks.size(), 1);
 
-    QWidget owner;
+    QWidget owner(&viewport);
     auto* direct = new QLineEdit(&owner);
     owner.resize(300, 100);
     direct->setMinimumWidth(owner.width() + 1);
@@ -154,6 +159,20 @@ void shared_ui_tests::adaptive_surface_teardown_is_safe() {
     QVERIFY(!detached);
     delete attachment;
 
+    auto* retired_home = new QWidget;
+    auto* retired_content = new QLineEdit(retired_home);
+    retired_content->setMinimumWidth(200);
+    auto* retiring = new adaptive_surface(*retired_home, *retired_content);
+    QPointer<adaptive_surface> retired(retiring);
+    retired_home->resize(80, 60);
+    retired_home->show();
+    retiring->place_in(retired_home->rect());
+    connect(retiring, &adaptive_surface::opened, retiring, [retired_home] {
+        delete retired_home;
+    });
+    retiring->open();
+    QVERIFY(!retired);
+
     auto* owner = new QWidget;
     QPointer<editor_panel> panel = new editor_panel(owner);
     panel->set_content(new QLineEdit(QStringLiteral("owned draft")));
@@ -199,6 +218,10 @@ void shared_ui_tests::settings_compound_rows_follow_profile() {
         section.set_presentation(value, platform_profile::android);
         section.show();
         QCoreApplication::processEvents();
+        QVERIFY(first->height() >= 48);
+        QVERIFY(second->height() >= 48);
+        QTRY_VERIFY(section.field(row)->rect().contains(first->geometry()));
+        QTRY_VERIFY(section.field(row)->rect().contains(second->geometry()));
         QVERIFY(first->minimumHeight() >= 48);
         QVERIFY(second->geometry().top() >= first->geometry().bottom());
         section.set_row_error(row, QStringLiteral("Host validation failed"));
@@ -244,7 +267,10 @@ void shared_ui_tests::editor_scroll_retains_draft_and_footer() {
 }
 
 void shared_ui_tests::adaptive_surface_android_uses_touch_window() {
-    QWidget home;
+    QWidget viewport;
+    viewport.resize(320, 640);
+    viewport.show();
+    QWidget home(&viewport);
     auto* input = new QLineEdit(QStringLiteral("exact draft"), &home);
     input->setMinimumWidth(220);
     apply_presentation(
@@ -279,6 +305,9 @@ void shared_ui_tests::adaptive_surface_android_uses_touch_window() {
 
 void shared_ui_tests::editor_footer_follows_platform() {
     QWidget home;
+    apply_presentation(
+        home, { material::system, platform_profile::desktop_qt, {} }
+    );
     auto* column = new QVBoxLayout(&home);
     auto* panel = new editor_panel(&home);
     column->addWidget(panel);
@@ -319,4 +348,171 @@ void shared_ui_tests::editor_footer_follows_platform() {
     );
     QTRY_COMPARE(ok->minimumHeight(), native);
     QCOMPARE(late->minimumHeight(), 0);
+}
+
+void shared_ui_tests::adaptive_surface_measurement_is_reversible() {
+    QWidget home;
+    auto* content = new QWidget(&home);
+    auto* column = new QVBoxLayout(content);
+    auto* nested = new QHBoxLayout;
+    auto* text = new QLabel(
+        QStringLiteral("A long translated explanation with several words")
+    );
+    text->setWordWrap(true);
+    nested->addWidget(text);
+    nested->addSpacing(13);
+    column->addLayout(nested);
+    auto* command = new QPushButton(QStringLiteral("Command"));
+    column->addWidget(command);
+    auto* direct
+        = new QLabel(QStringLiteral("Direct translated wrapping text"));
+    direct->setWordWrap(true);
+    column->addWidget(direct);
+    const auto original = text->minimumSize();
+    const auto direct_minimum = direct->minimumSize();
+    adaptive_surface surface(home, *content);
+    home.resize(600, 400);
+    home.show();
+    surface.place_in(home.rect());
+    QCOMPARE(text->minimumSize(), original);
+    QVERIFY(content->isVisible());
+    QCOMPARE(direct->minimumSize(), direct_minimum);
+    home.resize(120, 85);
+    surface.place_in(home.rect());
+    QVERIFY(surface.trigger()->isVisible());
+    direct->setText(QStringLiteral("Short"));
+    text->setText(QStringLiteral("Short"));
+    command->hide();
+    QTRY_VERIFY(content->isVisible());
+    QCOMPARE(text->minimumSize(), original);
+    QVERIFY(!surface.trigger()->isVisible());
+    text->setText(QStringLiteral(
+        "A translated label that cannot fit into this small area"
+    ));
+    command->show();
+    QTRY_VERIFY(surface.trigger()->isVisible());
+    text->setText(QStringLiteral("Short"));
+    command->hide();
+    QTRY_VERIFY(content->isVisible());
+    QCOMPARE(text->minimumSize(), original);
+    QCOMPARE(direct->minimumSize(), direct_minimum);
+
+    class during_resize final : public QObject {
+    public:
+        std::function<void()> change;
+
+        bool eventFilter(QObject*, QEvent* event) override {
+            if (event->type() == QEvent::Resize && change) {
+                auto callback = std::exchange(change, {});
+                callback();
+            }
+            return false;
+        }
+    } invalidation;
+
+    content->installEventFilter(&invalidation);
+    invalidation.change = [&] {
+        direct->setText(
+            QStringLiteral("Another long translation arriving during layout")
+        );
+        surface.place_in(QRect(0, 0, 90, 60));
+    };
+    surface.place_in(QRect(0, 0, 320, 200));
+    QTRY_VERIFY(surface.trigger()->isVisible());
+    QVERIFY(!invalidation.change);
+    direct->setText(QStringLiteral("Short"));
+    surface.place_in(home.rect());
+    QTRY_VERIFY(content->isVisible());
+    QCOMPARE(direct->minimumSize(), direct_minimum);
+
+    QWidget framed_home;
+    auto* frame = new QFrame(&framed_home);
+    frame->setContentsMargins(5, 6, 7, 8);
+    auto* fields = new QHBoxLayout(frame);
+    fields->setContentsMargins(3, 4, 5, 6);
+    auto* fixed = new QWidget;
+    fixed->setFixedSize(80, 30);
+    fields->addWidget(fixed);
+    adaptive_surface framed(framed_home, *frame);
+    framed_home.show();
+    framed.place_in(QRect(0, 0, 99, 54));
+    QVERIFY(framed.trigger()->isVisible());
+    framed.place_in(QRect(0, 0, 100, 54));
+    QVERIFY(frame->isVisible());
+    QVERIFY(!framed.trigger()->isVisible());
+}
+
+void shared_ui_tests::adaptive_surface_undersized_touch_targets() {
+    QWidget viewport;
+    viewport.resize(320, 640);
+    viewport.show();
+    QWidget home(&viewport);
+    auto* content = new QLineEdit(&home);
+    content->setMinimumWidth(220);
+    adaptive_surface surface(home, *content);
+    surface.set_description(
+        QStringLiteral("…"), QStringLiteral("Show controls")
+    );
+    surface.set_preferred_focus(content);
+    home.show();
+    for (auto value : { material::system, material::felt, material::slate }) {
+        for (auto direction : { Qt::LeftToRight, Qt::RightToLeft }) {
+            home.setLayoutDirection(direction);
+            apply_presentation(home, { value, platform_profile::android, {} });
+            for (auto size : { QSize(120, 85), QSize(85, 120), QSize(54, 38),
+                               QSize(38, 54) }) {
+                home.resize(size);
+                surface.place_in(home.rect());
+                auto* trigger = surface.trigger();
+                QVERIFY(trigger->isVisible());
+                QVERIFY(trigger->width() >= 48 && trigger->height() >= 48);
+                QVERIFY(trigger->parentWidget()->rect().contains(
+                    trigger->geometry()
+                ));
+                QVERIFY(trigger->visibleRegion().contains(trigger->rect()));
+                QCOMPARE(
+                    trigger->accessibleName(), QStringLiteral("Show controls")
+                );
+                surface.open();
+                auto* dialog = surface.window();
+                QVERIFY(dialog);
+                dialog->activateWindow();
+                QTRY_VERIFY(dialog->isActiveWindow());
+                QTRY_VERIFY(content->hasFocus());
+                content->setText(QStringLiteral("retained draft"));
+                home.resize(600, 400);
+                surface.place_in(home.rect());
+                QCOMPARE(surface.window(), dialog);
+                dialog->reject();
+                QCOMPARE(content->parentWidget(), &home);
+                QVERIFY(content->isVisible());
+                QTRY_VERIFY(viewport.isActiveWindow());
+                QTRY_VERIFY(content->hasFocus());
+                QCOMPARE(content->text(), QStringLiteral("retained draft"));
+            }
+            home.resize(38, 54);
+            surface.place_in(home.rect());
+            home.hide();
+            QTRY_VERIFY(!surface.trigger()->isVisible());
+            home.show();
+            QTRY_VERIFY(surface.trigger()->isVisible());
+            apply_presentation(
+                home, { material::system, platform_profile::desktop_qt, {} }
+            );
+            surface.place_in(home.rect());
+            QCOMPARE(surface.trigger()->minimumSize(), QSize(0, 0));
+        }
+    }
+    home.resize(38, 54);
+    surface.place_in(home.rect());
+    surface.open();
+    auto* background = surface.window();
+    background->activateWindow();
+    QTRY_VERIFY(background->isActiveWindow());
+    QWidget foreground;
+    foreground.show();
+    foreground.activateWindow();
+    QTRY_VERIFY(foreground.isActiveWindow());
+    background->reject();
+    QCOMPARE(QApplication::activeWindow(), &foreground);
 }

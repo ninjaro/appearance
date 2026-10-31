@@ -138,8 +138,8 @@ namespace {
                      "draws its own)");
         }
 
-        [[nodiscard]] QList<variant_choice> variants(const scenario& s
-        ) const override {
+        [[nodiscard]] QList<variant_choice>
+        variants(const scenario& s) const override {
             const material shown
                 = shared_ui::qt::resolve_material(s.material, s.profile);
             const bool session = s.sample == sample_set::session;
@@ -214,11 +214,14 @@ namespace {
                 a->setVisible(i < count);
                 if (i >= count)
                     continue;
-                a->setText((session ? session_text : stream_text)[i].in(s.length
-                ));
-                a->setToolTip(QString::fromUtf8(
-                    (session ? session_text : stream_text)[i].long_form
-                ));
+                a->setText(
+                    (session ? session_text : stream_text)[i].in(s.length)
+                );
+                a->setToolTip(
+                    QString::fromUtf8(
+                        (session ? session_text : stream_text)[i].long_form
+                    )
+                );
                 a->setEnabled(true);
                 a->setCheckable(session && i < 3);
                 a->setChecked(session && i == 1);
@@ -275,8 +278,10 @@ namespace {
             const material_tokens t = tokens_of(s, group_.get());
             const material shown = group_->presentation_material();
             if (shown == material::system)
-                out.append({ tr("System: platform buttons, no style sheet"),
-                             chip_kind::info });
+                out.append(
+                    { tr("System: platform buttons, no style sheet"),
+                      chip_kind::info }
+                );
             else {
                 const QColor ground
                     = group_->variant() == action_variant::labelled
@@ -296,13 +301,17 @@ namespace {
             const qsizetype hidden = group_->overflow_actions().size();
             const int total = s.sample == sample_set::session ? 4 : 6;
             if (hidden > 0)
-                out.append({ tr("All %1 actions reachable · %n in More actions",
-                                static_cast<int>(hidden))
-                                 .arg(total) });
+                out.append(
+                    { tr("All %1 actions reachable · %n in More actions",
+                         static_cast<int>(hidden))
+                          .arg(total) }
+                );
             else
-                out.append({ tr("All %1 actions shown at %2 px")
-                                 .arg(total)
-                                 .arg(s.available_width()) });
+                out.append(
+                    { tr("All %1 actions shown at %2 px")
+                          .arg(total)
+                          .arg(s.available_width()) }
+                );
             if (s.sample == sample_set::session)
                 out.append(
                     { tr("No menu overflow: a crowded slot opens its whole "
@@ -311,14 +320,22 @@ namespace {
                 );
             out.append({ tr("Focus order follows the buttons (Tab)") });
             if (group_->variant() == action_variant::compact)
-                out.append({ tr("Icon-only buttons show their description on "
-                                "keyboard focus") });
-            out.append({ tr("Enablement and shortcuts stay with the host"),
-                         chip_kind::info });
+                out.append(
+                    { tr(
+                        "Icon-only buttons show their description on "
+                        "keyboard focus"
+                    ) }
+                );
+            out.append(
+                { tr("Enablement and shortcuts stay with the host"),
+                  chip_kind::info }
+            );
             if (group_->variant() != s.actions)
-                out.append({ tr("Pills are a kit form — System keeps native "
-                                "labelled buttons"),
-                             chip_kind::info });
+                out.append(
+                    { tr("Pills are a kit form — System keeps native "
+                         "labelled buttons"),
+                      chip_kind::info }
+                );
             if (s.profile == platform_profile::android)
                 out.append({ tr("Touch targets 48 dp"), chip_kind::info });
             return out;
@@ -356,8 +373,10 @@ namespace {
             decks_->set_range(1, 12);
             decks_->set_value(6);
             strategy_ = new QComboBox;
-            strategy_->addItems({ QStringLiteral("Hi-Lo"), QStringLiteral("KO"),
-                                  QStringLiteral("Omega II") });
+            strategy_->addItems(
+                { QStringLiteral("Hi-Lo"), QStringLiteral("KO"),
+                  QStringLiteral("Omega II") }
+            );
             session_->add_row({}, shoe_);
             session_->add_row({}, decks_);
             session_->add_row({}, strategy_);
@@ -369,9 +388,10 @@ namespace {
 
             name_ = new QLineEdit;
             line_width_ = new QComboBox;
-            line_width_->addItems({ QStringLiteral("thin"),
-                                    QStringLiteral("medium"),
-                                    QStringLiteral("thick") });
+            line_width_->addItems(
+                { QStringLiteral("thin"), QStringLiteral("medium"),
+                  QStringLiteral("thick") }
+            );
             line_width_->setCurrentIndex(1);
             closed_ = new toggle_switch;
             stream_->add_row({}, name_);
@@ -484,26 +504,35 @@ namespace {
                     tr("error"), shared_ui::qt::readable_on(t.negative, ground),
                     ground
                 ));
-                out.append({ tr("Host error shown as text and in the field's "
-                                "accessible description") });
+                out.append(
+                    { tr(
+                        "Host error shown as text and in the field's "
+                        "accessible description"
+                    ) }
+                );
             }
             out.append({ tr("%n field(s) labelled", section->row_count()) });
-            out.append({ tr("Ranges and validity come from the host"),
-                         chip_kind::info });
+            out.append(
+                { tr("Ranges and validity come from the host"),
+                  chip_kind::info }
+            );
             if (card)
-                out.append({ tr("Felt: fields drawn on the paper card"),
-                             chip_kind::info });
+                out.append(
+                    { tr("Felt: fields drawn on the paper card"),
+                      chip_kind::info }
+                );
             return out;
         }
 
         [[nodiscard]] accessibility_summary accessibility() const override {
             const settings_section* section = current();
             const QWidget* first = section->field(0);
-            return { tr("%1, %n field(s)", section->row_count())
-                         .arg(role_name(const_cast<settings_section*>(section))
-                         ),
-                     section->accessibleName(),
-                     first ? first->accessibleName() : QString() };
+            return {
+                tr("%1, %n field(s)", section->row_count())
+                    .arg(role_name(const_cast<settings_section*>(section))),
+                section->accessibleName(),
+                first ? first->accessibleName() : QString()
+            };
         }
 
     private:
@@ -649,16 +678,19 @@ namespace {
                 { tr("Contrast · lowest text %1:1").arg(worst, 0, 'f', 1),
                   worst >= 4.5 ? chip_kind::ok : chip_kind::warn }
             );
-            out.append({ tr("Every state has text plus an icon or a dashed edge"
-            ) });
+            out.append(
+                { tr("Every state has text plus an icon or a dashed edge") }
+            );
             out.append(
                 { tr("Outcomes are supplied by the host, never decided here"),
                   chip_kind::info }
             );
             if (s.sample == sample_set::session)
-                out.append({ tr("A correct answer resumes at once: no feedback "
-                                "badge exists for it"),
-                             chip_kind::info });
+                out.append(
+                    { tr("A correct answer resumes at once: no feedback "
+                         "badge exists for it"),
+                      chip_kind::info }
+                );
             return out;
         }
 
@@ -810,12 +842,16 @@ namespace {
                       ? tr("Touch targets 48 dp — a separate size, not scaled")
                       : tr("Desktop targets 26 px") }
             );
-            out.append({ tr("Stepper: one tab stop · arrows, Page, Home/End"),
-                         chip_kind::info });
+            out.append(
+                { tr("Stepper: one tab stop · arrows, Page, Home/End"),
+                  chip_kind::info }
+            );
             if (shared_ui::qt::resolve_material(s.material, s.profile)
                 == material::system)
-                out.append({ tr("System switch is the platform check box"),
-                             chip_kind::info });
+                out.append(
+                    { tr("System switch is the platform check box"),
+                      chip_kind::info }
+                );
             out.append(
                 { tr("Bounds come from the host; the ends disable at the "
                      "limits"),
