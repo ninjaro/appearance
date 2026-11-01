@@ -434,6 +434,9 @@ set(SHARED_UI_QT_QT_HEADERS
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/status_strip.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/style_sheet.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/toolbar_presentation.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/touch_kit.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/touch_layouts.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/touch_play.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/material_styles.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/toolbar_presentation_p.hpp
 )
@@ -460,6 +463,9 @@ set(SHARED_UI_QT_QT_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/status_strip.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/style_sheet.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/toolbar_presentation.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/touch_kit.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/touch_layouts.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/touch_play.cpp
 )
 set(SHARED_UI_QT_QT_RUNTIME_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/action_group.cpp
@@ -484,6 +490,9 @@ set(SHARED_UI_QT_QT_RUNTIME_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/status_strip.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/style_sheet.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/toolbar_presentation.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/touch_kit.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/touch_layouts.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/touch_play.cpp
 )
 add_library(qt__qt STATIC
     ${SHARED_UI_QT_QT_HEADERS}
@@ -607,6 +616,12 @@ install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/statu
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/style_sheet.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/toolbar_presentation.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/touch_kit.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/touch_layouts.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/touch_play.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 include(CMakePackageConfigHelpers)
 set(_shared_ui_package_dir "${CMAKE_CURRENT_BINARY_DIR}/shared_ui-package")

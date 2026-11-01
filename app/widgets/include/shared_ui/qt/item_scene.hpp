@@ -9,7 +9,9 @@
 namespace shared_ui::qt {
 // Pure, immediate-mode presentation. No resource lookup, demand or retained
 // cache.
-enum class item_frame { classic, thin, piping };
+// deck: the touch kit's slot. Legends sit inside the top edge, marks and an
+// optional band sit over the content; see item_deck_marks.
+enum class item_frame { classic, thin, piping, deck };
 enum class item_tone { ordinary, negative, positive };
 enum class item_content { empty, annotations, image };
 enum class item_scene_layer { all, frame, content };
@@ -36,6 +38,38 @@ struct item_geometry {
     const QSizeF& size, qreal rotation = 0.0,
     const QPointF& selection_offset = {}
 );
+// The deck frame fills @p size; the item keeps clear of @p reserve (its
+// legends) inside it.
+[[nodiscard]] item_geometry deck_geometry_for(
+    const QSizeF& size, qreal rotation, const QPointF& selection_offset,
+    const QMarginsF& reserve
+);
+
+// Deck-frame marks, already localized and decided by the host. Empty fields
+// draw nothing.
+struct item_deck_marks {
+    QStringList tags; // beside the leading legend (e.g. TRAINING)
+    QString ordinal; // question number in a circle, top end
+    bool ordinal_done = false;
+    QString status; // bottom start: a gold tag
+    QString live; // bottom start: a dot and plain text (e.g. DEALING)
+    QString figure_caption; // bottom end chip: caption and figure
+    QString figure;
+    // Bottom band: a stamp, a mono line with one emphasised figure, a note.
+    QString band_stamp;
+    item_tone band_tone = item_tone::ordinary;
+    QString band_line;
+    QString band_emphasis;
+    QString band_note;
+    bool band_paper = false; // paper band with a caption (completed)
+    int band_end_reserve = 0; // room for a host command at the band's end
+    bool emphasized = false; // asked: gold edge and glow
+    bool dim = false; // content faded (completed)
+    QString center_tag; // e.g. FAILED, over the content
+};
+
+// Height of the band described by @p marks at @p width; 0 without a band.
+[[nodiscard]] qreal deck_band_height(const item_deck_marks& marks);
 
 // A transient view of visual facts. Labels are already localized; the caller
 // decides which information may be shown and supplies already prepared pixels.
@@ -64,6 +98,8 @@ struct item_scene {
     QImage marking;
     QSizeF marking_size;
     QString marking_fallback;
+
+    item_deck_marks deck;
 };
 
 // Preserves the painter's state. Split layers let a host move content between

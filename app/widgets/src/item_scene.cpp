@@ -1,5 +1,7 @@
 #include "shared_ui/qt/item_scene.hpp"
+#include "shared_ui/qt/touch_kit.hpp"
 #include <QFontMetricsF>
+#include <QPainterPath>
 #include <algorithm>
 #include <cmath>
 #include <utility>
@@ -89,6 +91,48 @@ item_geometry item_geometry_for(
     return result;
 }
 
+item_geometry deck_geometry_for(
+    const QSizeF& size, qreal rotation, const QPointF& selection_offset,
+    const QMarginsF& reserve
+) {
+    const QRectF whole(QPointF(), size);
+    const QRectF inner = whole.marginsRemoved(reserve);
+    // The packed slot has the item's own aspect; keep it (prepared images
+    // are rastered at that aspect) and shrink the item into the free area.
+    item_geometry result = item_geometry_for(size, rotation, selection_offset);
+    if (result.item.isEmpty() || inner.width() <= 8 || inner.height() <= 8)
+        return result;
+    const qreal fraction = std::clamp(rotation / 90.0, 0.0, 1.0);
+    const QSizeF local = result.item.size();
+    const QSizeF shown(
+        std::lerp(local.width(), local.height(), fraction),
+        std::lerp(local.height(), local.width(), fraction)
+    );
+    const qreal room = 2.0 * result.jitter_limit + 4.0;
+    const qreal scale = std::min({ 1.0, (inner.width() - room) / shown.width(),
+                                   (inner.height() - room) / shown.height() });
+    const QSizeF item = local * std::max(0.0, scale);
+    result.item = QRectF(
+        inner.center() - QPointF(item.width() / 2.0, item.height() / 2.0), item
+    );
+    result.jitter_limit *= std::max(0.0, scale);
+    result.frame = whole.adjusted(1, 1, -1, -1).translated(selection_offset);
+    return result;
+}
+
+namespace {
+    constexpr qreal band_min_height = 64.0;
+    constexpr qreal paper_band_height = 44.0;
+} // namespace
+
+qreal deck_band_height(const item_deck_marks& marks) {
+    if (marks.band_paper)
+        return paper_band_height;
+    return marks.band_stamp.isEmpty() && marks.band_line.isEmpty()
+        ? 0.0
+        : band_min_height;
+}
+
 int item_geometry::legend_clearance(item_frame variant, qreal height) const {
     if (variant != item_frame::piping || min_dim < 64.0)
         return 0;
@@ -144,13 +188,16 @@ namespace {
 
     private:
         const item_scene& scene;
-        void paint_slot_frame(
-            QPainter& painter, const item_geometry& geometry
-        ) const;
+        void paint_slot_frame(QPainter& painter, const item_geometry& geometry)
+            const;
         void paint_piping_frame(
             QPainter& painter, const item_geometry& geometry,
             const QColor& fill, const QColor& border
         ) const;
+        void paint_deck_frame(QPainter& painter, const item_geometry& geometry)
+            const;
+        void paint_deck_marks(QPainter& painter, const item_geometry& geometry)
+            const;
         void draw_item_mat(
             QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
             qreal rotation_deg, const QPointF& offset, bool top_item
@@ -195,6 +242,10 @@ namespace {
     ) const {
         if (geometry.item.isEmpty())
             return;
+        if (scene.frame == item_frame::deck) {
+            paint_deck_frame(painter, geometry);
+            return;
+        }
         const QColor slot_fill_color = scene.tone == item_tone::negative
             ? QColor(70, 70, 70)
             : scene.surface.darker(125);
@@ -354,6 +405,306 @@ namespace {
             QColor paper = material.card;
             paper.setAlphaF(0.75f);
             legend(index, index_font, paper, false);
+        }
+        painter.restore();
+    }
+
+    void scene_painter::paint_deck_frame(
+        QPainter& painter, const item_geometry& geometry
+    ) const {
+        const auto t = touch_tokens_for(
+            scene.style.value, scene.palette, scene.style.context
+        );
+        const QRectF frame = geometry.frame;
+        painter.save();
+        const bool failed = scene.tone == item_tone::negative;
+        // A correction is told by its band, not by the frame.
+        const bool emphasized = scene.deck.emphasized;
+        const QColor gold = t.accent;
+        if (emphasized) {
+            painter.setPen(QPen(touch_alpha(gold, 0.18), 4.0));
+            painter.setBrush(Qt::NoBrush);
+            painter.drawRoundedRect(frame.adjusted(-2, -2, 2, 2), 18, 18);
+        }
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(
+            failed ? QColor(0x2b, 0x30, 0x2d) : QColor(0, 0, 0, 36)
+        );
+        painter.drawRoundedRect(frame, 16, 16);
+        QPen edge;
+        if (failed)
+            edge = QPen(QColor(0x1c, 0x1f, 0x1d), 3.0);
+        else if (scene.selected)
+            edge = QPen(t.accent, 2.0, Qt::DashLine);
+        else if (emphasized)
+            edge = QPen(gold, 2.0);
+        else
+            edge = QPen(touch_alpha(t.accent, 0.38), 1.0);
+        painter.setPen(edge);
+        painter.setBrush(Qt::NoBrush);
+        const qreal inset = edge.widthF() / 2.0;
+        painter.drawRoundedRect(
+            frame.adjusted(inset, inset, -inset, -inset), 16 - inset, 16 - inset
+        );
+        painter.restore();
+    }
+
+    void scene_painter::paint_deck_marks(
+        QPainter& painter, const item_geometry& geometry
+    ) const {
+        const auto t = touch_tokens_for(
+            scene.style.value, scene.palette, scene.style.context
+        );
+        const auto& marks = scene.deck;
+        const QRectF frame = geometry.frame;
+        painter.save();
+        painter.setRenderHint(QPainter::Antialiasing, true);
+        const bool failed = scene.tone == item_tone::negative;
+        // Header: legend and tags at the start, position or ordinal at the end.
+        const QFont legend = touch_font(t, 11, QFont::Medium, true, 0.14);
+        const QFontMetricsF legend_metrics(legend);
+        const qreal header_y = frame.top() + 10;
+        qreal right = frame.right() - 12;
+        if (!marks.ordinal.isEmpty()) {
+            const QRectF circle(
+                frame.right() - 10 - 30, frame.top() + 8, 30, 30
+            );
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(marks.ordinal_done ? t.positive : t.accent);
+            painter.drawEllipse(circle);
+            painter.setPen(t.on_accent);
+            painter.setFont(touch_font(t, 15, QFont::Bold, true));
+            painter.drawText(
+                circle, Qt::AlignCenter,
+                marks.ordinal_done ? QStringLiteral("✓") : marks.ordinal
+            );
+            right = circle.left() - 8;
+        } else if (!scene.trailing_legend.isEmpty()) {
+            const QFont trailing = touch_font(t, 11, QFont::Medium, true);
+            const qreal w = QFontMetricsF(trailing).horizontalAdvance(
+                scene.trailing_legend
+            );
+            painter.setFont(trailing);
+            painter.setPen(t.muted);
+            painter.drawText(
+                QRectF(right - w, header_y, w, legend_metrics.height()),
+                Qt::AlignRight | Qt::AlignVCenter, scene.trailing_legend
+            );
+            right -= w + 10;
+        }
+        qreal x = frame.left() + 12;
+        if (!scene.leading_legend.isEmpty()) {
+            const QString text = legend_metrics.elidedText(
+                scene.leading_legend.toUpper(), Qt::ElideRight,
+                std::max(0.0, right - x)
+            );
+            painter.setFont(legend);
+            painter.setPen(failed ? t.muted : t.text_soft);
+            painter.drawText(
+                QRectF(x, header_y, right - x, legend_metrics.height()),
+                Qt::AlignLeft | Qt::AlignVCenter, text
+            );
+            x += legend_metrics.horizontalAdvance(text) + 8;
+        }
+        for (const auto& tag : marks.tags) {
+            const QSizeF size = touch_tag_size(t, tag, touch_tag_style::paper);
+            if (x + size.width() > right)
+                break;
+            paint_touch_tag(
+                painter, t,
+                QPointF(
+                    x,
+                    header_y + (legend_metrics.height() - size.height()) / 2.0
+                ),
+                tag, touch_tag_style::paper
+            );
+            x += size.width() + 6;
+        }
+        if (!marks.center_tag.isEmpty()) {
+            const QFont font = touch_font(t, 12, QFont::Bold, true, 0.2);
+            const QFontMetricsF metrics(font);
+            const QSizeF size(
+                metrics.horizontalAdvance(marks.center_tag) + 20,
+                metrics.height() + 10
+            );
+            const QRectF box(
+                geometry.item.center()
+                    - QPointF(size.width() / 2, size.height() / 2),
+                size
+            );
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(QColor(0x1c, 0x1f, 0x1d));
+            painter.drawRoundedRect(box, 5, 5);
+            painter.setFont(font);
+            painter.setPen(t.text_soft);
+            painter.drawText(
+                box.adjusted(2, 0, 0, 0), Qt::AlignCenter, marks.center_tag
+            );
+        }
+        const qreal band = deck_band_height(marks);
+        const qreal bottom = frame.bottom() - (band > 0 ? band : 0);
+        if (band == 0 && !marks.status.isEmpty()) {
+            const QSizeF size
+                = touch_tag_size(t, marks.status, touch_tag_style::accent);
+            paint_touch_tag(
+                painter, t,
+                QPointF(frame.left() + 12, bottom - 10 - size.height()),
+                marks.status, touch_tag_style::accent
+            );
+        } else if (band == 0 && !marks.live.isEmpty()) {
+            const QFont font = touch_font(t, 11, QFont::Medium, true, 0.14);
+            const QFontMetricsF metrics(font);
+            const qreal y = bottom - 10 - metrics.height();
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(t.positive);
+            painter.drawEllipse(
+                QRectF(frame.left() + 12, y + metrics.height() / 2.0 - 4, 8, 8)
+            );
+            painter.setFont(font);
+            painter.setPen(t.text_soft);
+            painter.drawText(
+                QRectF(
+                    frame.left() + 26, y, frame.width() / 2.0, metrics.height()
+                ),
+                Qt::AlignLeft | Qt::AlignVCenter, marks.live
+            );
+        }
+        if (band == 0 && !marks.figure.isEmpty()) {
+            const QFont caption = touch_font(t, 10, QFont::Medium, true, 0.14);
+            const QFont figure = touch_font(t, 20, QFont::DemiBold, true);
+            const QFontMetricsF caption_metrics(caption);
+            const QFontMetricsF figure_metrics(figure);
+            const qreal caption_width = marks.figure_caption.isEmpty()
+                ? 0
+                : caption_metrics.horizontalAdvance(marks.figure_caption) + 8;
+            const QSizeF size(
+                caption_width + figure_metrics.horizontalAdvance(marks.figure)
+                    + 20,
+                figure_metrics.height() + 10
+            );
+            const QRectF box(
+                frame.right() - 12 - size.width(), bottom - 10 - size.height(),
+                size.width(), size.height()
+            );
+            painter.setPen(QPen(touch_alpha(t.accent, 0.5), 1));
+            painter.setBrush(touch_alpha(t.ground, 0.88));
+            painter.drawRoundedRect(box.adjusted(0.5, 0.5, -0.5, -0.5), 10, 10);
+            const qreal baseline
+                = box.center().y() + figure_metrics.capHeight() / 2.0;
+            painter.setFont(caption);
+            painter.setPen(t.muted);
+            painter.drawText(
+                QPointF(box.left() + 10, baseline), marks.figure_caption
+            );
+            painter.setFont(figure);
+            painter.setPen(t.accent);
+            painter.drawText(
+                QPointF(box.left() + 10 + caption_width, baseline), marks.figure
+            );
+        }
+        if (band > 0) {
+            const QRectF strip(
+                frame.left(), frame.bottom() - band, frame.width(), band
+            );
+            QPainterPath clip;
+            clip.addRoundedRect(frame, 16, 16);
+            painter.setClipPath(clip);
+            if (marks.band_paper) {
+                painter.fillRect(strip, t.paper);
+                const QFont caption
+                    = touch_font(t, 9, QFont::DemiBold, true, 0.14);
+                const QFont line = touch_font(t, 12, QFont::Normal, true);
+                const QFontMetricsF caption_metrics(caption);
+                const QFontMetricsF line_metrics(line);
+                const qreal block
+                    = caption_metrics.height() + line_metrics.height();
+                const qreal top = strip.center().y() - block / 2.0;
+                painter.setFont(caption);
+                painter.setPen(t.paper_ink);
+                painter.drawText(
+                    QRectF(
+                        strip.left() + 12, top, strip.width() - 24,
+                        caption_metrics.height()
+                    ),
+                    Qt::AlignLeft | Qt::AlignVCenter, marks.band_stamp
+                );
+                painter.setFont(line);
+                painter.drawText(
+                    QRectF(
+                        strip.left() + 12, top + caption_metrics.height(),
+                        strip.width() - 24, line_metrics.height()
+                    ),
+                    Qt::AlignLeft | Qt::AlignVCenter,
+                    line_metrics.elidedText(
+                        marks.band_line, Qt::ElideRight, strip.width() - 24
+                    )
+                );
+            } else {
+                painter.fillRect(strip, touch_alpha(t.ground, 0.94));
+                painter.fillRect(
+                    QRectF(strip.left(), strip.top(), strip.width(), 1),
+                    touch_alpha(t.text, 0.14)
+                );
+                qreal bx = strip.left() + 14;
+                if (!marks.band_stamp.isEmpty()) {
+                    const auto style = marks.band_tone == item_tone::positive
+                        ? touch_tag_style::positive
+                        : touch_tag_style::negative;
+                    const QSizeF size
+                        = touch_tag_size(t, marks.band_stamp, style);
+                    paint_touch_tag(
+                        painter, t,
+                        QPointF(bx, strip.center().y() - size.height() / 2.0),
+                        marks.band_stamp, style
+                    );
+                    bx += size.width() + 12;
+                }
+                const qreal end
+                    = strip.right() - std::max(12, marks.band_end_reserve);
+                const QFont line = touch_font(t, 15, QFont::Normal, true);
+                const QFont emphasis = touch_font(t, 18, QFont::Bold, true);
+                const QFont note = touch_font(t, 12);
+                const QFontMetricsF line_metrics(line);
+                const QFontMetricsF note_metrics(note);
+                const bool has_note = !marks.band_note.isEmpty();
+                const qreal block = line_metrics.height()
+                    + (has_note ? 2 + note_metrics.height() : 0);
+                const qreal top = strip.center().y() - block / 2.0;
+                const qreal baseline = top + line_metrics.ascent();
+                painter.setFont(line);
+                painter.setPen(t.text);
+                const QString shown = line_metrics.elidedText(
+                    marks.band_line, Qt::ElideRight, std::max(0.0, end - bx)
+                );
+                painter.drawText(QPointF(bx, baseline), shown);
+                if (!marks.band_emphasis.isEmpty()
+                    && shown == marks.band_line) {
+                    painter.setFont(emphasis);
+                    painter.setPen(t.highlight);
+                    painter.drawText(
+                        QPointF(
+                            bx + line_metrics.horizontalAdvance(shown) + 8,
+                            baseline
+                        ),
+                        marks.band_emphasis
+                    );
+                }
+                if (has_note) {
+                    painter.setFont(note);
+                    painter.setPen(t.muted);
+                    painter.drawText(
+                        QRectF(
+                            bx, top + line_metrics.height() + 2,
+                            std::max(0.0, end - bx), note_metrics.height()
+                        ),
+                        Qt::AlignLeft | Qt::AlignVCenter,
+                        note_metrics.elidedText(
+                            marks.band_note, Qt::ElideRight,
+                            std::max(0.0, end - bx)
+                        )
+                    );
+                }
+            }
         }
         painter.restore();
     }
@@ -610,18 +961,27 @@ namespace {
             = scene.content == item_content::annotations;
         const bool docked
             = annotations_only && scene.style.value == material::felt;
-        draw_table_marking(
-            painter,
-            docked ? geometry.frame.adjusted(
-                         0, 0, 0, -geometry.frame.height() * 0.42
-                     )
-                   : geometry.frame,
-            geometry.min_dim, docked ? 0.72 : 1.0
-        );
-        if (scene.content == item_content::empty)
+        const bool deck = scene.frame == item_frame::deck;
+        if (!deck || scene.content == item_content::empty)
+            draw_table_marking(
+                painter,
+                docked ? geometry.frame.adjusted(
+                             0, 0, 0, -geometry.frame.height() * 0.42
+                         )
+                       : geometry.frame,
+                geometry.min_dim, docked ? 0.72 : 1.0
+            );
+        if (scene.content == item_content::empty) {
+            if (deck)
+                paint_deck_marks(painter, geometry);
             return;
+        }
+        painter.save();
+        if (deck && scene.deck.dim)
+            painter.setOpacity(0.55);
         if (annotations_only) {
-            draw_item_index(painter, rect, rotation, offset);
+            if (!deck)
+                draw_item_index(painter, rect, rotation, offset);
         } else {
             for (const auto& underlay : scene.underlays) {
                 const auto delta = geometry.bounded_offset(underlay.offset);
@@ -658,12 +1018,15 @@ namespace {
                     painter, rect, rotation, jitter, offset, scene.fallback
                 );
         }
-        if (!scene.annotations.isEmpty())
+        if (!scene.annotations.isEmpty() && !deck)
             draw_item_extra_lines(
                 painter, rect, rotation, offset, scene.annotations
             );
-        if (!annotations_only)
+        if (!annotations_only && !deck)
             draw_item_index(painter, rect, rotation, offset);
+        painter.restore();
+        if (deck)
+            paint_deck_marks(painter, geometry);
     }
 } // namespace
 
