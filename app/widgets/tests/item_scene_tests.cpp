@@ -154,6 +154,50 @@ void shared_ui_tests::item_geometry_bounds_all_orientations() {
     );
 }
 
+void shared_ui_tests::item_geometry_keeps_supplied_aspect() {
+    // A portrait face (as rastered by the host) in landscape and portrait
+    // slots of the face's own ratio: the uniform frame margins must not
+    // stretch the item away from it, and jitter still stays in the frame.
+    const QSizeF face(169, 245);
+    const qreal ratio = face.height() / face.width();
+    for (const auto& [size, angle] : { std::pair { QSizeF(580, 400), 90.0 },
+                                       std::pair { QSizeF(260, 378), 0.0 },
+                                       std::pair { QSizeF(378, 260), 45.0 } }) {
+        const auto geometry = item_geometry_for(size, angle, {}, face);
+        QVERIFY(!geometry.item.isEmpty());
+        QVERIFY(
+            std::abs(geometry.item.height() / geometry.item.width() - ratio)
+            < 1e-9
+        );
+        for (qreal jitter : { -3.5, 3.5 }) {
+            QTransform transform;
+            transform.translate(
+                geometry.item.center().x() + geometry.jitter_limit,
+                geometry.item.center().y() - geometry.jitter_limit
+            );
+            transform.rotate(angle + jitter);
+            transform.translate(
+                -geometry.item.center().x(), -geometry.item.center().y()
+            );
+            QVERIFY(geometry.frame.contains(transform.mapRect(geometry.item)));
+        }
+        const auto deck
+            = deck_geometry_for(size, angle, {}, QMarginsF(6, 36, 6, 12), face);
+        QVERIFY(
+            std::abs(deck.item.height() / deck.item.width() - ratio) < 1e-9
+        );
+    }
+    // Without an aspect the item keeps the frame's inner box, as before.
+    const auto plain = item_geometry_for({ 580, 400 }, 90.0);
+    QVERIFY(std::abs(plain.item.height() / plain.item.width() - ratio) > 0.01);
+    for (const auto invalid :
+         { QSizeF(), QSizeF(0, 10), QSizeF(-1, 10),
+           QSizeF(std::numeric_limits<qreal>::infinity(), 10) })
+        QCOMPARE(
+            item_geometry_for({ 580, 400 }, 90.0, {}, invalid).item, plain.item
+        );
+}
+
 void shared_ui_tests::item_scene_layers_and_painter_state() {
     item_scene scene;
     scene.style.value = material::felt;

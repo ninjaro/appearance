@@ -96,13 +96,13 @@ int settings_section::add_inline_row(
     const QString& text, const QList<QWidget*>& fields
 ) {
     auto* area = new QWidget;
-    auto* row = new QBoxLayout(QBoxLayout::LeftToRight, area);
-    row->setContentsMargins(0, 0, 0, 0);
+    auto* compound_layout = new QBoxLayout(QBoxLayout::LeftToRight, area);
+    compound_layout->setContentsMargins(0, 0, 0, 0);
     for (auto* field : fields)
-        row->addWidget(field);
+        compound_layout->addWidget(field);
     if (!fields.isEmpty())
         area->setFocusProxy(fields.constFirst());
-    row->addStretch();
+    compound_layout->addStretch();
     compounds_.append(area);
     return append_row(text, area, text.isEmpty());
 }
@@ -142,16 +142,16 @@ int settings_section::append_row(
     return index;
 }
 
-QWidget* settings_section::field(const int row) const {
-    return row >= 0 && row < rows_.size() ? rows_[row].field : nullptr;
+QWidget* settings_section::field(const int index) const {
+    return index >= 0 && index < rows_.size() ? rows_[index].field : nullptr;
 }
 
-QLabel* settings_section::label(const int row) const {
-    return row >= 0 && row < rows_.size() ? rows_[row].label : nullptr;
+QLabel* settings_section::label(const int index) const {
+    return index >= 0 && index < rows_.size() ? rows_[index].label : nullptr;
 }
 
-QLabel* settings_section::error_label(const int row) const {
-    return row >= 0 && row < rows_.size() ? rows_[row].error : nullptr;
+QLabel* settings_section::error_label(const int index) const {
+    return index >= 0 && index < rows_.size() ? rows_[index].error : nullptr;
 }
 
 void settings_section::set_field_visible(QWidget* field, const bool visible) {

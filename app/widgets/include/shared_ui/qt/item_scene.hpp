@@ -34,15 +34,18 @@ struct item_geometry {
 // Rotation is the layout angle in [0, 90]; selection_offset moves the frame.
 // The safe area includes all item jitter in [-3.5, 3.5] degrees. Neither frame
 // variants nor text change this geometry or the caller's image requirements.
+// @p item_aspect is the content's own size before the layout rotation (e.g. a
+// portrait card face); when valid, the item keeps that aspect instead of the
+// frame's, so prepared images cover it exactly. Empty keeps the frame's.
 [[nodiscard]] item_geometry item_geometry_for(
     const QSizeF& size, qreal rotation = 0.0,
-    const QPointF& selection_offset = {}
+    const QPointF& selection_offset = {}, const QSizeF& item_aspect = {}
 );
 // The deck frame fills @p size; the item keeps clear of @p reserve (its
 // legends) inside it.
 [[nodiscard]] item_geometry deck_geometry_for(
     const QSizeF& size, qreal rotation, const QPointF& selection_offset,
-    const QMarginsF& reserve
+    const QMarginsF& reserve, const QSizeF& item_aspect = {}
 );
 
 // Deck-frame marks, already localized and decided by the host. Empty fields

@@ -437,6 +437,7 @@ set(SHARED_UI_QT_QT_HEADERS
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/touch_kit.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/touch_layouts.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/touch_play.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/appearance_editor_internal.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/material_styles.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/toolbar_presentation_p.hpp
 )
@@ -445,6 +446,9 @@ set(SHARED_UI_QT_QT_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/adaptive_surface.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/answer_panel.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/appearance_editor.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/appearance_editor_choices.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/appearance_editor_view.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/appearance_editor_widgets.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/appearance_model.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/control_overlay.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/editor_panel.cpp
@@ -472,6 +476,9 @@ set(SHARED_UI_QT_QT_RUNTIME_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/adaptive_surface.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/answer_panel.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/appearance_editor.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/appearance_editor_choices.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/appearance_editor_view.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/appearance_editor_widgets.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/appearance_model.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/control_overlay.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/editor_panel.cpp
@@ -493,6 +500,13 @@ set(SHARED_UI_QT_QT_RUNTIME_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/touch_kit.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/touch_layouts.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/src/touch_play.cpp
+)
+set(SHARED_UI_DEMO_DEMO_HEADERS
+)
+set(SHARED_UI_DEMO_DEMO_SOURCES
+)
+set(SHARED_UI_DEMO_DEMO_RUNTIME_SOURCES
+        ${CMAKE_CURRENT_SOURCE_DIR}/app/demo/src/main.cpp
 )
 add_library(qt__qt STATIC
     ${SHARED_UI_QT_QT_HEADERS}
@@ -523,6 +537,40 @@ target_compile_definitions(qt__qt
 )
 
 
+qt_add_executable(demo__demo MANUAL_FINALIZATION
+    ${SHARED_UI_DEMO_DEMO_HEADERS}
+    ${SHARED_UI_DEMO_DEMO_RUNTIME_SOURCES}
+)
+
+target_compile_features(demo__demo PRIVATE cxx_std_20)
+
+target_include_directories(demo__demo PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/app/demo/include
+)
+
+target_link_libraries(demo__demo PRIVATE
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Widgets
+    qt__qt
+)
+
+set_target_properties(demo__demo PROPERTIES OUTPUT_NAME appearance_demo)
+
+ecosystem_apply_defaults(demo__demo)
+
+target_compile_definitions(demo__demo
+        PRIVATE
+        ECOSYSTEM_PROJECT_VERSION="${PROJECT_VERSION}"
+)
+
+ecosystem_embed_assets(demo__demo)
+
+qt_finalize_executable(demo__demo)
+
+ecosystem_stage_assets(demo__demo)
+
+
 # The visitor name is generated state; the selected target keeps its identity.
 # Retire a previous link/copy before a new selection can build at the same path.
 foreach(facade_name mvp mvp.exe)
@@ -532,7 +580,7 @@ foreach(facade_name mvp mvp.exe)
     endif()
 endforeach()
 
-get_target_property(ECOSYSTEM_FACADE_TYPE qt__qt TYPE)
+get_target_property(ECOSYSTEM_FACADE_TYPE demo__demo TYPE)
 if(ECOSYSTEM_FACADE_TYPE STREQUAL "EXECUTABLE" AND NOT ANDROID)
     if(WIN32)
         set(ECOSYSTEM_FACADE_NAME mvp.exe)
@@ -542,7 +590,7 @@ if(ECOSYSTEM_FACADE_TYPE STREQUAL "EXECUTABLE" AND NOT ANDROID)
     file(GENERATE
         OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/ecosystem-facade-$<CONFIG>.cmake"
         CONTENT [=[
-set(source "$<TARGET_FILE:qt__qt>")
+set(source "$<TARGET_FILE:demo__demo>")
 set(destination "${FACADE_DIR}/${FACADE_NAME}")
 if(source STREQUAL destination)
     return()
@@ -560,7 +608,7 @@ file(WRITE "${FACADE_DIR}/CMakeFiles/ecosystem-${FACADE_NAME}.owned" "generated\
             "-DFACADE_DIR=${CMAKE_CURRENT_BINARY_DIR}"
             "-DFACADE_NAME=${ECOSYSTEM_FACADE_NAME}"
             -P "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/ecosystem-facade-$<CONFIG>.cmake"
-        DEPENDS qt__qt
+        DEPENDS demo__demo
         VERBATIM)
     set_property(DIRECTORY APPEND PROPERTY ADDITIONAL_CLEAN_FILES
         "${CMAKE_CURRENT_BINARY_DIR}/${ECOSYSTEM_FACADE_NAME}"
@@ -622,6 +670,12 @@ install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/touch
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/touch_layouts.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/widgets/include/shared_ui/qt/touch_play.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(TARGETS demo__demo
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+)
 
 include(CMakePackageConfigHelpers)
 set(_shared_ui_package_dir "${CMAKE_CURRENT_BINARY_DIR}/shared_ui-package")

@@ -14,7 +14,8 @@ QPointF item_geometry::bounded_offset(const QPointF& offset) const {
 }
 
 item_geometry item_geometry_for(
-    const QSizeF& size, qreal rotation, const QPointF& selection_offset
+    const QSizeF& size, qreal rotation, const QPointF& selection_offset,
+    const QSizeF& item_aspect
 ) {
     item_geometry result;
     if (!std::isfinite(size.width()) || !std::isfinite(size.height())
@@ -62,6 +63,13 @@ item_geometry item_geometry_for(
         std::lerp(item_size.width(), item_size.height(), fraction),
         std::lerp(item_size.height(), item_size.width(), fraction)
     );
+    // The frame's margins are uniform, so its inner box no longer has the
+    // packed slot's aspect. Fit the content's own aspect into it; otherwise
+    // the backing shape is wider or taller than the image painted on it.
+    if (std::isfinite(item_aspect.width())
+        && std::isfinite(item_aspect.height()) && item_aspect.width() > 0
+        && item_aspect.height() > 0 && !item_size.isEmpty())
+        item_size = item_aspect.scaled(item_size, Qt::KeepAspectRatio);
     const qreal radians = result.rotation * std::acos(-1.0) / 180.0;
     const qreal cosine = result.rotation == 0.0
         ? 1.0
@@ -93,13 +101,14 @@ item_geometry item_geometry_for(
 
 item_geometry deck_geometry_for(
     const QSizeF& size, qreal rotation, const QPointF& selection_offset,
-    const QMarginsF& reserve
+    const QMarginsF& reserve, const QSizeF& item_aspect
 ) {
     const QRectF whole(QPointF(), size);
     const QRectF inner = whole.marginsRemoved(reserve);
-    // The packed slot has the item's own aspect; keep it (prepared images
-    // are rastered at that aspect) and shrink the item into the free area.
-    item_geometry result = item_geometry_for(size, rotation, selection_offset);
+    // Keep the item's aspect (prepared images are rastered at it) and shrink
+    // the item into the area left by the legends.
+    item_geometry result
+        = item_geometry_for(size, rotation, selection_offset, item_aspect);
     if (result.item.isEmpty() || inner.width() <= 8 || inner.height() <= 8)
         return result;
     const qreal fraction = std::clamp(rotation / 90.0, 0.0, 1.0);

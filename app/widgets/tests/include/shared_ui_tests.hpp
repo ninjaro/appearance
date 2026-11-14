@@ -14,6 +14,7 @@ private slots:
     static void rotated_master_uses_smooth_single_transform_data();
     static void rotated_master_uses_smooth_single_transform();
     static void item_geometry_bounds_all_orientations();
+    static void item_geometry_keeps_supplied_aspect();
     static void item_scene_layers_and_painter_state();
     static void item_scene_annotations_fallbacks_and_variants();
     static void scene_transition_keeps_native_controls_and_layers();

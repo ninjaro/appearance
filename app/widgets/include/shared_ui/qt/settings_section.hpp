@@ -67,9 +67,9 @@ public:
         return static_cast<int>(rows_.size());
     }
 
-    [[nodiscard]] QWidget* field(int row) const;
-    [[nodiscard]] QLabel* label(int row) const;
-    [[nodiscard]] QLabel* error_label(int row) const;
+    [[nodiscard]] QWidget* field(int index) const;
+    [[nodiscard]] QLabel* label(int index) const;
+    [[nodiscard]] QLabel* error_label(int index) const;
     // Field, caption and any error hide together, without changing values or
     // enablement. Unknown fields are ignored.
     void set_field_visible(QWidget* field, bool visible);

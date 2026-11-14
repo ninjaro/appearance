@@ -11,7 +11,10 @@ No component owns game rules, stream processing or workspace layout.
 All presentation implementation lives under ``app/``: ``app/widgets`` owns
 ``qt:qt`` and its tests, ``app/graphics`` owns optional ``graphics:qt`` and its
 tests, and ``app/studio`` owns ``studio:app``. These are independent artifacts,
-not a nonvisual core. Public include paths and target identities are unchanged.
+not a nonvisual core. ``app/demo`` owns ``demo:demo``, the small runnable
+``mvp``: it demonstrates settings rows, validation and accessibility through the
+public Widgets API. ``mvp --check`` exercises that API without a visible window.
+Public include paths and library target identities are unchanged.
 The basic Widgets visitor/SDK does not require Rasterflow; Graphics requires its
 declared Core Widgets and Rasterflow closure. Studio and tests are developer
 selections and do not enter the ordinary library install or application payload.

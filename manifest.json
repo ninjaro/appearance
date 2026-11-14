@@ -2,9 +2,9 @@
   "id": "shared_ui",
   "description": "Qt Widgets Appearance components, materials and the standalone Studio, shared by Kcuckoounter and Yodau.",
   "version": "0.1.0",
-  "cpp_standard": 20,
-  "facade": "qt:qt",
+  "facade": "demo:demo",
   "install_artifacts": [
+    "qt:qt",
     "graphics:qt"
   ],
   "artifacts": [
@@ -35,7 +35,6 @@
         "include",
         "src"
       ],
-      "entry": "src/main.cpp",
       "dependencies": [
         "qt:qt"
       ],
@@ -71,7 +70,6 @@
     {
       "id": "rasterflow:qt",
       "kind": "static_lib",
-      "owns": [],
       "packages": {
         "external_project": {
           "repository": "https://github.com/ninjaro/rasterflow",
@@ -79,8 +77,7 @@
           "package": "rasterflow",
           "artifact": "qt:qt"
         }
-      },
-      "name": "rasterflow_qt"
+      }
     },
     {
       "id": "graphics:qt",
@@ -123,6 +120,22 @@
       },
       "tests": {
         "qttest": true
+      }
+    },
+    {
+      "id": "demo:demo",
+      "kind": "qt_app",
+      "root": "app/demo",
+      "name": "appearance_demo",
+      "dependencies": [
+        "qt:qt"
+      ],
+      "packages": {
+        "qt": [
+          "Core",
+          "Gui",
+          "Widgets"
+        ]
       }
     }
   ],
