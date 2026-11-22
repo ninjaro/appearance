@@ -3,12 +3,12 @@
 #include "shared_ui/qt/action_group.hpp"
 #include "shared_ui/qt/appearance_editor.hpp"
 #include "shared_ui/qt/appearance_model.hpp"
+#include "shared_ui/qt/flow_layout.hpp"
 #include "shared_ui/qt/glyphs.hpp"
 #include "shared_ui/qt/micro_controls.hpp"
 #include "shared_ui/qt/readout_group.hpp"
 #include "shared_ui/qt/settings_section.hpp"
 #include "shared_ui/qt/status_badge.hpp"
-#include "studio/flow_layout.hpp"
 
 #include <QAbstractButton>
 #include <QAction>
@@ -30,6 +30,7 @@ using shared_ui::qt::appearance_model;
 using shared_ui::qt::appearance_state;
 using shared_ui::qt::commit_style;
 using shared_ui::qt::component_family;
+using shared_ui::qt::flow_layout;
 using shared_ui::qt::material;
 using shared_ui::qt::platform_profile;
 using shared_ui::qt::readout_group;

@@ -5,7 +5,8 @@ Shared UI (the ``appearance`` workspace project) is the Qt Widgets presentation
 library behind Appearance: reusable components, the materials they are drawn
 in, and a standalone Studio that exercises them without any host application.
 It provides Qt Widgets components, an Appearance Editor and a separate Studio.
-Qt Quick hosts may open a separate Widgets editor; this is not a QML theme engine.
+Chess uses the shared Widgets controls in its application shell while retaining
+its QML gameplay scene; this library is not a QML theme engine.
 No component owns game rules, stream processing or workspace layout.
 
 All presentation implementation lives under ``app/``: ``app/widgets`` owns
@@ -33,6 +34,15 @@ Qt's layout while applying touch minima to the individual controls.
 
 Contents
 --------
+
+``shared_ui/qt/story_controls.hpp``
+    Warm page, rounded action and picture/caption choice controls adapted from
+    the existing Chess presentation. Hosts provide pixels, text, selection and
+    commands. There is no game, asset registry or image cache in these controls.
+
+``shared_ui/qt/flow_layout.hpp``
+    The wrapping layout formerly private to Studio, now consumed by Studio and
+    Chess. Geometry, right-to-left ordering and item/widget cleanup stay shared.
 
 ``shared_ui/qt/material.hpp``
     ``platform_profile`` (desktop Qt, desktop KDE, Android) and ``material``

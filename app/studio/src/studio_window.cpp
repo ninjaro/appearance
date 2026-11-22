@@ -1,6 +1,6 @@
 #include "studio/studio_window.hpp"
 
-#include "studio/flow_layout.hpp"
+#include "shared_ui/qt/flow_layout.hpp"
 #include "studio/widgets.hpp"
 
 #include <QCheckBox>
@@ -17,6 +17,7 @@
 #include <utility>
 
 namespace studio {
+using shared_ui::qt::flow_layout;
 using shared_ui::qt::material;
 using shared_ui::qt::platform_profile;
 using shared_ui::qt::readout_density;

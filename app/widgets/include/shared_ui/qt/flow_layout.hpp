@@ -1,10 +1,10 @@
-#ifndef STUDIO_FLOW_LAYOUT_HPP
-#define STUDIO_FLOW_LAYOUT_HPP
+#ifndef SHARED_UI_QT_FLOW_LAYOUT_HPP
+#define SHARED_UI_QT_FLOW_LAYOUT_HPP
 
 #include <QLayout>
 #include <QList>
 
-namespace studio {
+namespace shared_ui::qt {
 // Lays items out in rows and wraps them when the row is full, so toolbars and
 // check lists stay usable in narrow windows.
 class flow_layout final : public QLayout {
@@ -38,6 +38,6 @@ private:
     int h_spacing_;
     int v_spacing_;
 };
-} // namespace studio
+} // namespace shared_ui::qt
 
-#endif // STUDIO_FLOW_LAYOUT_HPP
+#endif // SHARED_UI_QT_FLOW_LAYOUT_HPP

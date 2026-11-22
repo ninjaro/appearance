@@ -1,12 +1,12 @@
 #include "studio/pages.hpp"
 
 #include "shared_ui/qt/action_group.hpp"
+#include "shared_ui/qt/flow_layout.hpp"
 #include "shared_ui/qt/glyphs.hpp"
 #include "shared_ui/qt/micro_controls.hpp"
 #include "shared_ui/qt/settings_section.hpp"
 #include "shared_ui/qt/status_badge.hpp"
 #include "shared_ui/qt/style_sheet.hpp"
-#include "studio/flow_layout.hpp"
 
 #include <QAccessible>
 #include <QAction>
@@ -24,6 +24,7 @@
 namespace studio {
 using shared_ui::qt::action_group;
 using shared_ui::qt::action_variant;
+using shared_ui::qt::flow_layout;
 using shared_ui::qt::glyph;
 using shared_ui::qt::material;
 using shared_ui::qt::material_tokens;

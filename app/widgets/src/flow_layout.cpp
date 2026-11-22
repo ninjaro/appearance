@@ -1,11 +1,11 @@
-#include "studio/flow_layout.hpp"
+#include "shared_ui/qt/flow_layout.hpp"
 
 #include <QStyle>
 #include <QWidget>
 
 #include <algorithm>
 
-namespace studio {
+namespace shared_ui::qt {
 flow_layout::flow_layout(
     QWidget* parent, const int h_spacing, const int v_spacing
 )
@@ -99,4 +99,4 @@ int flow_layout::arrange(const QRect& rect, const bool apply) const {
     }
     return y + row - rect.y() + contentsMargins().bottom();
 }
-} // namespace studio
+} // namespace shared_ui::qt

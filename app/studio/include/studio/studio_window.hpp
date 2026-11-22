@@ -1,6 +1,8 @@
 #ifndef STUDIO_STUDIO_WINDOW_HPP
 #define STUDIO_STUDIO_WINDOW_HPP
 
+#include "shared_ui/qt/flow_layout.hpp"
+
 #include "studio/pages.hpp"
 #include "studio/scenario.hpp"
 
@@ -17,7 +19,7 @@ class QSlider;
 class QWidget;
 
 namespace studio {
-class flow_layout;
+
 class segmented;
 class host_surface;
 class device_frame;
@@ -69,7 +71,7 @@ private:
     device_frame* frame_ = nullptr;
     host_surface* surface_ = nullptr;
     QWidget* checks_ = nullptr;
-    flow_layout* checks_layout_ = nullptr;
+    shared_ui::qt::flow_layout* checks_layout_ = nullptr;
     QSlider* width_slider_ = nullptr;
     QLabel* width_label_ = nullptr;
     QCheckBox* labels_box_ = nullptr;

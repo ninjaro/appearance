@@ -7,6 +7,10 @@ class shared_ui_tests final : public QObject {
     Q_OBJECT
 private slots:
     static void initTestCase();
+    static void story_controls_receive_native_input();
+    static void story_page_keeps_dark_ink_in_touch_scroll();
+    static void choice_cards_keep_host_content();
+    static void shared_flow_wraps_and_clears();
     static void touch_controls_are_scoped_and_interactive();
     static void touch_presentation_restores_host_overrides();
     static void touch_roles_follow_late_children_and_nested_scopes();
