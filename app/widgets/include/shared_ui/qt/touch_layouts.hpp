@@ -346,11 +346,14 @@ private:
     int inset_ = 16;
 };
 
-// A vertically scrolling page body with kinetic touch scrolling and no frame.
+// A page body or horizontal item strip with single-axis kinetic scrolling.
 class touch_scroll final : public QScrollArea {
     Q_OBJECT
 public:
-    explicit touch_scroll(QWidget* content, QWidget* parent = nullptr);
+    explicit touch_scroll(
+        QWidget* content, QWidget* parent = nullptr,
+        Qt::Orientation axis = Qt::Vertical
+    );
 };
 
 // Lays @p widgets out in a row with @p spacing; stretch factors in order.

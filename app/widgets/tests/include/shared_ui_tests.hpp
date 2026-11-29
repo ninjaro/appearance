@@ -9,6 +9,7 @@ private slots:
     static void initTestCase();
     static void story_controls_receive_native_input();
     static void story_page_keeps_dark_ink_in_touch_scroll();
+    static void horizontal_touch_scroll_keeps_items_reachable();
     static void choice_cards_keep_host_content();
     static void shared_flow_wraps_and_clears();
     static void touch_controls_are_scoped_and_interactive();

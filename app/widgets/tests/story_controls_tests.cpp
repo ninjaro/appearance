@@ -6,6 +6,8 @@
 #include <QDialog>
 #include <QLabel>
 #include <QPointer>
+#include <QScrollBar>
+#include <QScroller>
 #include <QVBoxLayout>
 #include <QtTest>
 
@@ -62,6 +64,24 @@ void shared_ui_tests::story_page_keeps_dark_ink_in_touch_scroll() {
     dialog.show();
     QCOMPARE(
         dialog_label.palette().color(QPalette::WindowText), QColor(Qt::white)
+    );
+}
+
+void shared_ui_tests::horizontal_touch_scroll_keeps_items_reachable() {
+    auto* strip = new QWidget;
+    strip->setMinimumSize(640, 48);
+    shared_ui::qt::touch_scroll scroll(strip, nullptr, Qt::Horizontal);
+    scroll.resize(240, 64);
+    scroll.show();
+    QTRY_VERIFY(scroll.horizontalScrollBar()->maximum() > 0);
+    QCOMPARE(scroll.verticalScrollBarPolicy(), Qt::ScrollBarAlwaysOff);
+    QVERIFY(QScroller::grabbedGesture(scroll.viewport()) != Qt::GestureType(0));
+    scroll.horizontalScrollBar()->setValue(
+        scroll.horizontalScrollBar()->maximum()
+    );
+    QCOMPARE(
+        strip->mapTo(scroll.viewport(), QPoint(strip->width(), 0)).x(),
+        scroll.viewport()->width()
     );
 }
 

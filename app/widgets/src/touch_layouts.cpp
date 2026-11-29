@@ -158,7 +158,8 @@ touch_section::touch_section(const QString& caption, QWidget* parent)
     , caption_(
           new touch_label(caption, touch_type::caption, touch_ink::muted, this)
       )
-    , trailing_(new touch_label({}, touch_type::small, touch_ink::muted, this)
+    , trailing_(
+          new touch_label({}, touch_type::small, touch_ink::muted, this)
       ) {
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -775,7 +776,8 @@ touch_stat_tile::touch_stat_tile(const bool big, QWidget* parent)
           {}, touch_type::value, big ? touch_ink::paper_ink : touch_ink::text,
           this
       ))
-    , note_(new touch_label({}, touch_type::note, touch_ink::paper_muted, this)
+    , note_(
+          new touch_label({}, touch_type::note, touch_ink::paper_muted, this)
       ) {
     auto* column = new QVBoxLayout(this);
     column->setContentsMargins(
@@ -1016,17 +1018,26 @@ void touch_record_row::paintEvent(QPaintEvent*) {
     );
 }
 
-touch_scroll::touch_scroll(QWidget* content, QWidget* parent)
+touch_scroll::touch_scroll(
+    QWidget* content, QWidget* parent, Qt::Orientation axis
+)
     : QScrollArea(parent) {
     setFrameShape(QFrame::NoFrame);
     setWidgetResizable(true);
-    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    setHorizontalScrollBarPolicy(
+        axis == Qt::Horizontal ? Qt::ScrollBarAsNeeded : Qt::ScrollBarAlwaysOff
+    );
+    setVerticalScrollBarPolicy(
+        axis == Qt::Vertical ? Qt::ScrollBarAsNeeded : Qt::ScrollBarAlwaysOff
+    );
     viewport()->setAutoFillBackground(false);
     setAutoFillBackground(false);
     setStyleSheet(QStringLiteral(
         "QScrollArea { background: transparent; border: 0; }"
         "QScrollBar:vertical { width: 4px; background: transparent; }"
+        "QScrollBar:horizontal { height: 4px; background: transparent; }"
+        "QScrollBar::handle:horizontal { background: rgba(128,128,128,90); "
+        "border-radius: 2px; min-width: 24px; }"
         "QScrollBar::handle:vertical { background: rgba(128,128,128,90); "
         "border-radius: 2px; min-height: 24px; }"
         "QScrollBar::add-line, QScrollBar::sub-line { height: 0; }"
