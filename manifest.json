@@ -12,7 +12,8 @@
       "id": "qt:qt",
       "kind": "static_lib",
       "name": "shared_ui_qt",
-      "root": "app/widgets",
+      "embed_assets": ["brand"],
+      "root": "qt/widgets",
       "owns": [
         "include",
         "src"
@@ -30,7 +31,7 @@
       "id": "studio:app",
       "kind": "qt_app",
       "name": "appearance_studio",
-      "root": "app/studio",
+      "root": "qt/studio",
       "owns": [
         "include",
         "src"
@@ -50,7 +51,7 @@
       "id": "qt_tests:tests",
       "kind": "qt_app",
       "name": "shared_ui_qt_tests",
-      "root": "app/widgets",
+      "root": "qt/widgets",
       "owns": [
         "tests"
       ],
@@ -83,7 +84,7 @@
       "id": "graphics:qt",
       "kind": "static_lib",
       "name": "shared_ui_graphics_qt",
-      "root": "app/graphics",
+      "root": "qt/graphics",
       "owns": [
         "include",
         "src"
@@ -104,7 +105,7 @@
       "id": "graphics_tests:tests",
       "kind": "qt_app",
       "name": "shared_ui_graphics_tests",
-      "root": "app/graphics",
+      "root": "qt/graphics",
       "owns": [
         "tests"
       ],
@@ -125,7 +126,7 @@
     {
       "id": "demo:demo",
       "kind": "qt_app",
-      "root": "app/demo",
+      "root": "qt/demo",
       "name": "appearance_demo",
       "dependencies": [
         "qt:qt"
