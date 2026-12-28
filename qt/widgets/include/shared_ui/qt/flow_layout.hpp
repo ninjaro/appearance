@@ -5,8 +5,8 @@
 #include <QList>
 
 namespace shared_ui::qt {
-// Lays items out in rows and wraps them when the row is full, so toolbars and
-// check lists stay usable in narrow windows.
+/// Lays items out in rows and wraps them when the row is full, so toolbars and
+/// check lists stay usable in narrow windows.
 class flow_layout final : public QLayout {
 public:
     explicit flow_layout(
@@ -28,7 +28,7 @@ public:
     [[nodiscard]] QSize sizeHint() const override;
     void setGeometry(const QRect& rect) override;
 
-    // Removes and deletes every item and its widget.
+    /// Removes and deletes every item and its widget.
     void clear();
 
 private:

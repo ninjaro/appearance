@@ -1,11 +1,12 @@
 {
   "id": "shared_ui",
-  "description": "Qt Widgets Appearance components, materials and the standalone Studio, shared by Kcuckoounter and Yodau.",
+  "description": "Native Qt Widgets and graphics, optional Appearance presets and standalone Studio.",
   "version": "0.1.0",
   "facade": "demo:demo",
   "install_artifacts": [
     "qt:qt",
-    "graphics:qt"
+    "graphics:qt",
+    "appearance:qt"
   ],
   "artifacts": [
     {
@@ -28,6 +29,18 @@
       }
     },
     {
+      "id": "appearance:qt",
+      "kind": "static_lib",
+      "name": "appearance_qt",
+      "embed_assets": ["sets"],
+      "root": "qt/presets",
+      "owns": ["include", "src"],
+      "dependencies": ["qt:qt"],
+      "packages": {
+        "qt": ["Core", "Gui", "Widgets"]
+      }
+    },
+    {
       "id": "studio:app",
       "kind": "qt_app",
       "name": "appearance_studio",
@@ -37,7 +50,7 @@
         "src"
       ],
       "dependencies": [
-        "qt:qt"
+        "appearance:qt"
       ],
       "packages": {
         "qt": [
@@ -57,7 +70,7 @@
       ],
       "entry": "tests/shared_ui_tests.cpp",
       "dependencies": [
-        "qt:qt"
+        "appearance:qt"
       ],
       "packages": {
         "qt": [
@@ -129,7 +142,7 @@
       "root": "qt/demo",
       "name": "appearance_demo",
       "dependencies": [
-        "qt:qt"
+        "appearance:qt"
       ],
       "packages": {
         "qt": [

@@ -1,4 +1,5 @@
 #include "shared_ui/qt/desk_kit.hpp"
+#include <shared_ui/qt/localization.hpp>
 
 #include "shared_ui/qt/presentation.hpp"
 #include "shared_ui/qt/style_sheet.hpp"
@@ -337,8 +338,8 @@ void desk_segmented::set_options(const QStringList& options) {
     update();
 }
 
-void desk_segmented::set_option_colors(const QList<QColor>& colors) {
-    colors_ = colors;
+void desk_segmented::set_option_inks(const QList<touch_ink>& inks) {
+    inks_ = inks;
     update();
 }
 
@@ -387,8 +388,8 @@ void desk_segmented::paintEvent(QPaintEvent*) {
             painter.drawRoundedRect(parts.at(i), 8, 8);
         }
         QColor ink = chosen ? t.text : t.muted;
-        if (i < colors_.size() && colors_.at(i).isValid())
-            ink = colors_.at(i);
+        if (i < inks_.size())
+            ink = touch_ink_color(t, inks_.at(i));
         if (!isEnabled())
             ink = touch_alpha(ink, 0.45);
         painter.setPen(ink);
@@ -560,7 +561,8 @@ void desk_stepper::refresh() {
     less_->setEnabled(isEnabled() && value_ > minimum_);
     more_->setEnabled(isEnabled() && value_ < maximum_);
     setAccessibleName(
-        format_ ? format_(value_) : QLocale().toString(value_, 'f', 0)
+        format_ ? format_(value_)
+                : shared_ui::qt::localization::locale().toString(value_, 'f', 0)
     );
     update();
 }
@@ -598,7 +600,8 @@ void desk_stepper::paintEvent(QPaintEvent*) {
     painter.setFont(desk_font(t, 15, QFont::DemiBold, touch_face::mono));
     painter.drawText(
         QRectF(4 + 34 + 4, 0, value_width_, height()), Qt::AlignCenter,
-        format_ ? format_(value_) : QLocale().toString(value_, 'f', 0)
+        format_ ? format_(value_)
+                : shared_ui::qt::localization::locale().toString(value_, 'f', 0)
     );
 }
 

@@ -15,9 +15,9 @@ namespace shared_ui::qt {
 class adaptive_surface;
 enum class editor_header { plain, closable };
 
-// Presentation for a host-owned draft. OK/Cancel/Escape only emit requests;
-// the host alone validates, commits, rejects and ends its editing session.
-// It is a normal scoped presentation container, with no transaction model.
+/// Presentation for a host-owned draft. OK/Cancel/Escape only emit requests;
+/// the host alone validates, commits, rejects and ends its editing session.
+/// It is a normal scoped presentation container, with no transaction model.
 class editor_panel final : public QFrame {
     Q_OBJECT
 public:
@@ -25,10 +25,10 @@ public:
     ~editor_panel() override;
     void set_heading(const QString& text, const QString& help = {});
     void set_header_style(editor_header style);
-    // Takes widget ownership. Replacing content deletes the old widget later.
+    /// Takes widget ownership. Replacing content deletes the old widget later.
     void set_content(QWidget* content);
-    // The same draft and footer, with only the body scrolling. Toggling this
-    // never replaces the draft or changes accept/cancel policy.
+    /// The same draft and footer, with only the body scrolling. Toggling this
+    /// never replaces the draft or changes accept/cancel policy.
     void set_scrollable(bool enabled);
 
     [[nodiscard]] QWidget* content() const { return content_; }
@@ -48,14 +48,14 @@ public:
     // identity. Further calls never recreate it or force it inline again.
     void
     place_in(const QRect& available, Qt::Alignment alignment = Qt::AlignCenter);
-    // Hides and retires the owned window; never applies or deletes the draft
-    // synchronously. The host may still read it before deleting the panel.
+    /// Hides and retires the owned window; never applies or deletes the draft
+    /// synchronously. The host may still read it before deleting the panel.
     void dismiss();
 
 signals:
     void accept_requested();
     void cancel_requested();
-    // Before showing a new owned window, e.g. for host window metadata.
+    /// Before showing a new owned window, e.g. for host window metadata.
     void detached(QDialog* window);
 
 protected:

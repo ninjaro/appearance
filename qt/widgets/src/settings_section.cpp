@@ -296,6 +296,7 @@ void settings_section::restyle() {
         title_label_->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
         ink(title_label_, muted);
         break;
+    default:
     case material::slate:
     case material::graphite:
         column->setContentsMargins(14, 12, 14, 12);

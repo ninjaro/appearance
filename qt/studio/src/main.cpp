@@ -1,5 +1,7 @@
 #include "shared_ui/qt/material.hpp"
 #include "studio/studio_window.hpp"
+#include <appearance/presets.hpp>
+#include <shared_ui/qt/localization.hpp>
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -7,6 +9,7 @@
 #include <QTimer>
 
 #include <cstdio>
+#include <memory>
 
 int main(int argc, char** argv) {
     QApplication app(argc, argv);
@@ -15,6 +18,7 @@ int main(int argc, char** argv) {
         QStringLiteral(ECOSYSTEM_PROJECT_VERSION)
     );
 
+    appearance::install();
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral(
         "Exercises the shared Appearance components without a host application."
@@ -41,14 +45,26 @@ int main(int argc, char** argv) {
     parser.addOptions({ scenario_option, screenshot_option, size_option });
     parser.process(app);
 
-    // Staged beside the executable from the package's assets/brand/fonts.
     shared_ui::qt::register_material_fonts();
 
-    studio::studio_window window;
+    shared_ui::qt::localization languages(QStringLiteral("shared_ui"));
+    auto window = std::make_unique<studio::studio_window>();
+    QObject::connect(
+        &languages, &shared_ui::qt::localization::change_requested, &app, [&] {
+            const auto scenario = window->current();
+            const auto geometry = window->saveGeometry();
+            window.reset();
+            languages.apply();
+            window = std::make_unique<studio::studio_window>();
+            window->set_scenario(scenario);
+            window->restoreGeometry(geometry);
+            window->show();
+        }
+    );
     if (parser.isSet(scenario_option)) {
         QString error;
         const studio::scenario chosen = studio::parse_scenario(
-            parser.value(scenario_option), window.current(), &error
+            parser.value(scenario_option), window->current(), &error
         );
         if (!error.isEmpty()) {
             std::fprintf(
@@ -56,17 +72,17 @@ int main(int argc, char** argv) {
             );
             return 2;
         }
-        window.set_scenario(chosen);
+        window->set_scenario(chosen);
     }
     const QStringList size = parser.value(size_option).split(u'x');
     if (size.size() == 2)
-        window.resize(size[0].toInt(), size[1].toInt());
-    window.show();
+        window->resize(size[0].toInt(), size[1].toInt());
+    window->show();
 
     if (parser.isSet(screenshot_option)) {
         const QString path = parser.value(screenshot_option);
-        QTimer::singleShot(300, &window, [&window, path] {
-            const bool saved = window.grab().save(path);
+        QTimer::singleShot(300, window.get(), [&window, path] {
+            const bool saved = window->grab().save(path);
             QCoreApplication::exit(saved ? 0 : 1);
         });
     }

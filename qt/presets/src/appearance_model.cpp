@@ -1,4 +1,4 @@
-#include "shared_ui/qt/appearance_model.hpp"
+#include "appearance/appearance_model.hpp"
 
 #include <algorithm>
 

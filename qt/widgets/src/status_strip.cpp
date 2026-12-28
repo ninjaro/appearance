@@ -274,7 +274,7 @@ namespace status_strip_detail {
         }
     };
 
-    // D-HUD-1's ticked speed tape: the same slider, painted as a bar row.
+    // Paint the speed slider as a row of tick marks.
     class tape_slider final : public QSlider {
     public:
         explicit tape_slider(QWidget* parent)

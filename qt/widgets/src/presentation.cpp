@@ -1,16 +1,15 @@
 #include "shared_ui/qt/presentation.hpp"
 #include "shared_ui/qt/editor_panel.hpp"
 
-#include "material_styles.hpp"
 #include "shared_ui/qt/action_group.hpp"
 #include "shared_ui/qt/answer_panel.hpp"
-#include "shared_ui/qt/appearance_editor.hpp"
 #include "shared_ui/qt/micro_controls.hpp"
 #include "shared_ui/qt/readout_group.hpp"
 #include "shared_ui/qt/settings_section.hpp"
 #include "shared_ui/qt/status_badge.hpp"
 #include "shared_ui/qt/style_sheet.hpp"
 #include "shared_ui/qt/touch_kit.hpp"
+#include "shared_ui/qt/visual_style.hpp"
 #include "toolbar_presentation_p.hpp"
 
 #include <QApplication>
@@ -62,47 +61,11 @@ namespace {
         );
     }
 
-    // A kit scope on a phone themes the native forms its host keeps; System
-    // keeps native inheritance and only the per-control touch geometry.
-    QString touch_form_sheet(const material value) {
-        const auto t = touch_tokens_for(value, QApplication::palette());
-        QList<style_token> tokens {
-            { QStringLiteral("accent_soft"), css_rgba(t.accent, 0.14) },
-            { QStringLiteral("disabled"), css_rgba(t.text, 0.4) },
-            { QStringLiteral("line_strong"),
-              mix_colors(t.line, t.text, 0.3).name() },
-            { QStringLiteral("on_accent"), t.on_accent.name() },
-        };
-        for (const auto& [name, color] : QList<QPair<QString, QColor>> {
-                 { QStringLiteral("surface"), t.surface },
-                 { QStringLiteral("raised"), t.raised },
-                 { QStringLiteral("line"), t.line },
-                 { QStringLiteral("text"), t.text },
-                 { QStringLiteral("muted"), t.muted },
-                 { QStringLiteral("label"), t.label },
-                 { QStringLiteral("accent"), t.accent } })
-            tokens.append({ name, color.name() });
-        for (const auto& [name, file] : QList<QPair<QString, QString>> {
-                 { QStringLiteral("check_on_accent"),
-                   QStringLiteral("kit_check_on_accent.svg") },
-                 { QStringLiteral("chevron_down"),
-                   QStringLiteral("kit_chevron_down.svg") } })
-            tokens.append(
-                { name,
-                  material_resource_path(QStringLiteral("brand/") + file) }
-            );
-        return apply_style_tokens(
-            QString::fromLatin1(detail::touch_forms), tokens
-        );
-    }
-
     QString
     sheet_for(const presentation& value, const presentation_surface surface) {
-        if (value.profile == platform_profile::android)
-            return value.value == material::system
-                ? QString()
-                : touch_form_sheet(value.value);
         if (value.value == material::system) {
+            if (value.profile == platform_profile::android)
+                return {};
             const auto& c = value.context;
             if (surface != presentation_surface::overlay
                 || !c.overlay_surface.isValid() || !c.overlay_text.isValid()
@@ -128,95 +91,8 @@ namespace {
                     c.overlay_surface.name(QColor::HexArgb)
                 );
         }
-        const auto t = tokens_for(
-            value.value, value.profile, QApplication::palette(), value.context
-        );
-        QString sheet;
-        if (value.value == material::slate) {
-            sheet = QString::fromLatin1(detail::slate_window);
-        } else {
-            switch (surface) {
-            case presentation_surface::window:
-                sheet = QString::fromLatin1(detail::felt_window);
-                break;
-            case presentation_surface::paper:
-                sheet = QString::fromLatin1(detail::felt_paper);
-                break;
-            case presentation_surface::overlay:
-                sheet = QString::fromLatin1(detail::felt_overlay);
-                break;
-            case presentation_surface::instruments:
-                sheet = QString::fromLatin1(detail::felt_hud);
-                break;
-            }
-        }
-        QList<style_token> tokens {
-            { QStringLiteral("gold_line_soft"), css_rgba(t.accent, 0.28) },
-            { QStringLiteral("accent_divider"), css_rgba(t.accent, 0.22) },
-            { QStringLiteral("accent_caption"), css_rgba(t.accent, 0.65) },
-            { QStringLiteral("accent_stamp"), css_rgba(t.accent, 0.75) },
-            { QStringLiteral("accent_selection"), css_rgba(t.accent, 0.12) },
-            { QStringLiteral("secondary_edge"), css_rgba(t.card, 0.3) },
-            { QStringLiteral("negative_glass"),
-              css_rgba(t.negative_fill, 0.94) },
-            { QStringLiteral("disabled_ink"), css_rgba(t.text, 0.35) },
-            { QStringLiteral("quiet_ink"), css_rgba(t.text, 0.62) },
-            { QStringLiteral("gold_line"), css_rgba(t.accent, 0.45) },
-            { QStringLiteral("gold_soft"), css_rgba(t.accent, 0.16) },
-            { QStringLiteral("gold_light"), t.focus.name() },
-            { QStringLiteral("gold"), t.accent.name() },
-            { QStringLiteral("ink"), t.window.name() },
-            { QStringLiteral("deep_glass"), css_rgba(t.panel, 0.94) },
-            { QStringLiteral("deep"), t.panel.name() },
-            { QStringLiteral("line_strong"),
-              mix_colors(t.separator, t.text, 0.18).name() },
-            { QStringLiteral("muted_dim"),
-              mix_colors(t.muted, t.window, 0.45).name() },
-            { QStringLiteral("dim"), t.quiet.name() },
-            { QStringLiteral("table"), t.surface.name() },
-            { QStringLiteral("right"), t.success_fill.name() },
-            { QStringLiteral("wrong"), t.negative_fill.name() },
-            { QStringLiteral("paper"), t.card.name() },
-            { QStringLiteral("card_recess"), t.card_recess.name() },
-            { QStringLiteral("paper_ink"), t.card_text.name() },
-            { QStringLiteral("ui"), t.font_family },
-            { QStringLiteral("mono"), t.mono_family },
-        };
-        for (const auto& [name, color] : QList<QPair<QString, QColor>> {
-                 { QStringLiteral("window"), t.window },
-                 { QStringLiteral("surface"), t.surface },
-                 { QStringLiteral("panel"), t.panel },
-                 { QStringLiteral("inset"), t.inset },
-                 { QStringLiteral("line"),
-                   value.value == material::felt ? t.separator : t.line },
-                 { QStringLiteral("text"), t.text },
-                 { QStringLiteral("muted"), t.muted },
-                 { QStringLiteral("focus"), t.focus },
-                 { QStringLiteral("control"), t.control },
-                 { QStringLiteral("on_primary"), t.on_primary },
-                 { QStringLiteral("canvas"), t.canvas },
-                 { QStringLiteral("toolbar"), t.toolbar },
-                 { QStringLiteral("separator"), t.separator },
-                 { QStringLiteral("raised"), t.raised },
-                 { QStringLiteral("selection"), t.selection },
-                 { QStringLiteral("disabled_text"), t.disabled_text },
-                 { QStringLiteral("success_fill"), t.success_fill } })
-            tokens.append({ name, color.name() });
-        for (const auto& [name, file] : QList<QPair<QString, QString>> {
-                 { QStringLiteral("knob_off"),
-                   QStringLiteral("kit_switch_knob_off.svg") },
-                 { QStringLiteral("knob_on"),
-                   QStringLiteral("kit_switch_knob_on.svg") },
-                 { QStringLiteral("chevron"),
-                   QStringLiteral("kit_chevron.svg") },
-                 { QStringLiteral("plus"), QStringLiteral("kit_plus.svg") },
-                 { QStringLiteral("minus"), QStringLiteral("kit_minus.svg") },
-                 { QStringLiteral("check"), QStringLiteral("kit_check.svg") } })
-            tokens.append(
-                { name,
-                  material_resource_path(QStringLiteral("brand/") + file) }
-            );
-        return apply_style_tokens(sheet, tokens);
+        const auto* skin = installed_decorations();
+        return skin ? skin->sheet(value, surface) : QString();
     }
 
     // Tag every simple widget selector, before its pseudo/subcontrol suffix.
@@ -418,7 +294,7 @@ namespace {
         QWidget& widget, const presentation& value, const bool paper,
         const bool apply = true
     ) {
-        if (qobject_cast<appearance_editor*>(&widget))
+        if (widget.property("shared_ui_independent_preview").toBool())
             return true; // editor owns its independent preview
         if (auto* actions = qobject_cast<action_group*>(&widget)) {
             if (apply)
@@ -580,6 +456,8 @@ void presentation_scope::decorate(QWidget& widget) {
         detail::refresh_toolbar(*toolbar);
     // Containers keep ordinary scope propagation, including profile-only
     // changes that do not emit palette/font events.
+    if (auto* label = qobject_cast<touch_label*>(&widget))
+        label->restyle();
     if (auto* editor = qobject_cast<editor_panel*>(&widget))
         editor->restyle();
     if (auto* panel = qobject_cast<answer_panel*>(&widget))
@@ -697,17 +575,15 @@ void presentation_scope::refresh() {
                           )
                 );
     }
-    root_->setPalette(palette);
-    root_->setFont(font);
-    decorate(*root_);
     applied_sheet_ = previous_sheet_
         + isolate_sheet(sheet_for(current_, surface_), selector_);
     if (root_->styleSheet() != applied_sheet_)
         root_->setStyleSheet(applied_sheet_);
-    // Qt stylesheet unpolish can reset inherited palette/font values. Apply
-    // the resolved host overrides after that transition, not before it.
+    // Unpolishing the old sheet restores saved palettes, including private
+    // labels in compound controls. Set their new inks after the transition.
     root_->setPalette(palette);
     root_->setFont(font);
+    decorate(*root_);
     for (const auto& control : touch_controls_) {
         if (!control)
             continue;

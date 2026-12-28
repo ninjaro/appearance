@@ -13,8 +13,8 @@ struct scene_path {
     QRectF to;
 };
 
-// The caller supplies approved paths in a stable order, independently of how
-// its domain identifies items. Native controls follow frame paths only.
+/// The caller supplies approved paths in a stable order, independently of how
+/// its domain identifies items. Native controls follow frame paths only.
 struct scene_track {
     QPointer<QWidget> surface;
     QPointer<QWidget> canvas;
@@ -30,9 +30,9 @@ struct scene_sample {
     qreal target_rotation = 0.0;
 };
 
-// A non-interactive layer below native children. Owns one visual timeline,
-// clipping, frame-before-content composition and temporary canvas suppression.
-// It owns no item images, domain model, placement algorithm or raster demands.
+/// A non-interactive layer below native children. Owns one visual timeline,
+/// clipping, frame-before-content composition and temporary canvas suppression.
+/// It owns no item images, domain model, placement algorithm or raster demands.
 class scene_transition final : public QWidget {
     Q_OBJECT
 public:
@@ -41,15 +41,15 @@ public:
 
     explicit scene_transition(QWidget& root);
     ~scene_transition() override;
-    // Replace the entire cohort, initially at its endpoints. Does not emit
-    // finished. Clear before destroying domain state captured by the renderer.
+    /// Replace the entire cohort, initially at its endpoints. Does not emit
+    /// finished. Clear before destroying domain state captured by the renderer.
     void reset(const QList<scene_track>& tracks, renderer paint);
-    // Retarget from approved rectangles, retaining the sampled visual angle.
-    // A running content transition stays separated through a resize retarget.
-    // Rejects invalid paths/cohort changes before altering the active scene.
+    /// Retarget from approved rectangles, retaining the sampled visual angle.
+    /// A running content transition stays separated through a resize retarget.
+    /// Rejects invalid paths/cohort changes before altering the active scene.
     void transition(const QList<scene_track>& tracks, bool move_content);
-    // Stop without discarding the cohort or emitting completion; useful before
-    // the host closes dependent views. Retargeting can still sample this pose.
+    /// Stop without discarding the cohort or emitting completion; useful before
+    /// the host closes dependent views. Retargeting can still sample this pose.
     void cancel();
     void complete();
     void clear();
@@ -65,9 +65,9 @@ public:
     [[nodiscard]] qsizetype count() const { return tracks_.size(); }
 
 signals:
-    // New samples are available. The host projects native boxes/orientation
-    // together, preserving its resize ordering. Never advances application
-    // time.
+    /// New samples are available. The host projects native boxes/orientation
+    /// together, preserving its resize ordering. Never advances application
+    /// time.
     void frame_changed();
     void finished();
 

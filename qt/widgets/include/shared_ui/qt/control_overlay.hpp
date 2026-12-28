@@ -10,9 +10,9 @@ class QBoxLayout;
 namespace shared_ui::qt {
 class action_group;
 
-// Two supplied surfaces: secondary commands and primary content. Owns their
-// presentation layout only, not visibility/permissions or a draft transaction.
-// Compose with the existing adaptive_surface when the whole overlay cannot fit.
+/// Two supplied surfaces: secondary commands and primary content. Owns their
+/// presentation layout only, not visibility/permissions or a draft transaction.
+/// Compose with the existing adaptive_surface when the whole overlay cannot fit.
 class control_overlay final : public QWidget {
     Q_OBJECT
 public:

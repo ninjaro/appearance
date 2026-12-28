@@ -5,6 +5,12 @@
 #include <QPixmap>
 
 namespace shared_ui::qt {
+QIcon color_swatch(const QColor& color) {
+    QPixmap sample(32, 32);
+    sample.fill(color);
+    return QIcon(sample);
+}
+
 QIcon themed_icon(
     const std::initializer_list<const char*> names,
     const QStyle::StandardPixmap fallback

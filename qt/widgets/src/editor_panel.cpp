@@ -1,5 +1,6 @@
 #include "shared_ui/qt/editor_panel.hpp"
 #include "shared_ui/qt/adaptive_surface.hpp"
+#include <QStyle>
 
 #include "shared_ui/qt/material.hpp"
 #include "shared_ui/qt/presentation.hpp"
@@ -39,7 +40,7 @@ editor_panel::editor_panel(QWidget* parent)
     close_->setAccessibleName(tr("Cancel"));
     close_->setToolTip(tr("Discard these changes"));
     close_->setIcon(
-        QIcon(material_resource_path(QStringLiteral("brand/kit_close.svg")))
+        close_->style()->standardIcon(QStyle::SP_TitleBarCloseButton)
     );
     close_->setIconSize(QSize(15, 15));
     close_->setAutoRaise(true);

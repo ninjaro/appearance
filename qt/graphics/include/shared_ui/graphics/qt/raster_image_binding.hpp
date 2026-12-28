@@ -4,7 +4,7 @@
 #include <rasterflow/qt/image_service.hpp>
 
 namespace shared_ui::qt {
-// Checked logical-to-physical demand shared by bindings and custom canvases.
+/// Checked logical-to-physical demand shared by bindings and custom canvases.
 [[nodiscard]] QSize raster_physical_size(const QSize& logical, qreal dpr);
 
 struct raster_image_target {
@@ -19,9 +19,9 @@ struct raster_image_target {
     bool operator==(const raster_image_target&) const = default;
 };
 
-// Owner-thread subscription to an EXTERNAL service. Acquires no source, owns
-// no worker/scheduler or image cache. image() borrows strict-coverage pixels
-// from Rasterflow; an insufficient cached master is never a quality fallback.
+/// Owner-thread subscription to an EXTERNAL service. Acquires no source, owns
+/// no worker/scheduler or image cache. image() borrows strict-coverage pixels
+/// from Rasterflow; an insufficient cached master is never a quality fallback.
 class raster_image_binding final : public QObject {
     Q_OBJECT
 public:
@@ -32,8 +32,8 @@ public:
 
     [[nodiscard]] const raster_image_target& target() const { return target_; }
 
-    // Empty size/source withdraws the primary request. Speculative requests
-    // are explicit, physical-pixel Rasterflow requests and must be !required.
+    /// Empty size/source withdraws the primary request. Speculative requests
+    /// are explicit, physical-pixel Rasterflow requests and must be !required.
     void set_prefetch(std::vector<rasterflow::qt::image_request> requests);
     void set_active(bool active);
 
@@ -44,8 +44,8 @@ public:
     [[nodiscard]] QSize requested_physical_size() const;
 
 signals:
-    // Current pixels OR status changed, including failure and service death.
-    // Read the current target only; this is never an old-result delivery.
+    /// Current pixels OR status changed, including failure and service death.
+    /// Read the current target only; this is never an old-result delivery.
     void changed();
 
 private:

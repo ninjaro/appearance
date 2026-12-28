@@ -22,6 +22,7 @@ namespace editor_detail {
             return { t.panel, mix_colors(t.panel, Qt::black, 0.35), t.surface,
                      rule };
         }
+        default:
         case material::slate:
         case material::graphite:
             return { t.surface, t.panel, t.panel,

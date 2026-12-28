@@ -7,13 +7,13 @@
 #include <QWidget>
 
 namespace shared_ui::qt {
-// Desktop controls are 26 px; touch controls are separate 48 dp targets, not
-// a scaled desktop control.
+/// Desktop controls are 26 px; touch controls are separate 48 dp targets, not
+/// a scaled desktop control.
 [[nodiscard]] int control_extent(platform_profile profile);
 
-// − value + around a number the host bounds and validates. One tab stop:
-// arrows step, Page keys step ten times, Home and End jump to the bounds.
-// The accessible role is a spin box whose value is the shown figure.
+/// − value + around a number the host bounds and validates. One tab stop:
+/// arrows step, Page keys step ten times, Home and End jump to the bounds.
+/// The accessible role is a spin box whose value is the shown figure.
 class stepper final : public QWidget {
     Q_OBJECT
 public:
@@ -32,7 +32,7 @@ public:
 
     [[nodiscard]] QString text() const;
 
-    // @p on_card draws on Felt's paper card instead of the panel.
+    /// @p on_card draws on Felt's paper card instead of the panel.
     void set_presentation(
         material value, platform_profile profile, bool on_card = false,
         const material_context& context = {}
@@ -71,8 +71,8 @@ private:
     material_context context_;
 };
 
-// An on/off control. System draws the platform's own check box; Felt and
-// Slate draw a track and knob. Accessible as a check box either way.
+/// An on/off control. System draws the platform's own check box; Felt and
+/// Slate draw a track and knob. Accessible as a check box either way.
 class toggle_switch final : public QAbstractButton {
     Q_OBJECT
 public:

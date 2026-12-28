@@ -1,4 +1,5 @@
 #include "studio/widgets.hpp"
+#include <shared_ui/qt/visual_style.hpp>
 
 #include "shared_ui/qt/style_sheet.hpp"
 
@@ -75,21 +76,11 @@ bool running_kde() {
 }
 
 QString material_name(const material value, const platform_profile profile) {
-    switch (value) {
-    case material::system:
+    if (value == material::system)
         return profile == platform_profile::desktop_kde
-            ? QStringLiteral("System (KDE)")
-            : QStringLiteral("System");
-    case material::felt:
-        return profile == platform_profile::android
-            ? QStringLiteral("Night Felt")
-            : QStringLiteral("Felt");
-    case material::slate:
-        return QStringLiteral("Slate");
-    case material::graphite:
-        return QStringLiteral("Graphite");
-    }
-    return {};
+            ? studio_text::tr("System (KDE)")
+            : studio_text::tr("System");
+    return shared_ui::qt::material_title(value);
 }
 
 QPalette field_palette(

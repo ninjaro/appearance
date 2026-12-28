@@ -13,7 +13,7 @@
 #include <optional>
 
 namespace shared_ui::qt {
-// One presentation a component family can take, e.g. "Gold piping".
+/// One presentation a component family can take, e.g. "Gold piping".
 struct appearance_option {
     QString id;
     QString label;
@@ -23,9 +23,9 @@ struct appearance_option {
 
 enum class family_role { component, material };
 
-// A component the host declares configurable. Declaring it means supported;
-// the host also reports whether it is available under current constraints
-// and whether it is visible right now. Neither hides it from the editor.
+/// A component the host declares configurable. Declaring it means supported;
+/// the host also reports whether it is available under current constraints
+/// and whether it is visible right now. Neither hides it from the editor.
 struct component_family {
     QString id;
     QString label;
@@ -37,7 +37,7 @@ struct component_family {
     family_role role = family_role::component; // at most one material family
 };
 
-// A coherent, named combination of options.
+/// A coherent, named combination of options.
 struct appearance_preset {
     QString id;
     QString label;
@@ -45,7 +45,7 @@ struct appearance_preset {
     QHash<QString, QString> choices; // family id → option id
 };
 
-// What a host stores: the preset and the explicit departures from it.
+/// What a host stores: the preset and the explicit departures from it.
 struct appearance_state {
     QString preset;
     QHash<QString, QString> overrides;
@@ -54,35 +54,35 @@ struct appearance_state {
         = default;
 };
 
-// A saved choice this host or version does not offer, and what is shown
-// instead. The saved value is kept until the user picks another.
+/// A saved choice this host or version does not offer, and what is shown
+/// instead. The saved value is kept until the user picks another.
 struct appearance_fallback {
     QString family; // empty for the preset itself
     QString saved;
     QString shown;
 };
 
-// The last preset change, so it can be reported and undone.
+/// The last preset change, so it can be reported and undone.
 struct preset_change {
     QString from;
     QString to;
     QStringList cleared; // labels of the overrides it cleared
 };
 
-// Where a host keeps the preferences of @p profile: desktop Qt, desktop KDE
-// and Android never share a selection.
+/// Where a host keeps the preferences of @p profile: desktop Qt, desktop KDE
+/// and Android never share a selection.
 [[nodiscard]] QString preference_scope(platform_profile profile);
 
-// @p state as plain values for the host's own storage, and back. Reading
-// ignores entries of the wrong type instead of failing, and keeps entries it
-// does not know so another supported host or profile can still use them.
+/// @p state as plain values for the host's own storage, and back. Reading
+/// ignores entries of the wrong type instead of failing, and keeps entries it
+/// does not know so another supported host or profile can still use them.
 [[nodiscard]] QVariantMap to_variant(const appearance_state& state);
 [[nodiscard]] appearance_state from_variant(const QVariant& value);
 
-// Presets, overrides and their editing lifecycle for one host and profile.
-// The host declares families and presets, loads and stores the state, and
-// decides what applying a choice does; the model resolves effective choices,
-// tracks unsaved edits and degrades unknown saved values predictably.
+/// Presets, overrides and their editing lifecycle for one host and profile.
+/// The host declares families and presets, loads and stores the state, and
+/// decides what applying a choice does; the model resolves effective choices,
+/// tracks unsaved edits and degrades unknown saved values predictably.
 class appearance_model final : public QObject {
     Q_OBJECT
 public:
@@ -95,13 +95,13 @@ public:
     }
 
     [[nodiscard]] const component_family* family(const QString& id) const;
-    // Updates what the host reports right now; choices are unaffected.
+    /// Updates what the host reports right now; choices are unaffected.
     void set_family_state(
         const QString& id, bool available, const QString& unavailable_reason,
         bool visible, const QString& visibility
     );
 
-    // Changes resolution constraints without rewriting saved or edited choices.
+    /// Changes resolution constraints without rewriting saved or edited choices.
     void set_presentation(material fallback, platform_profile profile);
     [[nodiscard]] material presentation_material() const;
 
@@ -117,20 +117,20 @@ public:
         return presets_;
     }
 
-    // Loads the host's stored state as saved and current. Unknown values are
-    // kept and reported by fallbacks().
+    /// Loads the host's stored state as saved and current. Unknown values are
+    /// kept and reported by fallbacks().
     void load(const appearance_state& saved);
 
     [[nodiscard]] const appearance_state& state() const { return state_; }
 
     [[nodiscard]] const appearance_state& saved() const { return saved_; }
 
-    // The preset in effect: the chosen one if compatible, else the first
-    // compatible preset.
+    /// The preset in effect: the chosen one if compatible, else the first
+    /// compatible preset.
     [[nodiscard]] QString preset() const;
     [[nodiscard]] const appearance_preset* preset_info(const QString& id) const;
-    // Chooses compatible @p id and clears available recognized overrides;
-    // undo_preset() restores both.
+    /// Chooses compatible @p id and clears available recognized overrides;
+    /// undo_preset() restores both.
     bool choose_preset(const QString& id);
 
     [[nodiscard]] std::optional<preset_change> last_preset_change() const {
@@ -139,29 +139,29 @@ public:
 
     bool undo_preset();
 
-    // The option in effect for @p family: an offered override, else the
-    // preset's choice, else the family's first compatible option.
+    /// The option in effect for @p family: an offered override, else the
+    /// preset's choice, else the family's first compatible option.
     [[nodiscard]] QString effective(const QString& family) const;
-    // The option the preset alone would give @p family.
+    /// The option the preset alone would give @p family.
     [[nodiscard]] QString preset_default(const QString& family) const;
     [[nodiscard]] bool is_override(const QString& family) const;
-    // Refused for families the host declared unavailable or does not declare.
+    /// Refused for families the host declared unavailable or does not declare.
     bool set_override(const QString& family, const QString& option);
     void clear_override(const QString& family);
     void reset_overrides();
-    // Overrides of declared families; kept entries of other families do not
-    // count.
+    /// Overrides of declared families; kept entries of other families do not
+    /// count.
     [[nodiscard]] int override_count() const;
 
     [[nodiscard]] QList<appearance_fallback> fallbacks() const;
 
     [[nodiscard]] bool dirty() const { return state_ != saved_; }
 
-    // The host stored state() successfully.
+    /// The host stored state() successfully.
     void mark_saved();
-    // Acknowledges exactly the submitted snapshot; later edits stay dirty.
+    /// Acknowledges exactly the submitted snapshot; later edits stay dirty.
     void mark_saved(const appearance_state& submitted);
-    // Cancel: back to the saved state.
+    /// Cancel: back to the saved state.
     void revert();
 
 signals:

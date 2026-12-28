@@ -37,6 +37,7 @@ doc/cov/
 bench/
 svgs/
 *.sh
+!tests/android_resume.sh
 Doxyfile
 compile_commands.json
 CMakeLists.txt.user

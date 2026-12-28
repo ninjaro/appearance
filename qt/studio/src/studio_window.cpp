@@ -1,4 +1,5 @@
 #include "studio/studio_window.hpp"
+#include <shared_ui/qt/localization.hpp>
 
 #include "shared_ui/qt/flow_layout.hpp"
 #include "studio/widgets.hpp"
@@ -126,11 +127,11 @@ QWidget* studio_window::build_toolbar() {
     });
     flow->addWidget(group(muted_label(tr("Platform profile"), bar), profiles_));
 
-    materials_ = new segmented(bar);
-    materials_->add(static_cast<int>(material::system), tr("System"));
-    materials_->add(static_cast<int>(material::felt), tr("Felt"));
-    materials_->add(static_cast<int>(material::slate), tr("Slate"));
-    materials_->add(static_cast<int>(material::graphite), tr("Graphite"));
+    materials_ = new segmented(bar, 5);
+    for (const auto value : shared_ui::qt::materials_for(scenario_.profile))
+        materials_->add(
+            static_cast<int>(value), material_name(value, scenario_.profile)
+        );
     materials_->on_pick([this](int id) {
         scenario_.material = static_cast<material>(id);
         apply();
@@ -145,6 +146,7 @@ QWidget* studio_window::build_toolbar() {
         apply();
     });
     flow->addWidget(group(muted_label(tr("Sample host"), bar), samples_));
+    flow->addWidget(shared_ui::qt::localization::picker(bar));
     return bar;
 }
 
@@ -313,30 +315,30 @@ QWidget* studio_window::build_inspector() {
     column->addWidget(heading(tr("State"), panel));
     states_ = new segmented(panel, 2);
     for (const scenario_state state : all_states) {
-        const char* label = "Normal";
+        QString label = tr("Normal");
         switch (state) {
         case scenario_state::normal:
             break;
         case scenario_state::focused:
-            label = "Focused";
+            label = tr("Focused");
             break;
         case scenario_state::disabled:
-            label = "Disabled";
+            label = tr("Disabled");
             break;
         case scenario_state::loading:
-            label = "Loading";
+            label = tr("Loading");
             break;
         case scenario_state::stale:
-            label = "Stale";
+            label = tr("Stale");
             break;
         case scenario_state::error:
-            label = "Error";
+            label = tr("Error");
             break;
         case scenario_state::empty:
-            label = "Empty";
+            label = tr("Empty");
             break;
         }
-        states_->add(static_cast<int>(state), tr(label));
+        states_->add(static_cast<int>(state), label);
     }
     states_->on_pick([this](int id) {
         scenario_.state = static_cast<scenario_state>(id);
@@ -467,10 +469,6 @@ void studio_window::apply() {
     materials_->set_text(
         static_cast<int>(material::system),
         kde ? tr("System · KDE") : tr("System")
-    );
-    materials_->set_text(
-        static_cast<int>(material::felt),
-        android ? tr("Night Felt") : tr("Felt")
     );
     materials_->set_current(static_cast<int>(shown));
     samples_->set_current(static_cast<int>(s.sample));

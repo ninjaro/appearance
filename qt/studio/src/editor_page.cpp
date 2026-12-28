@@ -1,8 +1,8 @@
 #include "studio/pages.hpp"
 
+#include "appearance/appearance_editor.hpp"
+#include "appearance/appearance_model.hpp"
 #include "shared_ui/qt/action_group.hpp"
-#include "shared_ui/qt/appearance_editor.hpp"
-#include "shared_ui/qt/appearance_model.hpp"
 #include "shared_ui/qt/flow_layout.hpp"
 #include "shared_ui/qt/glyphs.hpp"
 #include "shared_ui/qt/micro_controls.hpp"
@@ -38,13 +38,9 @@ using shared_ui::qt::readout_variant;
 using shared_ui::qt::status_kind;
 
 namespace {
-    QString tr(const char* text, const int n = -1) {
-        return QCoreApplication::translate("studio", text, nullptr, n);
-    }
-
     QString s(const char* text) { return QString::fromUtf8(text); }
 
-    // A synthetic host: what Kcuckoounter or Yodau would declare, store and do.
+    // Exercise preset edits and persistence without a live application.
     struct synthetic_host {
         QPointer<appearance_editor> editor;
         appearance_model* model = nullptr;
@@ -59,12 +55,12 @@ namespace {
         std::optional<material> requested_material;
     };
 
-    // The materials a host offers: Kcuckoounter's window chrome is Native or
-    // Felt, Yodau's window style Native or Slate.
+    // The card trainer fixture offers Native or
+    // Felt. The stream viewer offers Native or Slate.
     component_family material_family(const QList<material>& offered) {
         component_family f;
         f.id = s("material");
-        f.label = tr("Material");
+        f.label = studio_text::tr("Material");
         f.role = shared_ui::qt::family_role::material;
         for (const auto value : offered)
             f.options.append(
@@ -132,8 +128,10 @@ namespace {
             auto* group = new action_group(box);
             const QColor ink = tokens.text;
             QList<QAction*> list;
-            const std::array names { tr("Details"), tr("Swap"), tr("Copy"),
-                                     tr("Copy all") };
+            const std::array names { studio_text::tr("Details"),
+                                     studio_text::tr("Swap"),
+                                     studio_text::tr("Copy"),
+                                     studio_text::tr("Copy all") };
             const std::array glyphs { shared_ui::qt::glyph::info,
                                       shared_ui::qt::glyph::expand,
                                       shared_ui::qt::glyph::plus,
@@ -149,7 +147,7 @@ namespace {
             group->set_actions(list);
             group->set_icons_visible(true);
             group->set_overflow(shared_ui::qt::action_overflow::host);
-            group->set_compact_text(list.last(), tr("All"));
+            group->set_compact_text(list.last(), studio_text::tr("All"));
             const bool rail = style == QLatin1String("rail");
             group->set_orientation(rail ? Qt::Vertical : Qt::Horizontal);
             if (style == QLatin1String("pills"))
@@ -170,28 +168,36 @@ namespace {
             else
                 slot_actions(QStringLiteral("classic"));
             note(
-                tr("Presentation only. The host retains rules and workspace "
-                   "policy; card artwork and video are never recoloured.")
+                studio_text::tr(
+                    "Presentation only. The host retains rules and workspace "
+                    "policy; card artwork and video are never recoloured."
+                )
             );
         } else if (family == QLatin1String("hud")) {
             if (option == QLatin1String("instruments")) {
                 readout(readout_variant::strip, false);
                 note(
-                    tr("Proposal: the shared strip. The trainer still paints "
-                       "its own Instrument strip over the same status text.")
+                    studio_text::tr(
+                        "Proposal: the shared strip. The trainer still paints "
+                        "its own Instrument strip over the same status text."
+                    )
                 );
             } else {
-                text(tr("Status: Running  Score: 14/16  Time: 00:04:12"));
-                note(tr("The Classic status text, unchanged."));
+                text(
+                    studio_text::tr(
+                        "Status: Running  Score: 14/16  Time: 00:04:12"
+                    )
+                );
+                note(studio_text::tr("The Classic status text, unchanged."));
             }
         } else if (family == QLatin1String("speed")) {
             if (option == QLatin1String("shown")) {
                 auto* group = new readout_group(box);
                 group->set_presentation(shown, profile);
                 group->set_items(
-                    { { s("Pickup interval"),
+                    { { studio_text::tr("Pickup interval"),
                         s("300"),
-                        s("ms"),
+                        studio_text::tr("ms"),
                         {},
                         shared_ui::qt::readout_tone::normal,
                         true } }
@@ -201,12 +207,16 @@ namespace {
                 auto* slider = new QSlider(Qt::Horizontal, box);
                 slider->setRange(100, 2000);
                 slider->setValue(300);
-                slider->setAccessibleName(tr("Card pickup interval (ms)"));
+                slider->setAccessibleName(
+                    studio_text::tr("Card pickup interval (ms)")
+                );
                 column->addWidget(slider);
             }
             note(
-                tr("Hidden removes only the text: the slider, its value and "
-                   "permission to change it stay with the trainer.")
+                studio_text::tr(
+                    "Hidden removes only the text: the slider, its value and "
+                    "permission to change it stay with the trainer."
+                )
             );
         } else if (
             family == QLatin1String("frame")
@@ -214,43 +224,52 @@ namespace {
             || family == QLatin1String("toolbar")
         ) {
             note(
-                tr("Drawn by the trainer itself; not an Appearance component "
-                   "yet.")
+                studio_text::tr(
+                    "Drawn by the trainer itself; not an Appearance component "
+                    "yet."
+                )
             );
         } else if (family == QLatin1String("feedback")) {
             if (option == QLatin1String("stamp")) {
                 auto* badge = new shared_ui::qt::status_badge(
-                    status_kind::negative, tr("YOU 3 · WAS 4"), box
+                    status_kind::negative, studio_text::tr("YOU 3 · WAS 4"), box
                 );
                 badge->set_presentation(shown, profile);
                 column->addWidget(badge, 0, Qt::AlignHCenter);
             }
-            text(tr("You've set 3 while the correct answer is 4."));
+            text(
+                studio_text::tr("You've set 3 while the correct answer is 4.")
+            );
             note(
-                tr("A wrong training answer or a permitted skip shows this "
-                   "with Continue; a terminal wrong answer ends the deck; a "
-                   "correct answer resumes at once. The stamp badge is a "
-                   "proposal for the trainer's own band.")
+                studio_text::tr(
+                    "A wrong training answer or a permitted skip shows this "
+                    "with Continue; a terminal wrong answer ends the deck; a "
+                    "correct answer resumes at once. The stamp badge is a "
+                    "proposal for the trainer's own band."
+                )
             );
         } else if (family == QLatin1String("actions")) {
             slot_actions(option);
             note(
-                tr("The trainer's Details, Swap, Copy and Copy all, drawn by "
-                   "Appearance. Hidden while cards run or a quiz is open; a "
-                   "crowded slot opens them in a window.")
+                studio_text::tr(
+                    "The trainer's Details, Swap, Copy and Copy all, drawn by "
+                    "Appearance. Hidden while cards run or a quiz is open; a "
+                    "crowded slot opens them in a window."
+                )
             );
         } else if (family == QLatin1String("settings")) {
             if (option == QLatin1String("card")) {
-                auto* section
-                    = new shared_ui::qt::settings_section(tr("Slot 01"), box);
+                auto* section = new shared_ui::qt::settings_section(
+                    studio_text::tr("Slot 01"), box
+                );
                 section->set_presentation(shown, profile);
                 auto* shoe = new shared_ui::qt::toggle_switch;
                 shoe->setChecked(true);
                 auto* decks = new shared_ui::qt::stepper;
                 decks->set_range(1, 8);
                 decks->set_value(6);
-                section->add_row(tr("Infinite deck"), shoe);
-                section->add_row(tr("Deck count"), decks);
+                section->add_row(studio_text::tr("Infinite deck"), shoe);
+                section->add_row(studio_text::tr("Deck count"), decks);
                 shoe->set_presentation(
                     section->presentation_material(), profile,
                     section->on_card()
@@ -263,9 +282,11 @@ namespace {
                 column->addWidget(section, 0, Qt::AlignHCenter);
             }
             note(
-                tr("Opens from Details with staged OK/Cancel. The card "
-                   "preview is Appearance's settings section, a proposal: the "
-                   "trainer still draws its own card, drawer and sill.")
+                studio_text::tr(
+                    "Opens from Details with staged OK/Cancel. The card "
+                    "preview is Appearance's settings section, a proposal: the "
+                    "trainer still draws its own card, drawer and sill."
+                )
             );
         } else if (family == QLatin1String("readout")) {
             const auto variant = option == QLatin1String("list")
@@ -275,16 +296,21 @@ namespace {
             readout(variant, true);
             note(
                 variant == readout_variant::list
-                    ? tr("Yodau's Processing readout dock (View › Processing "
-                         "readout, Ctrl+Shift+P): GUI-delivery observations "
-                         "of the active stream, never on stream cells.")
-                    : tr("Proposal: Yodau draws only the inspector list.")
+                    ? studio_text::tr(
+                          "Yodau's Processing readout dock (View › Processing "
+                          "readout, Ctrl+Shift+P): GUI-delivery observations "
+                          "of the active stream, never on stream cells."
+                      )
+                    : studio_text::tr(
+                          "Proposal: Yodau draws only the inspector list."
+                      )
             );
         } else if (family == QLatin1String("cell")) {
             auto* group = new action_group(box);
             QList<QAction*> list;
-            for (const QString& name : { s("−"), s("+"), s("90°"), tr("Fit"),
-                                         tr("Enlarge"), tr("Close") })
+            for (const QString& name :
+                 { s("−"), s("+"), s("90°"), studio_text::tr("Fit"),
+                   studio_text::tr("Enlarge"), studio_text::tr("Close") })
                 list.append(new QAction(name, group));
             list[4]->setIcon(
                 shared_ui::qt::glyph_icon(
@@ -304,13 +330,17 @@ namespace {
             );
             column->addWidget(group);
             note(
-                tr("Proposal: Yodau still draws its own stream-cell "
-                   "controls.")
+                studio_text::tr(
+                    "Proposal: Yodau still draws its own stream-cell "
+                    "controls."
+                )
             );
         } else if (family == QLatin1String("logs")) {
             note(
-                tr("Yodau keeps its own log toolbar; not an Appearance "
-                   "component yet.")
+                studio_text::tr(
+                    "Yodau keeps its own log toolbar; not an Appearance "
+                    "component yet."
+                )
             );
         } else {
             delete box;
@@ -325,14 +355,17 @@ namespace {
         grid->setContentsMargins(0, 0, 0, 0);
         grid->setHorizontalSpacing(12);
         grid->setVerticalSpacing(6);
-        const QStringList rows { tr("Table colour"), tr("Green"),
-                                 tr("Card artwork"), tr("Base card theme"),
-                                 tr("Default suit"), tr("Clubs") };
+        const QStringList rows {
+            studio_text::tr("Table colour"), studio_text::tr("Green"),
+            studio_text::tr("Card artwork"), studio_text::tr("Base card theme"),
+            studio_text::tr("Default suit"), studio_text::tr("Clubs")
+        };
         for (int i = 0; i < rows.size(); i += 2) {
             grid->addWidget(new QLabel(rows[i], panel), i / 2, 0);
             grid->addWidget(new QLabel(rows[i + 1], panel), i / 2, 1);
         }
-        auto* link = new QLabel(tr("Change in Settings › Table"), panel);
+        auto* link
+            = new QLabel(studio_text::tr("Change in Settings › Table"), panel);
         grid->addWidget(link, 3, 0, 1, 2);
         return panel;
     }
@@ -349,7 +382,8 @@ namespace {
             wire(kc_);
             wire(yd_);
             kc_.editor->set_host_panel(
-                kc_panel(), tr("Kcuckoounter settings · shown for convenience")
+                kc_panel(),
+                studio_text::tr("Kcuckoounter settings · shown for convenience")
             );
         }
 
@@ -359,7 +393,7 @@ namespace {
         }
 
         [[nodiscard]] QString title() const override {
-            return tr("Appearance editor");
+            return studio_text::tr("Appearance editor");
         }
 
         [[nodiscard]] QString code_name() const override {
@@ -368,8 +402,12 @@ namespace {
 
         [[nodiscard]] QString caption(const scenario& sc) const override {
             return sc.sample == sample_set::session
-                ? tr("Stand-in host · Kcuckoounter families and presets")
-                : tr("Stand-in host · Yodau window style and readout dock");
+                ? studio_text::tr(
+                      "Stand-in host · Kcuckoounter families and presets"
+                  )
+                : studio_text::tr(
+                      "Stand-in host · Yodau window style and readout dock"
+                  );
         }
 
         [[nodiscard]] QList<scenario_state> states() const override {
@@ -431,7 +469,9 @@ namespace {
             editor->set_commit_style(
                 session_ ? commit_style::save_cancel : commit_style::dialog
             );
-            editor->set_preview_caption(tr("Sample · no session needed"));
+            editor->set_preview_caption(
+                studio_text::tr("Sample · no session needed")
+            );
             editor->set_preview_factory(
                 [model = host.model, profile = sc.profile,
                  stream
@@ -445,33 +485,44 @@ namespace {
             const bool unsafe = sc.state == scenario_state::disabled;
             if (session_) {
                 editor->set_identity(
-                    { tr("Kcuckoounter"), tr("Appearance"),
-                      android ? tr("This phone only. Your desktop appearance "
-                                   "is kept separately.")
-                              : tr("Android keeps its own appearance. "
-                                   "Gameplay, scoring "
-                                   "and drills are not affected here.") }
+                    { studio_text::tr("Kcuckoounter"),
+                      studio_text::tr("Appearance"),
+                      android ? studio_text::tr(
+                                    "This phone only. Your desktop appearance "
+                                    "is kept separately."
+                                )
+                              : studio_text::tr(
+                                    "Android keeps its own appearance. "
+                                    "Gameplay, scoring "
+                                    "and drills are not affected here."
+                                ) }
                 );
                 editor->set_trial(
-                    { true, tr("Try on table"),
-                      unsafe ? tr("A drill is being scored. Changes "
-                                  "reach the table when you save.")
+                    { true, studio_text::tr("Try on table"),
+                      unsafe ? studio_text::tr(
+                                   "A drill is being scored. Changes "
+                                   "reach the table when you save."
+                               )
                              : QString(),
-                      tr("Gameplay keeps running.") }
+                      studio_text::tr("Gameplay keeps running.") }
                 );
             } else {
                 editor->set_identity(
-                    { tr("Yodau"), tr("Appearance"),
-                      tr("Changes never touch processing, "
-                         "lines, streams or dock layout.") }
+                    { studio_text::tr("Yodau"), studio_text::tr("Appearance"),
+                      studio_text::tr(
+                          "Changes never touch processing, "
+                          "lines, streams or dock layout."
+                      ) }
                 );
                 editor->set_trial(
                     { true,
                       {},
-                      unsafe ? tr("Two streams are recording. "
-                                  "Changes are shown in the preview "
-                                  "only and reach the main window "
-                                  "when you press OK.")
+                      unsafe ? studio_text::tr(
+                                   "Two streams are recording. "
+                                   "Changes are shown in the preview "
+                                   "only and reach the main window "
+                                   "when you press OK."
+                               )
                              : QString(),
                       {} }
                 );
@@ -487,7 +538,7 @@ namespace {
                 = shared_ui::qt::resolve_material(sc.material, sc.profile);
             if (shown != material::system)
                 out.append(contrast_check(
-                    tr("text"), t.text,
+                    studio_text::tr("text"), t.text,
                     shown == material::felt ? t.panel : t.surface
                 ));
             int hidden = 0;
@@ -497,47 +548,55 @@ namespace {
                 unavailable += f.available ? 0 : 1;
             }
             out.append(
-                { tr(
+                { studio_text::tr(
                     "Only the %n family(ies) this host declares are listed",
-                    static_cast<int>(model->families().size())
+                    nullptr, static_cast<int>(model->families().size())
                 ) }
             );
             if (hidden > 0)
                 out.append(
-                    { tr(
+                    { studio_text::tr(
                         "Hidden is not unsupported: %n not shown now, still "
                         "editable",
-                        hidden
+                        nullptr, hidden
                     ) }
                 );
             if (unavailable > 0)
                 out.append(
-                    { tr("%n unavailable family(ies) read-only, saved "
-                         "value kept",
-                         unavailable),
+                    { studio_text::tr(
+                          "%n unavailable family(ies) read-only, saved "
+                          "value kept",
+                          nullptr, unavailable
+                      ),
                       chip_kind::info }
                 );
             if (!model->fallbacks().isEmpty())
                 out.append(
-                    { tr("Obsolete saved choice degrades and stays stored") }
+                    { studio_text::tr(
+                        "Obsolete saved choice degrades and stays stored"
+                    ) }
                 );
             if (fail_)
                 out.append(
-                    { tr("Synthetic host fails every save — try Save"),
+                    { studio_text::tr(
+                          "Synthetic host fails every save — try Save"
+                      ),
                       chip_kind::warn }
                 );
             if (sc.state == scenario_state::disabled)
                 out.append(
-                    { tr("Live trial not offered: the host reports it unsafe"),
+                    { studio_text::tr(
+                          "Live trial not offered: the host reports it unsafe"
+                      ),
                       chip_kind::info }
                 );
             out.append(
-                { tr("Preferences scope · %1")
+                { studio_text::tr("Preferences scope · %1")
                       .arg(shared_ui::qt::preference_scope(sc.profile)),
                   chip_kind::info }
             );
             out.append(
-                { tr("Host saw %1 save(s), %2 trial update(s)")
+                { studio_text::tr("Host saw %1 save(s), %2 trial update(s)")
                       .arg(host.saves)
                       .arg(host.trials),
                   chip_kind::info }
@@ -548,7 +607,9 @@ namespace {
         [[nodiscard]] accessibility_summary accessibility() const override {
             const appearance_editor* editor = current().editor;
             const QList<QAbstractButton*> presets = editor->preset_buttons();
-            return { tr("radio groups: %1 presets, %2 components, %3 variants")
+            return { studio_text::tr(
+                         "radio groups: %1 presets, %2 components, %3 variants"
+                     )
                          .arg(presets.size())
                          .arg(editor->family_buttons().size())
                          .arg(editor->option_buttons().size()),
@@ -572,11 +633,15 @@ namespace {
                     if (fail_)
                         host.editor->report_save_failed(
                             id,
-                            tr("The settings file is read-only. The app still "
-                               "shows "
-                               "the previous look."),
-                            tr("QSettings::AccessError: appearance/%1 is "
-                               "read-only")
+                            studio_text::tr(
+                                "The settings file is read-only. The app still "
+                                "shows "
+                                "the previous look."
+                            ),
+                            QStringLiteral(
+                                "QSettings::AccessError: appearance/%1 is "
+                                "read-only"
+                            )
                                 .arg(state.preset)
                         );
                     else {
@@ -613,9 +678,11 @@ namespace {
         ) {
             component_family f;
             f.id = s(id);
-            f.label = tr(label);
+            f.label = studio_text::tr(label);
             for (const auto& [oid, olabel, onote] : options)
-                f.options.append({ s(oid), tr(olabel), tr(onote) });
+                f.options.append(
+                    { s(oid), studio_text::tr(olabel), studio_text::tr(onote) }
+                );
             // The same compatibility rules the components apply.
             for (auto& option : f.options) {
                 if (f.id == QLatin1String("readout")) {
@@ -635,12 +702,12 @@ namespace {
                         action_variant::pills
                     );
             }
-            f.visibility = tr(visibility);
+            f.visibility = studio_text::tr(visibility);
             f.visible = visible;
             return f;
         }
 
-        // Kcuckoounter's desktop presentation: its nine families, their
+        // Model the nine desktop card trainer families, their
         // stored IDs and the Classic, Quiet and Felt preset defaults
         // (desktop_ui/preset and desktop_ui/overrides/*).
         static void declare_kc(synthetic_host& host) {
@@ -648,94 +715,178 @@ namespace {
                 {
                     material_family({ material::system, material::felt }),
                     family(
-                        "frame", "Slot frame",
-                        { { "classic", "Classic", "Original frame" },
-                          { "thin", "Thin", "Thin outline" },
-                          { "piping", "Gold piping", "D-SLOT-2" } },
-                        "On table"
+                        "frame", QT_TRANSLATE_NOOP("studio_text", "Slot frame"),
+                        { { "classic",
+                            QT_TRANSLATE_NOOP("studio_text", "Classic"),
+                            QT_TRANSLATE_NOOP(
+                                "studio_text", "Original frame"
+                            ) },
+                          { "thin", QT_TRANSLATE_NOOP("studio_text", "Thin"),
+                            QT_TRANSLATE_NOOP("studio_text", "Thin outline") },
+                          { "piping",
+                            QT_TRANSLATE_NOOP("studio_text", "Gold piping"),
+                            "D-SLOT-2" } },
+                        QT_TRANSLATE_NOOP("studio_text", "On table")
                     ),
                     family(
-                        "speed", "Pickup interval text",
-                        { { "shown", "Shown", "Pickup interval: 300 ms" },
-                          { "hidden", "Hidden",
-                            "Slider only; the value stays in its accessible "
-                            "name" } },
-                        "On window"
+                        "speed",
+                        QT_TRANSLATE_NOOP(
+                            "studio_text", "Pickup interval text"
+                        ),
+                        { { "shown", QT_TRANSLATE_NOOP("studio_text", "Shown"),
+                            QT_TRANSLATE_NOOP(
+                                "studio_text", "Pickup interval: 300 ms"
+                            ) },
+                          { "hidden",
+                            QT_TRANSLATE_NOOP("studio_text", "Hidden"),
+                            QT_TRANSLATE_NOOP(
+                                "studio_text",
+                                "Slider only; the value stays in its "
+                                "accessible "
+                                "name"
+                            ) } },
+                        QT_TRANSLATE_NOOP("studio_text", "On window")
                     ),
                     family(
-                        "answer", "Answer entry",
-                        { { "numeric", "Numeric", "Typed count" },
-                          { "chips", "Chip stepper", "−2, −1, +1, +2" } },
-                        "Not shown now · appears with a question", false
+                        "answer",
+                        QT_TRANSLATE_NOOP("studio_text", "Answer entry"),
+                        { { "numeric",
+                            QT_TRANSLATE_NOOP("studio_text", "Numeric"),
+                            QT_TRANSLATE_NOOP("studio_text", "Typed count") },
+                          { "chips",
+                            QT_TRANSLATE_NOOP("studio_text", "Chip stepper"),
+                            "−2, −1, +1, +2" } },
+                        QT_TRANSLATE_NOOP(
+                            "studio_text",
+                            "Not shown now · appears with a question"
+                        ),
+                        false
                     ),
                     family(
-                        "feedback", "Answer feedback",
-                        { { "classic", "Classic text", "The correction" },
-                          { "stamp", "Count stamp",
-                            "ACCUMULATED COUNT, YOU and WAS" } },
-                        "Not shown now · appears after a wrong answer", false
+                        "feedback",
+                        QT_TRANSLATE_NOOP("studio_text", "Answer feedback"),
+                        { { "classic",
+                            QT_TRANSLATE_NOOP("studio_text", "Classic text"),
+                            QT_TRANSLATE_NOOP(
+                                "studio_text", "The correction"
+                            ) },
+                          { "stamp",
+                            QT_TRANSLATE_NOOP("studio_text", "Count stamp"),
+                            QT_TRANSLATE_NOOP(
+                                "studio_text", "ACCUMULATED COUNT, YOU and WAS"
+                            ) } },
+                        QT_TRANSLATE_NOOP(
+                            "studio_text",
+                            "Not shown now · appears after a wrong answer"
+                        ),
+                        false
                     ),
                     family(
-                        "actions", "Slot actions",
-                        { { "classic", "Classic", "Labelled buttons" },
-                          { "rail", "Icon rail", "Right edge, icons" },
-                          { "pills", "Labelled pills",
-                            "Paper Details, outlined pills" } },
-                        "On a paused slot"
+                        "actions",
+                        QT_TRANSLATE_NOOP("studio_text", "Slot actions"),
+                        { { "classic",
+                            QT_TRANSLATE_NOOP("studio_text", "Classic"),
+                            QT_TRANSLATE_NOOP(
+                                "studio_text", "Labelled buttons"
+                            ) },
+                          { "rail",
+                            QT_TRANSLATE_NOOP("studio_text", "Icon rail"),
+                            QT_TRANSLATE_NOOP(
+                                "studio_text", "Right edge, icons"
+                            ) },
+                          { "pills",
+                            QT_TRANSLATE_NOOP("studio_text", "Labelled pills"),
+                            QT_TRANSLATE_NOOP(
+                                "studio_text", "Paper Details, outlined pills"
+                            ) } },
+                        QT_TRANSLATE_NOOP("studio_text", "On a paused slot")
                     ),
                     family(
-                        "settings", "Slot settings",
-                        { { "classic", "Classic", "Inline or dialog" },
-                          { "card", "Settings card", "Centered" },
-                          { "drawer", "Edge drawer", "Right edge" },
-                          { "sill", "Bottom sill", "Bottom edge" } },
-                        "Not shown now · opens from a slot's Details", false
+                        "settings",
+                        QT_TRANSLATE_NOOP("studio_text", "Slot settings"),
+                        { { "classic",
+                            QT_TRANSLATE_NOOP("studio_text", "Classic"),
+                            QT_TRANSLATE_NOOP(
+                                "studio_text", "Inline or dialog"
+                            ) },
+                          { "card",
+                            QT_TRANSLATE_NOOP("studio_text", "Settings card"),
+                            QT_TRANSLATE_NOOP("studio_text", "Centered") },
+                          { "drawer",
+                            QT_TRANSLATE_NOOP("studio_text", "Edge drawer"),
+                            QT_TRANSLATE_NOOP("studio_text", "Right edge") },
+                          { "sill",
+                            QT_TRANSLATE_NOOP("studio_text", "Bottom sill"),
+                            QT_TRANSLATE_NOOP("studio_text", "Bottom edge") } },
+                        QT_TRANSLATE_NOOP(
+                            "studio_text",
+                            "Not shown now · opens from a slot's Details"
+                        ),
+                        false
                     ),
                     family(
-                        "toolbar", "Main toolbar",
-                        { { "classic", "Classic", "Icons over text" },
-                          { "compact", "Compact", "Icons only" } },
-                        "On window"
+                        "toolbar",
+                        QT_TRANSLATE_NOOP("studio_text", "Main toolbar"),
+                        { { "classic",
+                            QT_TRANSLATE_NOOP("studio_text", "Classic"),
+                            QT_TRANSLATE_NOOP(
+                                "studio_text", "Icons over text"
+                            ) },
+                          { "compact",
+                            QT_TRANSLATE_NOOP("studio_text", "Compact"),
+                            QT_TRANSLATE_NOOP("studio_text", "Icons only") } },
+                        QT_TRANSLATE_NOOP("studio_text", "On window")
                     ),
                     family(
-                        "hud", "Session HUD",
-                        { { "classic", "Classic", "Status text" },
-                          { "instruments", "Instrument strip", "D-HUD-1" } },
-                        "On window"
+                        "hud", QT_TRANSLATE_NOOP("studio_text", "Session HUD"),
+                        { { "classic",
+                            QT_TRANSLATE_NOOP("studio_text", "Classic"),
+                            QT_TRANSLATE_NOOP("studio_text", "Status text") },
+                          { "instruments",
+                            QT_TRANSLATE_NOOP(
+                                "studio_text", "Instrument strip"
+                            ),
+                            "D-HUD-1" } },
+                        QT_TRANSLATE_NOOP("studio_text", "On window")
                     ),
                 }
             );
-            const auto preset
-                = [](const char* id, const char* label, const char* note,
-                     const QStringList& values) {
-                      shared_ui::qt::appearance_preset p {
-                          s(id), tr(label), tr(note), {}
-                      };
-                      const QStringList keys { s("material"), s("frame"),
-                                               s("speed"),    s("answer"),
-                                               s("feedback"), s("actions"),
-                                               s("settings"), s("toolbar"),
-                                               s("hud") };
-                      for (qsizetype i = 0; i < keys.size(); ++i)
-                          p.choices.insert(keys[i], values[i]);
-                      return p;
-                  };
+            const auto preset = [](const char* id, const char* label,
+                                   const char* note,
+                                   const QStringList& values) {
+                shared_ui::qt::appearance_preset p {
+                    s(id), studio_text::tr(label), studio_text::tr(note), {}
+                };
+                const QStringList keys { s("material"), s("frame"),
+                                         s("speed"),    s("answer"),
+                                         s("feedback"), s("actions"),
+                                         s("settings"), s("toolbar"),
+                                         s("hud") };
+                for (qsizetype i = 0; i < keys.size(); ++i)
+                    p.choices.insert(keys[i], values[i]);
+                return p;
+            };
             host.model->set_presets(
                 {
                     preset(
-                        "classic", "Classic", "Original look",
+                        "classic", QT_TRANSLATE_NOOP("studio_text", "Classic"),
+                        QT_TRANSLATE_NOOP("studio_text", "Original look"),
                         { s("system"), s("classic"), s("shown"), s("numeric"),
                           s("classic"), s("classic"), s("classic"),
                           s("classic"), s("classic") }
                     ),
                     preset(
-                        "quiet", "Quiet", "Thin outline, no readout text",
+                        "quiet", QT_TRANSLATE_NOOP("studio_text", "Quiet"),
+                        QT_TRANSLATE_NOOP(
+                            "studio_text", "Thin outline, no readout text"
+                        ),
                         { s("system"), s("thin"), s("hidden"), s("numeric"),
                           s("classic"), s("classic"), s("classic"),
                           s("classic"), s("classic") }
                     ),
                     preset(
-                        "felt", "Felt", "Green-and-gold kit",
+                        "felt", QT_TRANSLATE_NOOP("studio_text", "Felt"),
+                        QT_TRANSLATE_NOOP("studio_text", "Green-and-gold kit"),
                         { s("felt"), s("piping"), s("shown"), s("numeric"),
                           s("stamp"), s("pills"), s("card"), s("classic"),
                           s("instruments") }
@@ -746,40 +897,63 @@ namespace {
             host.obsolete = { s("felt"), { { s("actions"), s("glass") } } };
         }
 
-        // Yodau's window style (Native or Slate) and its Processing readout
-        // dock. Classic/Canvas are workspace presets (docks), not appearance,
-        // and stay with Yodau.
+        // Preview the stream viewer material and its Processing
+        // readout dock. Classic/Canvas are workspace presets (docks), not
+        // appearance, and stay with Yodau.
         static void
         declare_yd(synthetic_host& host, const platform_profile profile) {
             host.model->set_families(
                 {
                     material_family({ material::system, material::slate }),
                     family(
-                        "readout", "Processing readout",
-                        { { "list", "Inspector list",
-                            "Titled sections, selectable text" },
-                          { "strip", "Strip", "Proposal" },
-                          { "tiles", "Tiles", "Proposal" } },
-                        "In its own dock · hidden by default", false
+                        "readout",
+                        QT_TRANSLATE_NOOP("studio_text", "Processing readout"),
+                        { { "list",
+                            QT_TRANSLATE_NOOP("studio_text", "Inspector list"),
+                            QT_TRANSLATE_NOOP(
+                                "studio_text",
+                                "Titled sections, selectable text"
+                            ) },
+                          { "strip", QT_TRANSLATE_NOOP("studio_text", "Strip"),
+                            QT_TRANSLATE_NOOP("studio_text", "Proposal") },
+                          { "tiles", QT_TRANSLATE_NOOP("studio_text", "Tiles"),
+                            QT_TRANSLATE_NOOP("studio_text", "Proposal") } },
+                        QT_TRANSLATE_NOOP(
+                            "studio_text", "In its own dock · hidden by default"
+                        ),
+                        false
                     ),
                     family(
-                        "cell", "Stream cell controls",
-                        { { "labelled", "Labelled", "Proposal" },
-                          { "compact", "Compact", "Proposal" } },
-                        "On every stream cell"
+                        "cell",
+                        QT_TRANSLATE_NOOP(
+                            "studio_text", "Stream cell controls"
+                        ),
+                        { { "labelled",
+                            QT_TRANSLATE_NOOP("studio_text", "Labelled"),
+                            QT_TRANSLATE_NOOP("studio_text", "Proposal") },
+                          { "compact",
+                            QT_TRANSLATE_NOOP("studio_text", "Compact"),
+                            QT_TRANSLATE_NOOP("studio_text", "Proposal") } },
+                        QT_TRANSLATE_NOOP("studio_text", "On every stream cell")
                     ),
                     family(
-                        "logs", "Log controls",
-                        { { "toolbar", "Toolbar", "Yodau's own" } },
-                        "Not shown now · Logs dock hidden", false
+                        "logs",
+                        QT_TRANSLATE_NOOP("studio_text", "Log controls"),
+                        { { "toolbar",
+                            QT_TRANSLATE_NOOP("studio_text", "Toolbar"),
+                            QT_TRANSLATE_NOOP("studio_text", "Yodau's own") } },
+                        QT_TRANSLATE_NOOP(
+                            "studio_text", "Not shown now · Logs dock hidden"
+                        ),
+                        false
                     ),
                 }
             );
             const bool android = profile == platform_profile::android;
             shared_ui::qt::appearance_preset native {
                 s("native"),
-                tr("Native"),
-                tr("Platform colours and fonts, no style sheet"),
+                studio_text::tr("Native"),
+                studio_text::tr("Platform colours and fonts, no style sheet"),
                 {}
             };
             native.choices = { { s("material"), s("system") },
@@ -787,7 +961,10 @@ namespace {
                                { s("cell"), s("labelled") },
                                { s("logs"), s("toolbar") } };
             shared_ui::qt::appearance_preset slate {
-                s("slate"), tr("Slate"), tr("Dark operator material"), {}
+                s("slate"),
+                studio_text::tr("Slate"),
+                studio_text::tr("Dark operator material"),
+                {}
             };
             slate.choices = { { s("material"), s("slate") },
                               { s("readout"), s("list") },
@@ -796,8 +973,8 @@ namespace {
             // Android has no readout dock and no Slate.
             if (android)
                 host.model->set_family_state(
-                    s("readout"), false, tr("desktop only"), false,
-                    tr("No dock on Android")
+                    s("readout"), false, studio_text::tr("desktop only"), false,
+                    studio_text::tr("No dock on Android")
                 );
             host.model->set_presets({ native, slate });
             host.saved = { s("slate"), {} };

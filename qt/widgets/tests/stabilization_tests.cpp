@@ -1,6 +1,6 @@
+#include "appearance/appearance_editor.hpp"
 #include "include/shared_ui_tests.hpp"
 #include "shared_ui/qt/action_group.hpp"
-#include "shared_ui/qt/appearance_editor.hpp"
 #include "shared_ui/qt/fonts.hpp"
 #include "shared_ui/qt/micro_controls.hpp"
 #include "shared_ui/qt/readout_group.hpp"
@@ -400,8 +400,9 @@ void shared_ui_tests::felt_uses_host_surface() {
 }
 
 void shared_ui_tests::fonts_load_provider_data_and_retry() {
-    const QString source = QCoreApplication::applicationDirPath()
-        + s("/assets/brand/fonts/Archivo-Regular.ttf");
+    const QString source
+        = material_resource_path(s("sets/fonts/Archivo-Regular.ttf"));
+    QVERIFY(source.startsWith(s(":/shared_ui/")));
     QVERIFY(QFile::exists(source));
     QLabel native(s("Native text 01234"));
     native.resize(240, 40);

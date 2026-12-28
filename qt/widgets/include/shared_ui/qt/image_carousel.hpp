@@ -12,17 +12,17 @@ class QLabel;
 class QToolButton;
 
 namespace shared_ui::qt {
-// Circular image presentation. The host owns source identity, asynchronous
-// requests and full-resolution images. This widget retains only display
-// pixmaps for the visible window and, optionally, its two neighbours.
-// All APIs and callbacks run on the GUI thread. Inherits the enclosing
-// presentation scope; apply_presentation can give it an independent scope.
+/// Circular image presentation. The host owns source identity, asynchronous
+/// requests and full-resolution images. This widget retains only display
+/// pixmaps for the visible window and, optionally, its two neighbours.
+/// All APIs and callbacks run on the GUI thread. Inherits the enclosing
+/// presentation scope; apply_presentation can give it an independent scope.
 class image_carousel final : public QWidget {
     Q_OBJECT
 public:
     explicit image_carousel(QWidget* parent = nullptr);
 
-    // Supplied originals are retained because there is no provider to reload.
+    /// Supplied originals are retained because there is no provider to reload.
     void set_images(const QVector<QPixmap>& images);
     // Replacement resets navigation and invalidates every display pixmap.
     // Size is logical pixels; use devicePixelRatioF() for physical demand and
@@ -35,21 +35,21 @@ public:
     set_item_accessible_name_provider(std::function<QString(int)> provider);
     void set_visible_count(int count);
     void set_visible_range(int min_count, int max_count);
-    // Supplies the aspect ratio; width adapts to the available space.
+    /// Supplies the aspect ratio; width adapts to the available space.
     void set_item_size(const QSize& size);
     void set_minimum_item_width(int width);
     void set_item_spacing(int spacing);
     void set_prefetch_adjacent(bool enabled);
     void refresh_images();
-    // Logical windows remain queryable while hidden. demand_changed also
-    // fires on hide/show; the host withdraws demand when !isVisible().
-    // Requested indices are unique and include optional adjacent items.
+    /// Logical windows remain queryable while hidden. demand_changed also
+    /// fires on hide/show; the host withdraws demand when !isVisible().
+    /// Requested indices are unique and include optional adjacent items.
     [[nodiscard]] QVector<int> requested_item_indices() const;
     [[nodiscard]] QVector<int> visible_item_indices() const;
     [[nodiscard]] QSize requested_item_size() const;
 
 signals:
-    // Emitted only after the new count and dimensions are both settled.
+    /// Emitted only after the new count and dimensions are both settled.
     void demand_changed();
 
 protected:

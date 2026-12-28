@@ -24,8 +24,8 @@ class segmented;
 class host_surface;
 class device_frame;
 
-// The standalone component Studio: exercises the real shared components with
-// synthetic content, without any host application.
+/// The standalone component Studio: exercises the real shared components with
+/// synthetic content, without any host application.
 class studio_window final : public QMainWindow {
     Q_OBJECT
 public:

@@ -59,10 +59,6 @@ install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/adapti
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/answer_panel.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/appearance_editor.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
-
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/appearance_model.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
-
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/control_overlay.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/desk_kit.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
@@ -85,6 +81,8 @@ install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/learni
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/learning_spotlight.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/localization.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/material.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/micro_controls.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
@@ -105,11 +103,37 @@ install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/style_
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/toolbar_presentation.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/touch_buttons.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/touch_icon.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/touch_inputs.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/touch_kit.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/touch_layouts.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/touch_play.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/touch_text.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/visual_style.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/shared_ui/qt")
+
+install(TARGETS ${appearance__qt_asset_targets} EXPORT shared_uiTargets
+        OBJECTS DESTINATION ${CMAKE_INSTALL_LIBDIR}/shared_ui
+)
+
+install(TARGETS appearance__qt EXPORT shared_uiTargets
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+)
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/include/appearance/appearance_editor.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/appearance")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/include/appearance/appearance_model.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/appearance")
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/include/appearance/presets.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/appearance")
 
 install(TARGETS demo__demo
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
@@ -121,7 +145,7 @@ include(CMakePackageConfigHelpers)
 set(_shared_ui_package_dir "${CMAKE_CURRENT_BINARY_DIR}/shared_ui-package")
 file(MAKE_DIRECTORY "${_shared_ui_package_dir}")
 file(WRITE "${_shared_ui_package_dir}/shared_uiConfig.cmake.in" [==[
-if (TARGET shared_ui::qt__qt)
+if (TARGET shared_ui::appearance__qt)
     return()
 endif ()
 set(_shared_ui_saved_kde "${ECOSYSTEM_PROFILE_KDE}")

@@ -19,9 +19,9 @@ namespace status_strip_detail {
     class tape_slider;
 }
 
-// Explicit presentation data, independent of the accessible/plain-text label.
-// secondary is a de-emphasized continuation (for example a denominator).
-// An indicator communicates only the state supplied by the host.
+/// Explicit presentation data, independent of the accessible/plain-text label.
+/// secondary is a de-emphasized continuation (for example a denominator).
+/// An indicator communicates only the state supplied by the host.
 struct status_field {
     QString caption;
     QString value;
@@ -32,10 +32,10 @@ struct status_field {
 
 enum class status_strip_variant { classic, instruments };
 
-// Measured status, progress, control readout/slider and trailing label. The
-// host owns every value, range, enabled/visible state and signal connection.
-// Like any container, it accepts apply_presentation() and independent scopes;
-// choosing a variant does not choose a material or change control semantics.
+/// Measured status, progress, control readout/slider and trailing label. The
+/// host owns every value, range, enabled/visible state and signal connection.
+/// Like any container, it accepts apply_presentation() and independent scopes;
+/// choosing a variant does not choose a material or change control semantics.
 class status_strip : public QFrame {
     Q_OBJECT
 public:

@@ -356,7 +356,7 @@ void action_group::restyle() {
         // Felt's bar buttons sit flat on the strip; its pills and all Slate
         // buttons have edges.
         const bool flat = felt && form == action_variant::labelled;
-        // On the felt (D-BAR-1/2): compact buttons sit on the deep panel,
+        // On felt, compact buttons sit on the deep panel,
         // pills are translucent paper with a paper outline, so both stay
         // legible over a card.
         const QString face = !felt            ? t.control.name()

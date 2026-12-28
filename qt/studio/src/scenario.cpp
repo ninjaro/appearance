@@ -59,16 +59,12 @@ scenario parse_scenario(const QString& text, scenario base, QString* error) {
                   { "android", platform_profile::android } },
                 base.profile
             );
-        else if (key == QLatin1String("material"))
-            ok = parse_enum<material>(
-                value,
-                { { "system", material::system },
-                  { "felt", material::felt },
-                  { "slate", material::slate },
-                  { "graphite", material::graphite } },
-                base.material
-            );
-        else if (key == QLatin1String("variant"))
+        else if (key == QLatin1String("material")) {
+            const auto selected = shared_ui::qt::material_from_id(value);
+            ok = selected.has_value();
+            if (selected)
+                base.material = *selected;
+        } else if (key == QLatin1String("variant"))
             ok = parse_enum<readout_variant>(
                 value,
                 { { "strip", readout_variant::strip },

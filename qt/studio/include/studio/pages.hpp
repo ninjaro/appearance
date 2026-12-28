@@ -39,8 +39,8 @@ struct accessibility_summary {
     QString first;
 };
 
-// One catalogue entry: the real component on the stage plus what the Studio
-// reports about it. Pages own their component widgets.
+/// One catalogue entry: the real component on the stage plus what the Studio
+/// reports about it. Pages own their component widgets.
 class component_page {
 public:
     virtual ~component_page();
@@ -69,18 +69,18 @@ public:
 
     [[nodiscard]] virtual bool uses_sample() const { return true; }
 
-    // Label visibility and density belong to the readout.
+    /// Label visibility and density belong to the readout.
     [[nodiscard]] virtual bool uses_presentation() const { return false; }
 
     [[nodiscard]] virtual QWidget* content() const = 0;
     virtual void apply(const scenario& s) = 0;
     [[nodiscard]] virtual QList<check> checks(const scenario& s) const = 0;
     [[nodiscard]] virtual accessibility_summary accessibility() const = 0;
-    // The widget the Focused state puts focus on.
+    /// The widget the Focused state puts focus on.
     [[nodiscard]] virtual QWidget* focus_target() const = 0;
 
-    // Called when the component changes on its own (a resize elides a label
-    // or moves actions into overflow), so checks can follow.
+    /// Called when the component changes on its own (a resize elides a label
+    /// or moves actions into overflow), so checks can follow.
     std::function<void()> changed;
 };
 
@@ -93,7 +93,7 @@ public:
 [[nodiscard]] std::unique_ptr<component_page> make_phone_kit_page();
 [[nodiscard]] std::unique_ptr<component_page> make_phone_forms_page();
 
-// Contrast of @p ink on @p ground as a check chip line.
+/// Contrast of @p ink on @p ground as a check chip line.
 [[nodiscard]] check
 contrast_check(const QString& what, const QColor& ink, const QColor& ground);
 } // namespace studio

@@ -1,24 +1,23 @@
 Shared UI
 =========
 
-Shared UI (the ``appearance`` workspace project) is the Qt Widgets presentation
-library behind Appearance: reusable components, the materials they are drawn
-in, and a standalone Studio that exercises them without any host application.
-It provides Qt Widgets components, an Appearance Editor and a separate Studio.
-Chess uses the shared Widgets controls in its application shell while retaining
-its QML gameplay scene; this library is not a QML theme engine.
-No component owns game rules, stream processing or workspace layout.
+The shared Qt Widgets library provides native controls, layout and interaction
+for Yodau, Chess Tales and Kcuckoounter. The optional Appearance library adds
+visual presets. Chess keeps its Quick gameplay scene. Hosts keep their
+application state, game rules, media processing and navigation.
 
-All presentation implementation lives under ``app/``: ``app/widgets`` owns
-``qt:qt`` and its tests, ``app/graphics`` owns optional ``graphics:qt`` and its
-tests, and ``app/studio`` owns ``studio:app``. These are independent artifacts,
-not a nonvisual core. ``app/demo`` owns ``demo:demo``, the small runnable
-``mvp``: it demonstrates settings rows, validation and accessibility through the
-public Widgets API. ``mvp --check`` exercises that API without a visible window.
-Public include paths and library target identities are unchanged.
-The basic Widgets visitor/SDK does not require Rasterflow; Graphics requires its
-declared Core Widgets and Rasterflow closure. Studio and tests are developer
-selections and do not enter the ordinary library install or application payload.
+The workspace project lives under ``appearance``. The ``qt/widgets`` directory
+owns ``qt:qt`` and its tests. The ``qt/presets`` directory owns ``appearance:qt``,
+which depends on the widgets. The separate ``qt/graphics`` library adds
+Rasterflow. Studio and the demo are independent applications.
+
+``shared_ui/qt/visual_style.hpp``
+    Use ``follow_style`` on the existing window. In builds with the
+    ``appearance`` feature, the application entry point calls
+    ``appearance::install()`` from ``appearance/presets.hpp`` before creating
+    controls. The shared menu and picker change presentation in place and
+    save ``ui/preset`` per application. Native builds omit the selector and
+    ignore saved presets.
 
 Hosts own what components mean, when they are available and what a user's
 choice does to application state. Shared UI owns only how supported
@@ -46,12 +45,11 @@ Contents
 
 ``shared_ui/qt/material.hpp``
     ``platform_profile`` (desktop Qt, desktop KDE, Android) and ``material``
-    (System, Felt, Slate). ``materials_for`` lists what a profile offers —
-    Slate is desktop-only — and ``resolve_material`` degrades a saved choice a
-    profile does not offer to System. ``tokens_for`` returns the colours, faces
-    and radius a material gives components: System reads them from the
-    supplied ``QPalette`` and the platform fonts and installs no style sheet;
-    Felt and Slate use the values of the Kcuckoounter and Yodau kits.
+    are separate choices. Native builds use System, which reads the Qt
+    palette and platform fonts. Appearance adds Felt, Slate, Graphite,
+    Midnight, Parchment, Classic Red, Classic Green, Classic Blue and Night
+    Felt on every profile. ``materials_for`` lists available choices and
+    ``resolve_material`` returns System for unavailable choices.
     ``type_scale`` is 1.25 on Android. ``register_material_fonts`` registers the
     bundled faces from provider data or an explicit directory, and ``contrast_ratio``/``flatten`` back the
     Studio's contrast checks.
@@ -196,9 +194,7 @@ Contents
     container. Variant selection does not select a material. Each host owns
     ranges, values, steps, tick intervals, progress, visibility, commands and
     clock formatting. There is no game dependency, timer or global theme.
-    Kcuckoounter uses this component for both desktop HUD variants. Its Qt
-    shell hides the trailing clock in Classic; KDE retains its native clock
-    in both variants. The host supplies its chosen table colour to Felt.
+    Kcuckoounter uses a shared status strip in its desktop shell.
 
 ``shared_ui/qt/action_group.hpp``
     ``action_group`` presents host-owned ``QAction`` s as labelled buttons,
@@ -281,7 +277,6 @@ Contents
     disappear, retains tab order and handles Return on step buttons without
     repeating actions. Hosts retain cross-panel navigation, Check/Skip/Continue
     policy and the decision to move the same panel into a compact window.
-    Kcuckoounter uses it with its legacy QSpinBox and signed 64-bit QLineEdit.
     The Android profile keeps numeric presentation without desktop chip/ring
     decoration; desktop tests do not establish device acceptance.
 
@@ -332,10 +327,7 @@ Contents
     content's existing tab order in native Qt button order. ``detached`` lets
     the host supply window metadata; ``dismiss`` hides and retires the window
     without synchronously discarding the draft. Parent destruction and direct
-    panel deletion reclaim the owned window. Kcuckoounter uses this for its
-    staged card/drawer/sill settings, with its own phase restrictions,
-    card/legend clearance and acceptance/rejection policy. Classic modal and
-    inline fields retain their existing host implementations.
+    panel deletion reclaim the owned window.
 
     ``set_scrollable`` makes only the body scroll while the header and command
     footer remain available. The same draft and its focus chain are retained.
@@ -379,7 +371,7 @@ Contents
     more, pause, progress, dot, expand) drawn from one 16-unit stroke set and
     recoloured per material: ``paint_glyph`` and ``glyph_icon``.
 
-``shared_ui/qt/appearance_model.hpp``
+``appearance/appearance_model.hpp``
     ``appearance_model`` holds one host's presets, explicit per-component
     overrides and their editing lifecycle. The host declares component
     families (supported), reports whether each is available and visible —
@@ -394,9 +386,9 @@ Contents
     desktop Qt, desktop KDE and Android selections apart. The model owns no
     storage and applies nothing.
 
-``shared_ui/qt/appearance_editor.hpp``
-    ``appearance_editor`` is the host-integrated Appearance window over a
-    host's ``appearance_model``: header (who opened it, which profile, what it
+``appearance/appearance_editor.hpp``
+    Studio uses ``appearance_editor`` with a sample ``appearance_model``.
+    It shows the header (who opened it, which profile, what it
     does not touch), preset cards, the component list with each family's
     preset/override badge, current variant and visibility, a preview the host
     builds from real components, the variant cards with "Preset default"
@@ -404,8 +396,8 @@ Contents
     cover an undoable preset change, saved choices that fell back, a live
     trial (Revert/Keep), a trial the host reports unsafe, and a failed save
     (Copy details/Cancel/Retry). ``commit_style::save_cancel`` gives
-    Reset/Cancel/Try/Save (Kcuckoounter); ``commit_style::dialog`` gives
-    Defaults/Cancel/Apply/OK (Yodau, Chess Tales). The editor only emits
+    Reset/Cancel/Try/Save in the trainer fixture. ``commit_style::dialog`` gives
+    Defaults/Cancel/Apply/OK in the stream fixture. The editor only emits
     ``trial_requested``, ``trial_reverted``, ``save_requested`` and
     ``finished``; the host stores, applies and answers with ``report_saved``
     or ``report_save_failed``. Escape reverts a trial or cancels a dialog.
@@ -439,25 +431,17 @@ Contents
 Host consumers
 --------------
 
-Kcuckoounter presents each table slot's Details, Swap, Copy and Copy all —
-``QAction`` s the slot owns, with their checked state, enablement and
-handlers — through ``action_group``: Classic as labelled buttons with icons,
-the Icon rail as a compact column with "All" kept beside its icon, Labelled
-pills with Details as the primary pill, ``action_overflow::host`` so a
-crowded slot keeps opening its own compact window. Its Felt chrome maps to
-the Felt material with the table colour as surface; native chrome maps to
-System, which has no pill form. Yodau's desktop Processing readout dock shows
-three ``readout_group`` inspector sections (active stream, GUI observations,
-effective policy) with per-path freshness and selectable text; its window
-style maps Native to System and Slate to Slate. Both hosts keep their
-commands, data, sampling, persistence, dock and slot layout.
+Kcuckoounter owns the deck cloth, chip and card artwork. Yodau owns its
+video annotations and the visibility and arrangement of its docks. Chess
+owns its game worlds, board and pieces. The visual preset changes none of
+these choices.
 
 Studio
 ------
 
-``appearance_studio`` (``app/studio/``) is the standalone component Studio. It
-links only the library and feeds stand-in content that follows the hosts'
-actual contracts (the "Sample host" switch); no host code is imported. The
+``appearance_studio`` (``qt/studio/``) is the standalone component Studio. It
+links the preset and widget libraries. The "Sample host" switch supplies
+stand-in data without importing application code. The
 session sample is Kcuckoounter's Session HUD captions (status, score, pickup
 interval, time) and its slot commands; the stream sample is Yodau's GUI
 observations (input and processed-result delivery, retained summary, policy
@@ -468,10 +452,8 @@ feedback, or Yodau's stream-cell controls, which Yodau still draws itself).
 The catalogue selects one of the implemented components —
 readout group, action group, settings section, status feedback, stepper and
 switch, and the Appearance editor — and lists proposals without a consumer,
-which are not selectable. The editor page plays two stand-in hosts: one with
-Kcuckoounter's nine desktop families and Classic/Quiet/Felt defaults
-(Save/Try, a convenience panel) and one with Yodau's Native/Slate window
-style and its readout dock (dialog buttons, a hidden Logs family). Its
+which are not selectable. The editor page retains historical trainer and
+stream editor fixtures. Applications use the shared preset selector. Its
 previews are the real shared components, and say so where a host still
 draws a choice itself. There Error makes the host fail saves, Stale loads an
 obsolete saved choice and Disabled makes the live trial unsafe.
@@ -495,42 +477,19 @@ which works under ``QT_QPA_PLATFORM=offscreen``.
 Resources
 ---------
 
-``assets/brand/fonts`` bundles the Latin subsets used by the materials —
-Archivo and JetBrains Mono (Felt), Noto Sans and DejaVu Sans Mono (Slate) —
-with their licences (SIL OFL 1.1; DejaVu's Bitstream Vera licence). Shared
-check, chevron, stepper, switch and close SVGs are under ``assets/brand``.
-``install_assets`` distributes them under ``share/shared_ui/assets`` with the
-licences. ``material_resource_path`` and default ``register_material_fonts``
-resolve only provider resources: ``:/shared_ui/``, a same-prefix installation,
-then platform shared-data locations. Installed font families take precedence;
-loading a kit must not replace a platform face used by Native windows. The Qt
-artifact declares Core, Gui, Widgets and Svg; SVG image-format support is needed
-for its decorative control assets. A custom SDK prefix must expose its
-``share`` directory through ``XDG_DATA_DIRS`` on Linux, or supply an explicit
-provider font directory to ``register_material_fonts``. Hosts do not maintain
-copies. Missing fonts fall back to platform families; failed loads can be retried.
-The data must accompany the provider in an installed distribution; a static
-library alone does not contain these assets. No package-publication or device
-acceptance is implied by a developer build. Card sets, logos, stream media and
-other domain content remain host-owned.
-
-Boundary
---------
-
-Hosts keep their domain state, the decision which components, variants and
-materials they support, and their own appearance preferences and storage.
-Components never infer permissions or invent values: what exists, whether it
-is fresh and whether it may be shown comes from the host. Extraction follows
-real host demand; a single real host or independent component-test benefit
-can justify it, the Studio alone cannot.
+``assets/sets/fonts`` contains the bundled faces and licences.
+``assets/sets`` also supplies decorative SVGs. The optional preset library
+embeds these resources under ``:/shared_ui/sets/``. The native library
+contains the common GUI translations in ``assets/brand/i18n``. Installed
+font families take precedence. Missing fonts use platform families.
 
 Packaging
 ---------
 
-The installed ``shared_ui`` package exports ``shared_ui::qt__qt``, a static
-library linking Qt Core, Gui and Widgets. The Studio and the QtTest target are
-separate executables and are not required by consumers. Package configuration
-is generated from the authored artifact manifest.
+The ``shared_ui`` package exports ``shared_ui::qt__qt`` for native controls
+and ``shared_ui::appearance__qt`` for presets. The three hosts select the
+latter through their optional ``appearance`` feature. Studio and tests
+are separate executables.
 
 Configuration and lifecycle contracts
 -------------------------------------

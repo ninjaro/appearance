@@ -3,8 +3,6 @@ set(SHARED_UI_QT_QT_HEADERS
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/action_group.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/adaptive_surface.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/answer_panel.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/appearance_editor.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/appearance_model.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/control_overlay.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/desk_kit.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/editor_panel.hpp
@@ -16,6 +14,7 @@ set(SHARED_UI_QT_QT_HEADERS
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/item_scene.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/learning_guide.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/learning_spotlight.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/localization.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/material.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/micro_controls.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/presentation.hpp
@@ -26,22 +25,20 @@ set(SHARED_UI_QT_QT_HEADERS
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/status_strip.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/style_sheet.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/toolbar_presentation.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/touch_buttons.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/touch_icon.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/touch_inputs.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/touch_kit.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/touch_layouts.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/touch_play.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/appearance_editor_internal.hpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/material_styles.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/touch_text.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/include/shared_ui/qt/visual_style.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/toolbar_presentation_p.hpp
 )
 set(SHARED_UI_QT_QT_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/action_group.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/adaptive_surface.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/answer_panel.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/appearance_editor.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/appearance_editor_choices.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/appearance_editor_view.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/appearance_editor_widgets.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/appearance_model.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/control_overlay.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/desk_kit.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/editor_panel.cpp
@@ -53,6 +50,7 @@ set(SHARED_UI_QT_QT_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/item_scene.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/learning_guide.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/learning_spotlight.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/localization.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/material.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/micro_controls.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/presentation.cpp
@@ -63,19 +61,19 @@ set(SHARED_UI_QT_QT_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/status_strip.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/style_sheet.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/toolbar_presentation.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/touch_buttons.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/touch_icon.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/touch_inputs.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/touch_kit.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/touch_layouts.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/touch_play.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/touch_text.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/visual_style.cpp
 )
 set(SHARED_UI_QT_QT_RUNTIME_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/action_group.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/adaptive_surface.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/answer_panel.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/appearance_editor.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/appearance_editor_choices.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/appearance_editor_view.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/appearance_editor_widgets.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/appearance_model.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/control_overlay.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/desk_kit.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/editor_panel.cpp
@@ -87,6 +85,7 @@ set(SHARED_UI_QT_QT_RUNTIME_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/item_scene.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/learning_guide.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/learning_spotlight.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/localization.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/material.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/micro_controls.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/presentation.cpp
@@ -97,9 +96,37 @@ set(SHARED_UI_QT_QT_RUNTIME_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/status_strip.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/style_sheet.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/toolbar_presentation.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/touch_buttons.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/touch_icon.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/touch_inputs.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/touch_kit.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/touch_layouts.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/touch_play.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/touch_text.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/widgets/src/visual_style.cpp
+)
+set(SHARED_UI_APPEARANCE_QT_HEADERS
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/include/appearance/appearance_editor.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/include/appearance/appearance_model.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/include/appearance/presets.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/src/appearance_editor_internal.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/src/material_styles.hpp
+)
+set(SHARED_UI_APPEARANCE_QT_SOURCES
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/src/appearance_editor.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/src/appearance_editor_choices.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/src/appearance_editor_view.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/src/appearance_editor_widgets.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/src/appearance_model.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/src/presets.cpp
+)
+set(SHARED_UI_APPEARANCE_QT_RUNTIME_SOURCES
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/src/appearance_editor.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/src/appearance_editor_choices.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/src/appearance_editor_view.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/src/appearance_editor_widgets.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/src/appearance_model.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/src/presets.cpp
 )
 set(SHARED_UI_DEMO_DEMO_HEADERS
 )
@@ -153,6 +180,51 @@ target_compile_definitions(qt__qt
 )
 
 
+add_library(appearance__qt STATIC
+    ${SHARED_UI_APPEARANCE_QT_HEADERS}
+    ${SHARED_UI_APPEARANCE_QT_SOURCES}
+)
+
+set_target_properties(appearance__qt PROPERTIES AUTOMOC ON AUTOUIC ON AUTORCC ON)
+target_compile_features(appearance__qt PUBLIC cxx_std_20)
+
+target_include_directories(appearance__qt PUBLIC
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/qt/presets/include>"
+    "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
+)
+
+target_link_libraries(appearance__qt PUBLIC
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Widgets
+    qt__qt
+)
+
+set_target_properties(appearance__qt PROPERTIES OUTPUT_NAME appearance_qt)
+
+set(ecosystem_library_assets)
+foreach (category IN ITEMS sets)
+    _ecosystem_runtime_asset_files("${CMAKE_CURRENT_SOURCE_DIR}/assets" category_files ${category})
+    if (NOT category_files)
+        message(FATAL_ERROR "appearance__qt requires runtime files in assets/${category}")
+    endif ()
+    list(APPEND ecosystem_library_assets ${category_files})
+endforeach ()
+qt_add_resources(appearance__qt "shared_ui_appearance__qt_assets"
+        PREFIX "/shared_ui"
+        BASE "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+        FILES ${ecosystem_library_assets}
+        OUTPUT_TARGETS appearance__qt_asset_targets
+)
+
+ecosystem_apply_defaults(appearance__qt)
+
+target_compile_definitions(appearance__qt
+        PRIVATE
+        ECOSYSTEM_PROJECT_VERSION="${PROJECT_VERSION}"
+)
+
+
 qt_add_executable(demo__demo MANUAL_FINALIZATION
     ${SHARED_UI_DEMO_DEMO_HEADERS}
     ${SHARED_UI_DEMO_DEMO_RUNTIME_SOURCES}
@@ -169,7 +241,7 @@ target_link_libraries(demo__demo PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::Widgets
-    qt__qt
+    appearance__qt
 )
 
 set_target_properties(demo__demo PROPERTIES OUTPUT_NAME appearance_demo)
@@ -181,7 +253,7 @@ target_compile_definitions(demo__demo
         ECOSYSTEM_PROJECT_VERSION="${PROJECT_VERSION}"
 )
 
-ecosystem_embed_assets(demo__demo reports dataset dumps sets templates)
+ecosystem_embed_assets(demo__demo reports dataset dumps templates)
 
 qt_finalize_executable(demo__demo)
 

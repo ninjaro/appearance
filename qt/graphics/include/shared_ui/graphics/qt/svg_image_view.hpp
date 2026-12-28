@@ -8,26 +8,26 @@
 class QPainter;
 
 namespace shared_ui::qt {
-// Strict Rasterflow coverage of the fitted physical display. Never authorizes
-// an undersized image as a quality fallback.
+/// Strict Rasterflow coverage of the fitted physical display. Never authorizes
+/// an undersized image as a quality fallback.
 [[nodiscard]] bool
 raster_image_covers(const QImage& image, const QSize& logical_size, qreal dpr);
-// Display-sized, DPR-tagged pixmap for an existing Qt image provider. Owns no
-// cache; callers keep only their existing visible presentation resources.
+/// Display-sized, DPR-tagged pixmap for an existing Qt image provider. Owns no
+/// cache; callers keep only their existing visible presentation resources.
 [[nodiscard]] QPixmap
 raster_image_pixmap(const QImage& image, const QSize& logical_size, qreal dpr);
 
-// Generic fit/alignment for hosts that paint inside an existing canvas.
+/// Generic fit/alignment for hosts that paint inside an existing canvas.
 void paint_raster_image(
     QPainter& painter, const QImage& image, const QRectF& area,
     Qt::AspectRatioMode fit = Qt::KeepAspectRatio,
     Qt::Alignment alignment = Qt::AlignCenter
 );
 
-// Displays only the binding's current strict-coverage image. No source loading,
-// renderer, QPixmap conversion or retained raster cache. Inherits scoped
-// Appearance palette/material; host placeholders and semantic names are
-// optional.
+/// Displays only the binding's current strict-coverage image. No source loading,
+/// renderer, QPixmap conversion or retained raster cache. Inherits scoped
+/// Appearance palette/material; host placeholders and semantic names are
+/// optional.
 class svg_image_view final : public QWidget {
     Q_OBJECT
 public:
@@ -40,9 +40,9 @@ public:
         const QString& element_id = {}, const QRectF& viewport = {}
     );
 
-    // The view owns active/visible state and logical size/DPR; hosts set
-    // source, element, viewport, priority/deadline and explicit speculative
-    // demand here.
+    /// The view owns active/visible state and logical size/DPR; hosts set
+    /// source, element, viewport, priority/deadline and explicit speculative
+    /// demand here.
     [[nodiscard]] raster_image_binding& binding() { return binding_; }
 
     [[nodiscard]] const raster_image_binding& binding() const {

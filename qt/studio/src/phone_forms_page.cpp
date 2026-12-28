@@ -23,10 +23,6 @@ namespace studio {
 using namespace shared_ui::qt;
 
 namespace {
-    QString tr(const char* text) {
-        return QCoreApplication::translate("studio", text);
-    }
-
     // Native Qt forms that a phone host keeps (Yodau's stream form, a
     // dialog) inside a kit scope: the same 360 dp screen as the Phone kit
     // page, drawn by the touch form theme instead of kit components.
@@ -38,7 +34,9 @@ namespace {
             auto* column = new QVBoxLayout(screen_.data());
             column->setContentsMargins(0, 0, 0, 16);
             column->setSpacing(0);
-            column->addWidget(new touch_top_bar(tr("Streams"), screen_.data()));
+            column->addWidget(
+                new touch_top_bar(studio_text::tr("Streams"), screen_.data())
+            );
 
             tabs_ = new QTabWidget(screen_.data());
             tabs_->setDocumentMode(true);
@@ -47,11 +45,12 @@ namespace {
             form->setContentsMargins(0, 4, 0, 0);
             form->setSpacing(12);
 
-            auto* source = new QGroupBox(tr("Source"));
+            auto* source = new QGroupBox(studio_text::tr("Source"));
             auto* source_rows = new QVBoxLayout(source);
             source_rows->setSpacing(0);
-            const QStringList kinds { tr("Video file"), tr("Camera"),
-                                      tr("Network stream") };
+            const QStringList kinds { studio_text::tr("Video file"),
+                                      studio_text::tr("Camera"),
+                                      studio_text::tr("Network stream") };
             for (int i = 0; i < kinds.size(); ++i) {
                 auto* kind = new QRadioButton(kinds.at(i));
                 kind->setChecked(i == 0);
@@ -59,41 +58,51 @@ namespace {
             }
             form->addWidget(source);
 
-            auto* details = new QGroupBox(tr("Video file"));
+            auto* details = new QGroupBox(studio_text::tr("Video file"));
             auto* fields = new QFormLayout(details);
             fields->setRowWrapPolicy(QFormLayout::WrapAllRows);
             name_ = new QLineEdit;
-            name_->setPlaceholderText(tr("Optional"));
-            fields->addRow(tr("Name"), name_);
+            name_->setPlaceholderText(studio_text::tr("Optional"));
+            fields->addRow(studio_text::tr("Name"), name_);
             auto* decoder = new QComboBox;
-            decoder->addItems({ tr("Software"), tr("Hardware") });
-            fields->addRow(tr("Decoder"), decoder);
-            auto* loop = new QCheckBox(tr("Loop playback"));
+            decoder->addItems(
+                { studio_text::tr("Software"), studio_text::tr("Hardware") }
+            );
+            fields->addRow(studio_text::tr("Decoder"), decoder);
+            auto* loop = new QCheckBox(studio_text::tr("Loop playback"));
             loop->setChecked(true);
             fields->addRow(loop);
-            fields->addRow(new QPushButton(tr("Choose file")));
+            fields->addRow(new QPushButton(studio_text::tr("Choose file")));
             form->addWidget(details);
 
-            auto* add = new QPushButton(tr("Add"));
+            auto* add = new QPushButton(studio_text::tr("Add"));
             add->setProperty("appearance_role", QStringLiteral("primary"));
             form->addWidget(add);
 
             auto* list = new QTableWidget(2, 2);
-            list->setHorizontalHeaderLabels({ tr("Name"), tr("Source") });
+            list->setHorizontalHeaderLabels(
+                { studio_text::tr("Name"), studio_text::tr("Source") }
+            );
             list->verticalHeader()->hide();
             list->horizontalHeader()->setStretchLastSection(true);
-            list->setItem(0, 0, new QTableWidgetItem(tr("Gate")));
-            list->setItem(0, 1, new QTableWidgetItem(tr("camera 0")));
-            list->setItem(1, 0, new QTableWidgetItem(tr("Yard")));
-            list->setItem(1, 1, new QTableWidgetItem(tr("yard.mp4")));
+            list->setItem(0, 0, new QTableWidgetItem(studio_text::tr("Gate")));
+            list->setItem(
+                0, 1, new QTableWidgetItem(studio_text::tr("camera 0"))
+            );
+            list->setItem(1, 0, new QTableWidgetItem(studio_text::tr("Yard")));
+            list->setItem(
+                1, 1, new QTableWidgetItem(QStringLiteral("yard.mp4"))
+            );
             list->setFixedHeight(140);
             form->addWidget(list);
             form->addStretch();
-            tabs_->addTab(sources, tr("Sources"));
+            tabs_->addTab(sources, studio_text::tr("Sources"));
 
             auto* log = new QPlainTextEdit;
-            log->setPlainText(tr("[09:12:52] info  local sources refreshed"));
-            tabs_->addTab(log, tr("Log"));
+            log->setPlainText(
+                QStringLiteral("[09:12:52] info  local sources refreshed")
+            );
+            tabs_->addTab(log, studio_text::tr("Log"));
 
             auto* body = new QVBoxLayout;
             body->setContentsMargins(16, 12, 16, 0);
@@ -107,7 +116,7 @@ namespace {
         phone_forms_page& operator=(const phone_forms_page&) = delete;
 
         [[nodiscard]] QString title() const override {
-            return tr("Phone forms");
+            return studio_text::tr("Phone forms");
         }
 
         [[nodiscard]] QString code_name() const override {
@@ -115,7 +124,7 @@ namespace {
         }
 
         [[nodiscard]] QString caption(const scenario&) const override {
-            return tr("Native Qt forms in a kit scope · 360 dp");
+            return studio_text::tr("Native Qt forms in a kit scope · 360 dp");
         }
 
         [[nodiscard]] QList<scenario_state> states() const override {
@@ -142,18 +151,27 @@ namespace {
         [[nodiscard]] QList<check> checks(const scenario& s) const override {
             const auto t = touch_tokens_for(s.material, screen_->palette());
             return {
-                contrast_check(tr("field text"), t.text, t.raised),
-                contrast_check(tr("group caption"), t.label, t.surface),
-                contrast_check(tr("primary"), t.on_accent, t.accent),
+                contrast_check(studio_text::tr("field text"), t.text, t.raised),
+                contrast_check(
+                    studio_text::tr("group caption"), t.label, t.surface
+                ),
+                contrast_check(
+                    studio_text::tr("primary"), t.on_accent, t.accent
+                ),
                 { s.material == material::system
-                      ? tr("System: native look, touch geometry only")
-                      : tr("Kit theme: 46 dp fields, 44 dp choices"),
+                      ? studio_text::tr(
+                            "System: native look, touch geometry only"
+                        )
+                      : studio_text::tr(
+                            "Kit theme: 46 dp fields, 44 dp choices"
+                        ),
                   chip_kind::info },
             };
         }
 
         [[nodiscard]] accessibility_summary accessibility() const override {
-            return { tr("edit"), tr("Name"), name_->text() };
+            return { studio_text::tr("edit"), studio_text::tr("Name"),
+                     name_->text() };
         }
 
     private:

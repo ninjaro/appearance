@@ -28,10 +28,6 @@ check contrast_check(
 }
 
 namespace {
-    QString tr(const char* text, const int n = -1) {
-        return QCoreApplication::translate("studio", text, nullptr, n);
-    }
-
     variant_choice
     readout_choice(const readout_variant v, const platform_profile profile) {
         const bool android = profile == platform_profile::android;
@@ -39,19 +35,23 @@ namespace {
         switch (v) {
         case readout_variant::strip:
             return android
-                ? variant_choice { id, tr("Bottom bar"),
-                                   tr("large figures, wraps when narrow") }
-                : variant_choice { id, tr("Instrument strip"),
-                                   tr("Kcuckoounter HUD") };
+                ? variant_choice { id, studio_text::tr("Bottom bar"),
+                                   studio_text::tr(
+                                       "large figures, wraps when narrow"
+                                   ) }
+                : variant_choice { id, studio_text::tr("Instrument strip"),
+                                   studio_text::tr("Kcuckoounter HUD") };
         case readout_variant::tiles:
             return android
-                ? variant_choice { id, tr("Cards"), tr("two-column grid") }
-                : variant_choice { id, tr("Tiles"),
-                                   tr("caption · figure · unit") };
+                ? variant_choice { id, studio_text::tr("Cards"),
+                                   studio_text::tr("two-column grid") }
+                : variant_choice { id, studio_text::tr("Tiles"),
+                                   studio_text::tr("caption · figure · unit") };
         case readout_variant::list:
-            return { id, tr("Inspector list"),
-                     android ? tr("desktop only") : tr("Yodau dense rows"),
-                     !android, tr("Not offered on Android") };
+            return { id, studio_text::tr("Inspector list"),
+                     android ? studio_text::tr("desktop only")
+                             : studio_text::tr("Yodau dense rows"),
+                     !android, studio_text::tr("Not offered on Android") };
         }
         return { id, {}, {} };
     }
@@ -73,7 +73,7 @@ namespace {
         ~readout_page() override { delete group_.data(); }
 
         [[nodiscard]] QString title() const override {
-            return tr("Readout group");
+            return studio_text::tr("Readout group");
         }
 
         [[nodiscard]] QString code_name() const override {
@@ -87,15 +87,23 @@ namespace {
                 = shared_ui::qt::resolve_readout_variant(s.variant, s.profile);
             if (s.sample == sample_set::session)
                 return shown == readout_variant::strip
-                    ? tr("Kcuckoounter Session HUD · Instrument strip "
-                         "captions")
-                    : tr("Kcuckoounter Session HUD figures · proposal (the "
-                         "trainer draws the strip)");
+                    ? studio_text::tr(
+                          "Kcuckoounter Session HUD · Instrument strip "
+                          "captions"
+                      )
+                    : studio_text::tr(
+                          "Kcuckoounter Session HUD figures · proposal (the "
+                          "trainer draws the strip)"
+                      );
             return shown == readout_variant::list
-                ? tr("Yodau Processing readout · GUI observations (desktop "
-                     "dock)")
-                : tr("Yodau GUI observations · proposal (Yodau draws only "
-                     "the inspector list)");
+                ? studio_text::tr(
+                      "Yodau Processing readout · GUI observations (desktop "
+                      "dock)"
+                  )
+                : studio_text::tr(
+                      "Yodau GUI observations · proposal (Yodau draws only "
+                      "the inspector list)"
+                  );
         }
 
         [[nodiscard]] QList<variant_choice>
@@ -152,16 +160,19 @@ namespace {
                 // whole stale group is a component capability only.
                 group_->set_freshness(
                     stream ? readout_freshness::live : readout_freshness::stale,
-                    tr("4 s")
+                    studio_text::tr("4 s")
                 );
                 break;
             default:
                 group_->set_freshness(readout_freshness::live);
                 break;
             }
-            group_->set_empty_text(tr(
-                "No readouts supplied. The component draws nothing invented."
-            ));
+            group_->set_empty_text(
+                studio_text::tr(
+                    "No readouts supplied. The component draws nothing "
+                    "invented."
+                )
+            );
             group_->set_items(
                 s.state == scenario_state::empty
                     ? QList<shared_ui::qt::readout_item> {}
@@ -176,9 +187,13 @@ namespace {
                       )
             );
             group_->setEnabled(s.state != scenario_state::disabled);
-            group_->set_group_name(tr("%1, %n values",
-                                      static_cast<int>(group_->items().size()))
-                                       .arg(sample_name(s.sample)));
+            group_->set_group_name(
+                studio_text::tr(
+                    "%1, %n values", nullptr,
+                    static_cast<int>(group_->items().size())
+                )
+                    .arg(sample_name(s.sample))
+            );
             applying_ = false;
         }
 
@@ -191,7 +206,7 @@ namespace {
             );
             const qreal values = shared_ui::qt::contrast_ratio(t.text, panel);
             out.append(
-                { tr("Contrast · labels %1:1 · values %2:1")
+                { studio_text::tr("Contrast · labels %1:1 · values %2:1")
                       .arg(labels, 0, 'f', 1)
                       .arg(values, 0, 'f', 1),
                   labels >= 4.5 && values >= 4.5 ? chip_kind::ok
@@ -200,65 +215,85 @@ namespace {
             const qsizetype count = group_->items().size();
             if (count == 0)
                 out.append(
-                    { tr("Empty: nothing focusable, nothing invented") }
+                    { studio_text::tr(
+                        "Empty: nothing focusable, nothing invented"
+                    ) }
                 );
             else if (s.state == scenario_state::focused)
-                out.append({ tr("Focus ring on first item") });
+                out.append({ studio_text::tr("Focus ring on first item") });
             else
-                out.append({ tr("Focus order 1 → %1 (Tab)").arg(count) });
+                out.append(
+                    { studio_text::tr("Focus order 1 → %1 (Tab)").arg(count) }
+                );
             if (count > 0 && s.labels) {
                 const int elided = group_->elided_label_count();
                 if (elided > 0)
                     out.append(
-                        { tr("%n label(s) elided — full text in tooltip & "
-                             "accessible name",
-                             elided),
+                        { studio_text::tr(
+                              "%n label(s) elided — full text in tooltip & "
+                              "accessible name",
+                              nullptr, elided
+                          ),
                           chip_kind::warn }
                     );
                 else
                     out.append(
-                        { tr("No text clipped at %1 px")
+                        { studio_text::tr("No text clipped at %1 px")
                               .arg(s.available_width()) }
                     );
             }
             if (!s.labels)
                 out.append(
-                    { tr("Labels hidden visually, kept in accessible names"),
+                    { studio_text::tr(
+                          "Labels hidden visually, kept in accessible names"
+                      ),
                       chip_kind::info }
                 );
             const bool stream = s.sample == sample_set::stream;
             if (s.state == scenario_state::stale)
                 out.append(
-                    stream ? check { tr(
+                    stream ? check { studio_text::tr(
                                  "One delivery path stale (dashed edge + "
                                  "host text); the other stays live"
                              ) }
-                           : check { tr("Proposal: the trainer's HUD has no "
-                                        "stale state"),
+                           : check { studio_text::tr(
+                                         "Proposal: the trainer's HUD has no "
+                                         "stale state"
+                                     ),
                                      chip_kind::info }
                 );
             if (s.state == scenario_state::loading)
                 out.append(
-                    { tr("Proposal: neither host reports a loading state yet"),
+                    { studio_text::tr(
+                          "Proposal: neither host reports a loading state yet"
+                      ),
                       chip_kind::info }
                 );
             if (s.state == scenario_state::error)
                 out.append(
-                    { tr(
+                    { studio_text::tr(
                         "Missing value drawn as a dash with the host's reason"
                     ) }
                 );
             if (group_->text_selectable())
-                out.append({ tr("Values wrap and are selectable plain text") });
+                out.append(
+                    { studio_text::tr(
+                        "Values wrap and are selectable plain text"
+                    ) }
+                );
             if (stream)
                 out.append(
-                    { tr("GUI-arrival rates and policy targets only — no "
-                         "decoder, detector or pipeline timings"),
+                    { studio_text::tr(
+                          "GUI-arrival rates and policy targets only — no "
+                          "decoder, detector or pipeline timings"
+                      ),
                       chip_kind::info }
                 );
             if (group_->variant() != s.variant)
                 out.append(
-                    { tr("Saved variant not offered on this profile — %1 shown")
+                    { studio_text::tr(
+                          "Saved variant not offered on this profile — %1 shown"
+                      )
                           .arg(
                               readout_choice(group_->variant(), s.profile).title
                           ),
@@ -272,9 +307,14 @@ namespace {
                 = QAccessible::queryAccessibleInterface(group_);
             const bool grouping = face && face->role() == QAccessible::Grouping;
             const QList<QWidget*> cells = group_->item_widgets();
-            return { tr("%1, %n focusable item(s)",
-                        static_cast<int>(cells.size()))
-                         .arg(grouping ? tr("group") : tr("widget")),
+            return { studio_text::tr(
+                         "%1, %n focusable item(s)", nullptr,
+                         static_cast<int>(cells.size())
+                     )
+                         .arg(
+                             grouping ? studio_text::tr("group")
+                                      : studio_text::tr("widget")
+                         ),
                      group_->accessibleName(),
                      cells.isEmpty() ? QStringLiteral("—")
                                      : cells.constFirst()->accessibleName() };

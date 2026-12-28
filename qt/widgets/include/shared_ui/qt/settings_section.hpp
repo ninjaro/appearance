@@ -15,10 +15,10 @@ class QStyleOptionGroupBox;
 class QLabel;
 
 namespace shared_ui::qt {
-// A titled group of labelled rows: a System group frame, Felt's paper rules
-// card or a Slate inspector block. The host supplies the fields and decides
-// ranges and validity; the section shows the errors it is given, as text
-// under the row and in the field's accessible description.
+/// A titled group of labelled rows: a System group frame, Felt's paper rules
+/// card or a Slate inspector block. The host supplies the fields and decides
+/// ranges and validity; the section shows the errors it is given, as text
+/// under the row and in the field's accessible description.
 class settings_section : public QWidget {
     Q_OBJECT
 public:
@@ -30,15 +30,15 @@ public:
 
     [[nodiscard]] QString title() const { return title_; }
 
-    // Adds @p field (reparented into the owned field area) under a label;
-    // returns the row index.
+    /// Adds @p field (reparented into the owned field area) under a label;
+    /// returns the row index.
     int add_row(const QString& text, QWidget* field);
-    // An unlabelled spanning row, sharing the same error/visibility contract.
+    /// An unlabelled spanning row, sharing the same error/visibility contract.
     int add_full_width_row(QWidget* field);
 
-    // Construct a concrete native control, identify it and place its label.
-    // No schema, ranges, values, options, validation or command binding.
-    // Button controls carry their own caption in a spanning row.
+    /// Construct a concrete native control, identify it and place its label.
+    /// No schema, ranges, values, options, validation or command binding.
+    /// Button controls carry their own caption in a spanning row.
     template <typename Control>
     Control* add_control(
         const QString& caption, const QString& identity,
@@ -57,10 +57,10 @@ public:
         return control;
     }
 
-    // Compound fields share wrapping, visibility and validation with other
-    // rows. Touch profiles arrange these existing controls vertically.
+    /// Compound fields share wrapping, visibility and validation with other
+    /// rows. Touch profiles arrange these existing controls vertically.
     int add_inline_row(const QString& text, const QList<QWidget*>& fields);
-    // Plain, wrapping guidance supplied by the host; never parses validation.
+    /// Plain, wrapping guidance supplied by the host; never parses validation.
     [[nodiscard]] QLabel* add_message(const QString& text = {});
 
     [[nodiscard]] int row_count() const {
@@ -70,18 +70,18 @@ public:
     [[nodiscard]] QWidget* field(int index) const;
     [[nodiscard]] QLabel* label(int index) const;
     [[nodiscard]] QLabel* error_label(int index) const;
-    // Field, caption and any error hide together, without changing values or
-    // enablement. Unknown fields are ignored.
+    /// Field, caption and any error hide together, without changing values or
+    /// enablement. Unknown fields are ignored.
     void set_field_visible(QWidget* field, bool visible);
-    // Full-width input forms; paired controls retain their natural extent.
-    // Both arrangements wrap long rows using the native Qt form layout.
+    /// Full-width input forms; paired controls retain their natural extent.
+    /// Both arrangements wrap long rows using the native Qt form layout.
     void set_fields_expanding(bool expanding);
 
-    // Empty @p message clears the row's error.
+    /// Empty @p message clears the row's error.
     void set_row_error(int index, const QString& message);
     [[nodiscard]] QString row_error(int index) const;
 
-    // A muted closing line, e.g. where further settings live.
+    /// A muted closing line, e.g. where further settings live.
     void set_footnote(const QString& text);
 
     void set_presentation(
@@ -89,11 +89,11 @@ public:
         const material_context& context = {}
     );
     [[nodiscard]] material presentation_material() const;
-    // Whether fields should draw on Felt's paper card.
+    /// Whether fields should draw on Felt's paper card.
     [[nodiscard]] bool on_card() const;
 
 private:
-    // A kit material on a phone: the touch kit's card under a caption.
+    /// A kit material on a phone: the touch kit's card under a caption.
     [[nodiscard]] bool touch_card_shown() const;
 
 protected:

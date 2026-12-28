@@ -295,7 +295,7 @@ namespace {
         const QColor line = scene.alert ? material.negative_fill : border;
         painter.save();
         painter.setBrush(Qt::NoBrush);
-        // Outer bloom; a correction glows wider and stronger (D-FEED-2's edge).
+        // The outer glow widens and intensifies for corrections.
         const qreal ring = std::min(6.0, geometry.min_dim / 40.0 + 2.0);
         std::vector<std::pair<qreal, qreal>> blooms { { ring, 0.09 } };
         if (scene.alert)

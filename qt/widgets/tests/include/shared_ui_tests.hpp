@@ -7,6 +7,9 @@ class shared_ui_tests final : public QObject {
     Q_OBJECT
 private slots:
     static void initTestCase();
+    static void presets_keep_live_controls();
+    static void mobile_presets_recolor_existing_labels_and_alerts();
+    static void gui_language_is_explicit_persistent_and_scoped();
     static void learning_targets_follow_the_surface_and_gate_input();
     static void learning_help_preserves_focus_and_controls();
     static void scrolling_past_a_lesson_does_not_start_it();

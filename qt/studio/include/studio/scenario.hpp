@@ -8,7 +8,7 @@
 #include <QString>
 
 namespace studio {
-// The catalogue entries the Studio can show.
+/// The catalogue entries the Studio can show.
 enum class component_kind {
     readout,
     actions,
@@ -20,9 +20,9 @@ enum class component_kind {
     phone_forms
 };
 
-// Interaction state a scenario asks the component to show. Error and empty
-// are host situations (a missing value or invalid field, no values), not
-// component modes; each page offers the states that mean something for it.
+/// Interaction state a scenario asks the component to show. Error and empty
+/// are host situations (a missing value or invalid field, no values), not
+/// component modes; each page offers the states that mean something for it.
 enum class scenario_state {
     normal,
     focused,
@@ -33,7 +33,7 @@ enum class scenario_state {
     empty
 };
 
-// Everything the Studio varies about the current preview.
+/// Everything the Studio varies about the current preview.
 struct scenario {
     component_kind component = component_kind::readout;
     shared_ui::qt::platform_profile profile
@@ -52,14 +52,14 @@ struct scenario {
     shared_ui::qt::readout_density density
         = shared_ui::qt::readout_density::concise;
 
-    // The surface width the profile allows: a 360 dp phone on Android.
+    /// The surface width the profile allows: a 360 dp phone on Android.
     [[nodiscard]] int available_width() const;
 };
 
-// Parses `key=value,key=value` (component, profile, material, variant,
-// actions, sample, state, length, dir, width, labels, density) over @p base.
-// Unknown keys or values are reported in @p error and leave the field
-// unchanged.
+/// Parses `key=value,key=value` (component, profile, material, variant,
+/// actions, sample, state, length, dir, width, labels, density) over @p base.
+/// Unknown keys or values are reported in @p error and leave the field
+/// unchanged.
 [[nodiscard]] scenario
 parse_scenario(const QString& text, scenario base, QString* error = nullptr);
 } // namespace studio

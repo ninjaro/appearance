@@ -19,7 +19,7 @@ namespace shared_ui::qt {
 // pointer hover. Widgets paint themselves from desk_tokens and never rely on
 // style sheets. The host supplies localized text and owns every value.
 
-// touch_tokens plus the in-between tones a desktop page needs.
+/// touch_tokens plus the in-between tones a desktop page needs.
 struct desk_tokens : touch_tokens {
     QColor hairline; // card edges and row separators
     QColor recess; // nested groups inside a card
@@ -39,18 +39,18 @@ struct desk_tokens : touch_tokens {
     const material_context& context = {}
 );
 
-// Kit typography at desktop size (no touch text scale).
+/// Kit typography at desktop size (no touch text scale).
 [[nodiscard]] QFont desk_font(
     const desk_tokens& tokens, qreal pixels, int weight = QFont::Normal,
     touch_face face = touch_face::sans, qreal tracking = 0.0
 );
 
-// A label in an explicit face; @p ink picks the token colour.
+/// A label in an explicit face; @p ink picks the token colour.
 [[nodiscard]] touch_label* desk_text(
     const QString& text, qreal pixels, int weight, touch_face face,
     touch_ink ink, QWidget* parent = nullptr, qreal tracking = 0.0
 );
-// Mono, uppercase, tracked: the kit's 11 px eyebrow.
+/// Mono, uppercase, tracked: the kit's 11 px eyebrow.
 [[nodiscard]] touch_label*
 desk_eyebrow(const QString& text, QWidget* parent = nullptr, qreal pixels = 11);
 
@@ -82,9 +82,9 @@ public:
     void set_style(desk_button_style style);
     void set_size(desk_button_size size);
     void set_icon(touch_icon icon);
-    // Icon-only square button; the text becomes the accessible name.
+    /// Icon-only square button; the text becomes the accessible name.
     void set_icon_only(bool icon_only);
-    // A translucent fill behind outline buttons laid over the table.
+    /// A translucent fill behind outline buttons laid over the table.
     void set_backdrop(const QColor& fill);
 
     [[nodiscard]] QSize sizeHint() const override;
@@ -108,7 +108,7 @@ private:
     QColor backdrop_ = Qt::transparent;
 };
 
-// One of a few options in a sunken track: 34 px segments, 3 px inset.
+/// One of a few options in a sunken track: 34 px segments, 3 px inset.
 class desk_segmented final : public QWidget {
     Q_OBJECT
 public:
@@ -116,8 +116,8 @@ public:
         const QStringList& options = {}, QWidget* parent = nullptr
     );
     void set_options(const QStringList& options);
-    // Optional per-option glyph colour (e.g. red and black suits).
-    void set_option_colors(const QList<QColor>& colors);
+    /// Optional per-option glyph colour (e.g. red and black suits).
+    void set_option_inks(const QList<touch_ink>& inks);
     void set_current(int index);
 
     [[nodiscard]] int current() const { return current_; }
@@ -137,11 +137,11 @@ protected:
 private:
     [[nodiscard]] QList<QRectF> segments() const;
     QStringList options_;
-    QList<QColor> colors_;
+    QList<touch_ink> inks_;
     int current_ = 0;
 };
 
-// 44 × 26 switch. Disabled and on reads as locked by another rule.
+/// 44 × 26 switch. Disabled and on reads as locked by another rule.
 class desk_switch final : public QAbstractButton {
     Q_OBJECT
 public:
@@ -155,7 +155,7 @@ protected:
     void paintEvent(QPaintEvent* event) override;
 };
 
-// − value + in one sunken track (34 px buttons). The host validates.
+/// − value + in one sunken track (34 px buttons). The host validates.
 class desk_stepper final : public QWidget {
     Q_OBJECT
 public:
@@ -195,7 +195,7 @@ private:
     std::function<QString(double)> format_;
 };
 
-// A rounded surface; children are laid out on it.
+/// A rounded surface; children are laid out on it.
 class desk_panel : public QFrame {
     Q_OBJECT
 public:
@@ -203,7 +203,7 @@ public:
     void set_fill(const QColor& fill);
     void set_edge(const QColor& edge);
     void set_radius(int radius);
-    // Use the recessed tone (a group nested in a drawer or card).
+    /// Use the recessed tone (a group nested in a drawer or card).
     void set_recessed(bool recessed);
 
 protected:
@@ -216,8 +216,8 @@ private:
     bool recessed_ = false;
 };
 
-// One setting: title, optional hint and a trailing control. Rows after the
-// first draw a hairline above themselves.
+/// One setting: title, optional hint and a trailing control. Rows after the
+/// first draw a hairline above themselves.
 class desk_row final : public QWidget {
     Q_OBJECT
 public:
@@ -246,7 +246,7 @@ private:
     bool separator_ = true;
 };
 
-// A panel of rows, the desktop setting group.
+/// A panel of rows, the desktop setting group.
 class desk_list final : public desk_panel {
     Q_OBJECT
 public:
@@ -255,7 +255,7 @@ public:
         const QString& title, const QString& hint = {},
         QWidget* control = nullptr
     );
-    // Any widget as the next row (radio rows, link rows).
+    /// Any widget as the next row (radio rows, link rows).
     void add_widget(QWidget* widget);
 
     [[nodiscard]] QVBoxLayout* rows() const { return rows_; }
@@ -264,17 +264,17 @@ private:
     QVBoxLayout* rows_;
 };
 
-// A whole row that is one button: hover fill and a hairline above. Its
-// children are laid out on it and ignore the mouse.
+/// A whole row that is one button: hover fill and a hairline above. Its
+/// children are laid out on it and ignore the mouse.
 class desk_row_button : public QAbstractButton {
     Q_OBJECT
 public:
     explicit desk_row_button(QWidget* parent = nullptr);
     void set_separator(bool separator);
     void set_radius(int radius);
-    // Paint as a stand-alone card (fill and edge) instead of a list row.
+    /// Paint as a stand-alone card (fill and edge) instead of a list row.
     void set_card(bool card);
-    // Children added later stop taking mouse events.
+    /// Children added later stop taking mouse events.
     void adopt_children();
 
 protected:
@@ -289,7 +289,7 @@ private:
     int radius_ = 0;
 };
 
-// One option of an exclusive list: a radio ring, title, hint and code.
+/// One option of an exclusive list: a radio ring, title, hint and code.
 class desk_radio_row final : public desk_row_button {
     Q_OBJECT
 public:
@@ -337,7 +337,7 @@ private:
     int height_ = 0;
 };
 
-// Paints a focus ring (2 px accent plus a soft halo) around @p box.
+/// Paints a focus ring (2 px accent plus a soft halo) around @p box.
 void paint_desk_focus(
     QPainter& painter, const desk_tokens& tokens, const QRectF& box,
     qreal radius

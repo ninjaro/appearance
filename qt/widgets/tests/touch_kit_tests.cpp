@@ -138,6 +138,18 @@ void shared_ui_tests::touch_controls_choose_switch_and_step() {
     QCOMPARE(choice->current(), 1);
     QTest::keyClick(choice, Qt::Key_Right);
     QCOMPARE(chosen.size(), 1);
+    choice->set_options(
+        { QStringLiteral("Auto"), QStringLiteral("Hochformat"),
+          QStringLiteral("Querformat") }
+    );
+    choice->set_stretch(true);
+    // 320 logical pixels minus scrollbar, page and section margins.
+    QVERIFY(choice->minimumSizeHint().width() <= 256);
+    choice->resize(256, choice->height());
+    QTest::mouseClick(choice, Qt::LeftButton, Qt::NoModifier, QPoint(220, 22));
+    QCOMPARE(choice->current(), 2);
+    QTest::mouseClick(choice, Qt::LeftButton, Qt::NoModifier, QPoint(24, 22));
+    QCOMPARE(choice->current(), 0);
     QTest::mouseClick(toggle, Qt::LeftButton);
     QVERIFY(toggle->isChecked());
     // At the top of its range the stepper only offers "less".

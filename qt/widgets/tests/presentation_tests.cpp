@@ -238,9 +238,9 @@ void shared_ui_tests::presentation_lifetime_is_bounded_by_its_window() {
 
 void shared_ui_tests::material_resources_are_provider_owned() {
     for (const auto* asset :
-         { "brand/kit_check.svg", "brand/kit_close.svg",
-           "brand/fonts/Archivo-Regular.ttf", "brand/fonts/Archivo-OFL.txt",
-           "brand/fonts/DejaVuSansMono-LICENSE.txt" }) {
+         { "sets/kit_check.svg", "sets/kit_close.svg",
+           "sets/fonts/Archivo-Regular.ttf", "sets/fonts/Archivo-OFL.txt",
+           "sets/fonts/DejaVuSansMono-LICENSE.txt" }) {
         const auto path = material_resource_path(QString::fromLatin1(asset));
         QVERIFY2(!path.isEmpty(), asset);
         QVERIFY(
@@ -258,6 +258,7 @@ void shared_ui_tests::material_resources_are_provider_owned() {
     }
     QVERIFY(material_resource_path(QStringLiteral("../outside.svg")).isEmpty());
     QVERIFY(material_resource_path(QStringLiteral("/outside.svg")).isEmpty());
-    QVERIFY(material_resource_path(QStringLiteral("brand/absent-7f3c.svg"))
-                .isEmpty());
+    QVERIFY(
+        material_resource_path(QStringLiteral("sets/absent-7f3c.svg")).isEmpty()
+    );
 }

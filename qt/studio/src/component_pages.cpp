@@ -36,10 +36,6 @@ using shared_ui::qt::stepper;
 using shared_ui::qt::toggle_switch;
 
 namespace {
-    QString tr(const char* text, const int n = -1) {
-        return QCoreApplication::translate("studio", text, nullptr, n);
-    }
-
     // One sample text in the three label lengths.
     struct phrase {
         const char* brief;
@@ -49,13 +45,13 @@ namespace {
         [[nodiscard]] QString in(const label_length length) const {
             switch (length) {
             case label_length::long_form:
-                return QString::fromUtf8(long_form);
+                return studio_text::tr(long_form);
             case label_length::german:
                 return QString::fromUtf8(german);
             case label_length::brief:
                 break;
             }
-            return QString::fromUtf8(brief);
+            return studio_text::tr(brief);
         }
     };
 
@@ -63,20 +59,20 @@ namespace {
         QAccessibleInterface* face
             = QAccessible::queryAccessibleInterface(widget);
         if (!face)
-            return tr("widget");
+            return studio_text::tr("widget");
         switch (face->role()) {
         case QAccessible::Grouping:
-            return tr("group");
+            return studio_text::tr("group");
         case QAccessible::ToolBar:
-            return tr("tool bar");
+            return studio_text::tr("tool bar");
         case QAccessible::SpinBox:
-            return tr("spin box");
+            return studio_text::tr("spin box");
         case QAccessible::CheckBox:
-            return tr("check box");
+            return studio_text::tr("check box");
         case QAccessible::StaticText:
-            return tr("static text");
+            return studio_text::tr("static text");
         default:
-            return tr("widget");
+            return studio_text::tr("widget");
         }
     }
 
@@ -125,7 +121,7 @@ namespace {
         }
 
         [[nodiscard]] QString title() const override {
-            return tr("Action group");
+            return studio_text::tr("Action group");
         }
 
         [[nodiscard]] QString code_name() const override {
@@ -134,9 +130,13 @@ namespace {
 
         [[nodiscard]] QString caption(const scenario& s) const override {
             return s.sample == sample_set::session
-                ? tr("Kcuckoounter slot actions · the trainer's own commands")
-                : tr("Yodau stream-cell controls · proposal (Yodau still "
-                     "draws its own)");
+                ? studio_text::tr(
+                      "Kcuckoounter slot actions · the trainer's own commands"
+                  )
+                : studio_text::tr(
+                      "Yodau stream-cell controls · proposal (Yodau still "
+                      "draws its own)"
+                  );
         }
 
         [[nodiscard]] QList<variant_choice>
@@ -144,22 +144,27 @@ namespace {
             const material shown
                 = shared_ui::qt::resolve_material(s.material, s.profile);
             const bool session = s.sample == sample_set::session;
-            return { { static_cast<int>(action_variant::labelled),
-                       session ? tr("Classic") : tr("Labelled"),
-                       session ? tr("labelled buttons with icons")
-                               : tr("text buttons") },
-                     { static_cast<int>(action_variant::pills),
-                       session ? tr("Labelled pills") : tr("Pills"),
-                       session ? tr("Details is the paper pill")
-                               : tr("kit pills"),
-                       shared_ui::qt::action_variant_available(
-                           action_variant::pills, shown
-                       ),
-                       tr("A kit form: System keeps native buttons") },
-                     { static_cast<int>(action_variant::compact),
-                       session ? tr("Icon rail") : tr("Compact"),
-                       session ? tr("edge column, All stays labelled")
-                               : tr("icons, overflow menu") } };
+            return {
+                { static_cast<int>(action_variant::labelled),
+                  session ? studio_text::tr("Classic")
+                          : studio_text::tr("Labelled"),
+                  session ? studio_text::tr("labelled buttons with icons")
+                          : studio_text::tr("text buttons") },
+                { static_cast<int>(action_variant::pills),
+                  session ? studio_text::tr("Labelled pills")
+                          : studio_text::tr("Pills"),
+                  session ? studio_text::tr("Details is the paper pill")
+                          : studio_text::tr("kit pills"),
+                  shared_ui::qt::action_variant_available(
+                      action_variant::pills, shown
+                  ),
+                  studio_text::tr("A kit form: System keeps native buttons") },
+                { static_cast<int>(action_variant::compact),
+                  session ? studio_text::tr("Icon rail")
+                          : studio_text::tr("Compact"),
+                  session ? studio_text::tr("edge column, All stays labelled")
+                          : studio_text::tr("icons, overflow menu") }
+            };
         }
 
         [[nodiscard]] int current_variant(const scenario&) const override {
@@ -196,18 +201,50 @@ namespace {
             // Swap shown selected as a source), or Yodau's stream-cell
             // controls (−, +, 90°, Fit, enlarge, close).
             static constexpr phrase session_text[] {
-                { "Details", "Card details and settings", "Details" },
-                { "Swap", "Swap this slot with another", "Tauschen" },
-                { "Copy", "Copy settings from this slot", "Kopieren" },
-                { "Copy all", "Copy settings to all slots", "Alle kopieren" },
+                { QT_TRANSLATE_NOOP("studio_text", "Details"),
+                  QT_TRANSLATE_NOOP("studio_text", "Card details and settings"),
+                  "Details" },
+                { QT_TRANSLATE_NOOP("studio_text", "Swap"),
+                  QT_TRANSLATE_NOOP(
+                      "studio_text", "Swap this slot with another"
+                  ),
+                  "Tauschen" },
+                { QT_TRANSLATE_NOOP("studio_text", "Copy"),
+                  QT_TRANSLATE_NOOP(
+                      "studio_text", "Copy settings from this slot"
+                  ),
+                  "Kopieren" },
+                { QT_TRANSLATE_NOOP("studio_text", "Copy all"),
+                  QT_TRANSLATE_NOOP(
+                      "studio_text", "Copy settings to all slots"
+                  ),
+                  "Alle kopieren" },
             };
             static constexpr phrase stream_text[] {
-                { "−", "Make stream cell smaller", "Kleiner" },
-                { "+", "Make stream cell larger", "Größer" },
-                { "90°", "Rotate clockwise by 90°", "90° drehen" },
-                { "Fit", "Keep the frame's aspect ratio", "Einpassen" },
-                { "Enlarge", "Open in the focused editor view", "Vergrößern" },
-                { "Close", "Remove from the visible grid", "Schließen" },
+                { "−",
+                  QT_TRANSLATE_NOOP("studio_text", "Make stream cell smaller"),
+                  "Kleiner" },
+                { "+",
+                  QT_TRANSLATE_NOOP("studio_text", "Make stream cell larger"),
+                  "Größer" },
+                { "90°",
+                  QT_TRANSLATE_NOOP("studio_text", "Rotate clockwise by 90°"),
+                  "90° drehen" },
+                { QT_TRANSLATE_NOOP("studio_text", "Fit"),
+                  QT_TRANSLATE_NOOP(
+                      "studio_text", "Keep the frame's aspect ratio"
+                  ),
+                  "Einpassen" },
+                { QT_TRANSLATE_NOOP("studio_text", "Enlarge"),
+                  QT_TRANSLATE_NOOP(
+                      "studio_text", "Open in the focused editor view"
+                  ),
+                  "Vergrößern" },
+                { QT_TRANSLATE_NOOP("studio_text", "Close"),
+                  QT_TRANSLATE_NOOP(
+                      "studio_text", "Remove from the visible grid"
+                  ),
+                  "Schließen" },
             };
             const std::size_t count = session ? 4 : 6;
             for (std::size_t i = 0; i < actions_.size(); ++i) {
@@ -219,7 +256,7 @@ namespace {
                     (session ? session_text : stream_text)[i].in(s.length)
                 );
                 a->setToolTip(
-                    QString::fromUtf8(
+                    studio_text::tr(
                         (session ? session_text : stream_text)[i].long_form
                     )
                 );
@@ -244,7 +281,7 @@ namespace {
                 actions_[3]->setIcon(
                     shared_ui::qt::glyph_icon(glyph::plus, ink, 14)
                 );
-                group_->set_compact_text(actions_[3], tr("All"));
+                group_->set_compact_text(actions_[3], studio_text::tr("All"));
                 group_->set_primary(
                     s.actions == action_variant::pills ? actions_[0] : nullptr
                 );
@@ -255,7 +292,7 @@ namespace {
                 );
                 // A crowded slot moves its whole overlay to a window.
                 group_->set_overflow(shared_ui::qt::action_overflow::host);
-                group_->setAccessibleName(tr("Slot actions"));
+                group_->setAccessibleName(studio_text::tr("Slot actions"));
             } else {
                 actions_[4]->setIcon(
                     shared_ui::qt::glyph_icon(glyph::expand, ink, 14)
@@ -267,7 +304,9 @@ namespace {
                 group_->set_icons_visible(false);
                 group_->set_orientation(Qt::Horizontal);
                 group_->set_overflow(shared_ui::qt::action_overflow::menu);
-                group_->setAccessibleName(tr("Stream cell actions"));
+                group_->setAccessibleName(
+                    studio_text::tr("Stream cell actions")
+                );
             }
             group_->set_presentation(s.material, s.profile);
             group_->set_variant(s.actions);
@@ -280,7 +319,9 @@ namespace {
             const material shown = group_->presentation_material();
             if (shown == material::system)
                 out.append(
-                    { tr("System: platform buttons, no style sheet"),
+                    { studio_text::tr(
+                          "System: platform buttons, no style sheet"
+                      ),
                       chip_kind::info }
                 );
             else {
@@ -289,10 +330,12 @@ namespace {
                         && shown == material::felt
                     ? t.panel
                     : (shown == material::slate ? t.control : t.surface);
-                out.append(contrast_check(tr("labels"), t.text, ground));
+                out.append(
+                    contrast_check(studio_text::tr("labels"), t.text, ground)
+                );
                 if (s.sample == sample_set::session)
                     out.append(contrast_check(
-                        tr("primary"), t.on_primary,
+                        studio_text::tr("primary"), t.on_primary,
                         group_->variant() == action_variant::pills
                                 && shown == material::felt
                             ? t.card
@@ -303,52 +346,66 @@ namespace {
             const int total = s.sample == sample_set::session ? 4 : 6;
             if (hidden > 0)
                 out.append(
-                    { tr("All %1 actions reachable · %n in More actions",
-                         static_cast<int>(hidden))
+                    { studio_text::tr(
+                          "All %1 actions reachable · %n in More actions",
+                          nullptr, static_cast<int>(hidden)
+                    )
                           .arg(total) }
                 );
             else
                 out.append(
-                    { tr("All %1 actions shown at %2 px")
+                    { studio_text::tr("All %1 actions shown at %2 px")
                           .arg(total)
                           .arg(s.available_width()) }
                 );
             if (s.sample == sample_set::session)
                 out.append(
-                    { tr("No menu overflow: a crowded slot opens its whole "
-                         "overlay in a window (host fallback)"),
+                    { studio_text::tr(
+                          "No menu overflow: a crowded slot opens its whole "
+                          "overlay in a window (host fallback)"
+                      ),
                       chip_kind::info }
                 );
-            out.append({ tr("Focus order follows the buttons (Tab)") });
+            out.append(
+                { studio_text::tr("Focus order follows the buttons (Tab)") }
+            );
             if (group_->variant() == action_variant::compact)
                 out.append(
-                    { tr(
+                    { studio_text::tr(
                         "Icon-only buttons show their description on "
                         "keyboard focus"
                     ) }
                 );
             out.append(
-                { tr("Enablement and shortcuts stay with the host"),
+                { studio_text::tr(
+                      "Enablement and shortcuts stay with the host"
+                  ),
                   chip_kind::info }
             );
             if (group_->variant() != s.actions)
                 out.append(
-                    { tr("Pills are a kit form — System keeps native "
-                         "labelled buttons"),
+                    { studio_text::tr(
+                          "Pills are a kit form — System keeps native "
+                          "labelled buttons"
+                      ),
                       chip_kind::info }
                 );
             if (s.profile == platform_profile::android)
-                out.append({ tr("Touch targets 48 dp"), chip_kind::info });
+                out.append(
+                    { studio_text::tr("Touch targets 48 dp"), chip_kind::info }
+                );
             return out;
         }
 
         [[nodiscard]] accessibility_summary accessibility() const override {
             const QWidget* first = focus_target();
-            return { tr("%1, %n button(s)",
-                        static_cast<int>(
-                            group_->actions_shown().size()
-                            + (group_->overflow_actions().isEmpty() ? 0 : 1)
-                        ))
+            return { studio_text::tr(
+                         "%1, %n button(s)", nullptr,
+                         static_cast<int>(
+                             group_->actions_shown().size()
+                             + (group_->overflow_actions().isEmpty() ? 0 : 1)
+                         )
+                     )
                          .arg(role_name(group_.get())),
                      group_->accessibleName(),
                      first ? first->accessibleName().isEmpty()
@@ -378,9 +435,9 @@ namespace {
                 { QStringLiteral("Hi-Lo"), QStringLiteral("KO"),
                   QStringLiteral("Omega II") }
             );
-            session_->add_row(tr("Infinite shoe"), shoe_);
-            session_->add_row(tr("Decks"), decks_);
-            session_->add_row(tr("Strategy"), strategy_);
+            session_->add_row(studio_text::tr("Infinite shoe"), shoe_);
+            session_->add_row(studio_text::tr("Decks"), decks_);
+            session_->add_row(studio_text::tr("Strategy"), strategy_);
             QObject::connect(decks_, &stepper::value_changed, decks_, [this] {
                 validate();
                 if (changed)
@@ -390,15 +447,17 @@ namespace {
             name_ = new QLineEdit;
             line_width_ = new QComboBox;
             line_width_->addItems(
-                { QStringLiteral("thin"), QStringLiteral("medium"),
-                  QStringLiteral("thick") }
+                { studio_text::tr("thin"), studio_text::tr("medium"),
+                  studio_text::tr("thick") }
             );
             line_width_->setCurrentIndex(1);
             closed_ = new toggle_switch;
-            stream_->add_row(tr("Name"), name_);
-            stream_->add_row(tr("Width"), line_width_);
-            stream_->add_row(tr("Closed"), closed_);
-            stream_->set_footnote(tr("Advanced · response, palette"));
+            stream_->add_row(studio_text::tr("Name"), name_);
+            stream_->add_row(studio_text::tr("Width"), line_width_);
+            stream_->add_row(studio_text::tr("Closed"), closed_);
+            stream_->set_footnote(
+                studio_text::tr("Advanced · response, palette")
+            );
             QObject::connect(name_, &QLineEdit::textChanged, name_, [this] {
                 validate();
                 if (changed)
@@ -407,7 +466,7 @@ namespace {
         }
 
         [[nodiscard]] QString title() const override {
-            return tr("Settings section");
+            return studio_text::tr("Settings section");
         }
 
         [[nodiscard]] QString code_name() const override {
@@ -416,8 +475,8 @@ namespace {
 
         [[nodiscard]] QString caption(const scenario& s) const override {
             return s.sample == sample_set::session
-                ? tr("Synthetic host surface · slot rules")
-                : tr("Synthetic host surface · inspector");
+                ? studio_text::tr("Synthetic host surface · slot rules")
+                : studio_text::tr("Synthetic host surface · inspector");
         }
 
         [[nodiscard]] QList<scenario_state> states() const override {
@@ -438,15 +497,28 @@ namespace {
             const bool card = section->on_card();
             const material_tokens t = tokens_of(s, section);
             static constexpr phrase session_labels[] {
-                { "Infinite shoe", "Infinite shoe (reshuffle continuously)",
+                { QT_TRANSLATE_NOOP("studio_text", "Infinite shoe"),
+                  QT_TRANSLATE_NOOP(
+                      "studio_text", "Infinite shoe (reshuffle continuously)"
+                  ),
                   "Endloser Schlitten" },
-                { "Decks", "Number of decks in the shoe", "Kartendecks" },
-                { "Strategy", "Counting strategy", "Zählstrategie" },
+                { QT_TRANSLATE_NOOP("studio_text", "Decks"),
+                  QT_TRANSLATE_NOOP(
+                      "studio_text", "Number of decks in the shoe"
+                  ),
+                  "Kartendecks" },
+                { QT_TRANSLATE_NOOP("studio_text", "Strategy"),
+                  QT_TRANSLATE_NOOP("studio_text", "Counting strategy"),
+                  "Zählstrategie" },
             };
             static constexpr phrase stream_labels[] {
-                { "Name", "Line name", "Name" },
-                { "Width", "Line width", "Breite" },
-                { "Closed", "Closed polygon", "Geschlossen" },
+                { QT_TRANSLATE_NOOP("studio_text", "Name"),
+                  QT_TRANSLATE_NOOP("studio_text", "Line name"), "Name" },
+                { QT_TRANSLATE_NOOP("studio_text", "Width"),
+                  QT_TRANSLATE_NOOP("studio_text", "Line width"), "Breite" },
+                { QT_TRANSLATE_NOOP("studio_text", "Closed"),
+                  QT_TRANSLATE_NOOP("studio_text", "Closed polygon"),
+                  "Geschlossen" },
             };
             for (int i = 0; i < 3; ++i) {
                 const QString text
@@ -457,7 +529,8 @@ namespace {
                 section->field(i)->setAccessibleName(text);
             }
             section->set_title(
-                session_mode_ ? tr("Slot 03") : tr("line profile")
+                session_mode_ ? studio_text::tr("Slot 03")
+                              : studio_text::tr("line profile")
             );
             for (toggle_switch* toggle : { shoe_, closed_ })
                 toggle->set_presentation(s.material, s.profile, card);
@@ -490,7 +563,7 @@ namespace {
             const QColor ground
                 = card ? t.card : shared_ui::qt::flatten(t.panel, t.surface);
             out.append(contrast_check(
-                tr("labels"),
+                studio_text::tr("labels"),
                 card ? t.card_text
                      : (section->presentation_material() == material::slate
                             ? t.muted
@@ -502,24 +575,28 @@ namespace {
                 failing = failing || !section->row_error(i).isEmpty();
             if (failing) {
                 out.append(contrast_check(
-                    tr("error"), shared_ui::qt::readable_on(t.negative, ground),
-                    ground
+                    studio_text::tr("error"),
+                    shared_ui::qt::readable_on(t.negative, ground), ground
                 ));
                 out.append(
-                    { tr(
+                    { studio_text::tr(
                         "Host error shown as text and in the field's "
                         "accessible description"
                     ) }
                 );
             }
-            out.append({ tr("%n field(s) labelled", section->row_count()) });
             out.append(
-                { tr("Ranges and validity come from the host"),
+                { studio_text::tr(
+                    "%n field(s) labelled", nullptr, section->row_count()
+                ) }
+            );
+            out.append(
+                { studio_text::tr("Ranges and validity come from the host"),
                   chip_kind::info }
             );
             if (card)
                 out.append(
-                    { tr("Felt: fields drawn on the paper card"),
+                    { studio_text::tr("Felt: fields drawn on the paper card"),
                       chip_kind::info }
                 );
             return out;
@@ -529,7 +606,9 @@ namespace {
             const settings_section* section = current();
             const QWidget* first = section->field(0);
             return {
-                tr("%1, %n field(s)", section->row_count())
+                studio_text::tr(
+                    "%1, %n field(s)", nullptr, section->row_count()
+                )
                     .arg(role_name(const_cast<settings_section*>(section))),
                 section->accessibleName(),
                 first ? first->accessibleName() : QString()
@@ -545,13 +624,15 @@ namespace {
         void validate() {
             session_->set_row_error(
                 1,
-                decks_->value() > 8 ? tr("The host accepts 1–8 decks.")
-                                    : QString()
+                decks_->value() > 8
+                    ? studio_text::tr("The host accepts 1–8 decks.")
+                    : QString()
             );
             stream_->set_row_error(
                 0,
-                name_->text().trimmed().isEmpty() ? tr("A line needs a name.")
-                                                  : QString()
+                name_->text().trimmed().isEmpty()
+                    ? studio_text::tr("A line needs a name.")
+                    : QString()
             );
         }
 
@@ -576,7 +657,7 @@ namespace {
         }
 
         [[nodiscard]] QString title() const override {
-            return tr("Status feedback");
+            return studio_text::tr("Status feedback");
         }
 
         [[nodiscard]] QString code_name() const override {
@@ -585,10 +666,14 @@ namespace {
 
         [[nodiscard]] QString caption(const scenario& s) const override {
             return s.sample == sample_set::session
-                ? tr("Kcuckoounter answer outcomes · proposal (the trainer "
-                     "draws its own feedback)")
-                : tr("Yodau source and delivery states · proposal (Yodau "
-                     "writes them as text)");
+                ? studio_text::tr(
+                      "Kcuckoounter answer outcomes · proposal (the trainer "
+                      "draws its own feedback)"
+                  )
+                : studio_text::tr(
+                      "Yodau source and delivery states · proposal (Yodau "
+                      "writes them as text)"
+                  );
         }
 
         [[nodiscard]] QList<scenario_state> states() const override {
@@ -612,36 +697,62 @@ namespace {
             // for the trainer's own stamp band.
             static constexpr sample session[] {
                 { status_kind::negative,
-                  { "You 3 · was 4", "You set 3; the count was 4",
+                  { QT_TRANSLATE_NOOP("studio_text", "You 3 · was 4"),
+                    QT_TRANSLATE_NOOP(
+                        "studio_text", "You set 3; the count was 4"
+                    ),
                     "Du 3 · war 4" } },
                 { status_kind::neutral,
-                  { "Skipped · was 4", "Skipped; the count was 4",
+                  { QT_TRANSLATE_NOOP("studio_text", "Skipped · was 4"),
+                    QT_TRANSLATE_NOOP(
+                        "studio_text", "Skipped; the count was 4"
+                    ),
                     "Übersprungen · war 4" } },
                 { status_kind::negative,
-                  { "Deck ended · was 4", "Wrong answer ended the deck",
+                  { QT_TRANSLATE_NOOP("studio_text", "Deck ended · was 4"),
+                    QT_TRANSLATE_NOOP(
+                        "studio_text", "Wrong answer ended the deck"
+                    ),
                     "Stapel beendet · war 4" } },
                 { status_kind::warning,
-                  { "Paused", "Session paused", "Pausiert" } },
+                  { QT_TRANSLATE_NOOP("studio_text", "Paused"),
+                    QT_TRANSLATE_NOOP("studio_text", "Session paused"),
+                    "Pausiert" } },
             };
             // Yodau's actual source and delivery states; stale is a 3 s
             // presentation threshold, not a diagnosed failure.
             static constexpr sample stream[] {
                 { status_kind::live,
-                  { "Recent · 1.2 s", "Recent — 1.2 s since GUI delivery",
+                  { QT_TRANSLATE_NOOP("studio_text", "Recent · 1.2 s"),
+                    QT_TRANSLATE_NOOP(
+                        "studio_text", "Recent — 1.2 s since GUI delivery"
+                    ),
                     "Aktuell · 1,2 s" } },
                 { status_kind::warning,
-                  { "Stale · 3.4 s", "Stale — 3.4 s since GUI delivery",
+                  { QT_TRANSLATE_NOOP("studio_text", "Stale · 3.4 s"),
+                    QT_TRANSLATE_NOOP(
+                        "studio_text", "Stale — 3.4 s since GUI delivery"
+                    ),
                     "Veraltet · 3,4 s" } },
                 { status_kind::progress,
-                  { "Loading media", "Loading media", "Medien laden" } },
+                  { QT_TRANSLATE_NOOP("studio_text", "Loading media"),
+                    QT_TRANSLATE_NOOP("studio_text", "Loading media"),
+                    "Medien laden" } },
                 { status_kind::neutral,
-                  { "Processing unavailable", "Processing unavailable",
+                  { QT_TRANSLATE_NOOP("studio_text", "Processing unavailable"),
+                    QT_TRANSLATE_NOOP("studio_text", "Processing unavailable"),
                     "Verarbeitung nicht verfügbar" } },
                 { status_kind::neutral,
-                  { "Inactive", "Inactive — observations retained",
+                  { QT_TRANSLATE_NOOP("studio_text", "Inactive"),
+                    QT_TRANSLATE_NOOP(
+                        "studio_text", "Inactive — observations retained"
+                    ),
                     "Inaktiv" } },
                 { status_kind::negative,
-                  { "Source error", "Source error: media unavailable",
+                  { QT_TRANSLATE_NOOP("studio_text", "Source error"),
+                    QT_TRANSLATE_NOOP(
+                        "studio_text", "Source error: media unavailable"
+                    ),
                     "Quellfehler" } },
             };
             layout_->clear();
@@ -676,28 +787,38 @@ namespace {
                 );
             }
             out.append(
-                { tr("Contrast · lowest text %1:1").arg(worst, 0, 'f', 1),
+                { studio_text::tr("Contrast · lowest text %1:1")
+                      .arg(worst, 0, 'f', 1),
                   worst >= 4.5 ? chip_kind::ok : chip_kind::warn }
             );
             out.append(
-                { tr("Every state has text plus an icon or a dashed edge") }
+                { studio_text::tr(
+                    "Every state has text plus an icon or a dashed edge"
+                ) }
             );
             out.append(
-                { tr("Outcomes are supplied by the host, never decided here"),
+                { studio_text::tr(
+                      "Outcomes are supplied by the host, never decided here"
+                  ),
                   chip_kind::info }
             );
             if (s.sample == sample_set::session)
                 out.append(
-                    { tr("A correct answer resumes at once: no feedback "
-                         "badge exists for it"),
+                    { studio_text::tr(
+                          "A correct answer resumes at once: no feedback "
+                          "badge exists for it"
+                      ),
                       chip_kind::info }
                 );
             return out;
         }
 
         [[nodiscard]] accessibility_summary accessibility() const override {
-            return { tr("%n static text(s)", static_cast<int>(badges_.size())),
-                     tr("each badge is named by its text"),
+            return { studio_text::tr(
+                         "%n static text(s)", nullptr,
+                         static_cast<int>(badges_.size())
+                     ),
+                     studio_text::tr("each badge is named by its text"),
                      badges_.isEmpty()
                          ? QString()
                          : badges_.constFirst()->accessibleName() };
@@ -762,7 +883,7 @@ namespace {
         }
 
         [[nodiscard]] QString title() const override {
-            return tr("Stepper & switch");
+            return studio_text::tr("Stepper & switch");
         }
 
         [[nodiscard]] QString code_name() const override {
@@ -770,7 +891,7 @@ namespace {
         }
 
         [[nodiscard]] QString caption(const scenario&) const override {
-            return tr("Synthetic host surface · controls");
+            return studio_text::tr("Synthetic host surface · controls");
         }
 
         [[nodiscard]] QList<scenario_state> states() const override {
@@ -787,15 +908,26 @@ namespace {
         void apply(const scenario& s) override {
             const material_tokens t = tokens_of(s, box_.get());
             const bool session = s.sample == sample_set::session;
-            static constexpr phrase decks { "Decks", "Number of decks",
-                                            "Kartendecks" };
-            static constexpr phrase response { "Response", "Detector response",
-                                               "Empfindlichkeit" };
-            static constexpr phrase shoe { "Infinite shoe",
-                                           "Infinite shoe (reshuffle)",
-                                           "Endloser Schlitten" };
-            static constexpr phrase closed { "Closed", "Closed polygon",
-                                             "Geschlossen" };
+            static constexpr phrase decks {
+                QT_TRANSLATE_NOOP("studio_text", "Decks"),
+                QT_TRANSLATE_NOOP("studio_text", "Number of decks"),
+                "Kartendecks"
+            };
+            static constexpr phrase response {
+                QT_TRANSLATE_NOOP("studio_text", "Response"),
+                QT_TRANSLATE_NOOP("studio_text", "Detector response"),
+                "Empfindlichkeit"
+            };
+            static constexpr phrase shoe {
+                QT_TRANSLATE_NOOP("studio_text", "Infinite shoe"),
+                QT_TRANSLATE_NOOP("studio_text", "Infinite shoe (reshuffle)"),
+                "Endloser Schlitten"
+            };
+            static constexpr phrase closed {
+                QT_TRANSLATE_NOOP("studio_text", "Closed"),
+                QT_TRANSLATE_NOOP("studio_text", "Closed polygon"),
+                "Geschlossen"
+            };
             if (session) {
                 stepper_->set_decimals(0);
                 stepper_->set_range(1, 8);
@@ -825,8 +957,9 @@ namespace {
             );
             tint(size_note_, t.muted);
             size_note_->setText(
-                s.profile == platform_profile::android ? tr("touch 48 dp")
-                                                       : tr("desktop 26 px")
+                s.profile == platform_profile::android
+                    ? studio_text::tr("touch 48 dp")
+                    : studio_text::tr("desktop 26 px")
             );
             glyphs_->set_color(t.muted);
             box_->setEnabled(s.state != scenario_state::disabled);
@@ -836,35 +969,45 @@ namespace {
             QList<check> out;
             const material_tokens t = tokens_of(s, box_.get());
             out.append(contrast_check(
-                tr("value"), t.text, shared_ui::qt::flatten(t.panel, t.surface)
+                studio_text::tr("value"), t.text,
+                shared_ui::qt::flatten(t.panel, t.surface)
             ));
             out.append(
                 { s.profile == platform_profile::android
-                      ? tr("Touch targets 48 dp — a separate size, not scaled")
-                      : tr("Desktop targets 26 px") }
+                      ? studio_text::tr(
+                            "Touch targets 48 dp — a separate size, not scaled"
+                        )
+                      : studio_text::tr("Desktop targets 26 px") }
             );
             out.append(
-                { tr("Stepper: one tab stop · arrows, Page, Home/End"),
+                { studio_text::tr(
+                      "Stepper: one tab stop · arrows, Page, Home/End"
+                  ),
                   chip_kind::info }
             );
             if (shared_ui::qt::resolve_material(s.material, s.profile)
                 == material::system)
                 out.append(
-                    { tr("System switch is the platform check box"),
+                    { studio_text::tr(
+                          "System switch is the platform check box"
+                      ),
                       chip_kind::info }
                 );
             out.append(
-                { tr("Bounds come from the host; the ends disable at the "
-                     "limits"),
+                { studio_text::tr(
+                      "Bounds come from the host; the ends disable at the "
+                      "limits"
+                  ),
                   chip_kind::info }
             );
             return out;
         }
 
         [[nodiscard]] accessibility_summary accessibility() const override {
-            return { role_name(stepper_) + tr(" + ") + role_name(switch_),
+            return { role_name(stepper_) + studio_text::tr(" + ")
+                         + role_name(switch_),
                      stepper_->accessibleName(),
-                     tr("value %1").arg(stepper_->text()) };
+                     studio_text::tr("value %1").arg(stepper_->text()) };
         }
 
     private:

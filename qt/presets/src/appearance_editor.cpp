@@ -12,6 +12,7 @@ using namespace editor_detail;
 appearance_editor::appearance_editor(appearance_model* model, QWidget* parent)
     : QWidget(parent)
     , model_(model) {
+    setProperty("shared_ui_independent_preview", true);
     if (model_)
         profile_ = model_->profile();
     tokens_ = tokens_for(

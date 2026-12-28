@@ -1,4 +1,5 @@
 #include "shared_ui/graphics/qt/svg_image_view.hpp"
+#include <QCoreApplication>
 #include <shared_ui/qt/presentation.hpp>
 
 #include <QEvent>
@@ -67,7 +68,11 @@ svg_image_view::svg_image_view(
     , binding_(service) {
     binding_.set_active(false);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    setAccessibleName(tr("SVG image"));
+    setAccessibleName(
+        QCoreApplication::translate(
+            "shared_ui::qt::svg_image_view", "SVG image"
+        )
+    );
     connect(
         &binding_, &raster_image_binding::changed, this,
         &svg_image_view::refresh
@@ -142,19 +147,29 @@ void svg_image_view::refresh() {
     if (description.isEmpty()) {
         switch (status.state) {
         case rasterflow::qt::image_state::withdrawn:
-            description = tr("No image requested");
+            description = QCoreApplication::translate(
+                "shared_ui::qt::svg_image_view", "No image requested"
+            );
             break;
         case rasterflow::qt::image_state::ready:
-            description = tr("Image ready");
+            description = QCoreApplication::translate(
+                "shared_ui::qt::svg_image_view", "Image ready"
+            );
             break;
         case rasterflow::qt::image_state::missing:
-            description = tr("Image element missing");
+            description = QCoreApplication::translate(
+                "shared_ui::qt::svg_image_view", "Image element missing"
+            );
             break;
         case rasterflow::qt::image_state::failed:
-            description = tr("Image failed");
+            description = QCoreApplication::translate(
+                "shared_ui::qt::svg_image_view", "Image failed"
+            );
             break;
         default:
-            description = tr("Loading image");
+            description = QCoreApplication::translate(
+                "shared_ui::qt::svg_image_view", "Loading image"
+            );
             break;
         }
     }

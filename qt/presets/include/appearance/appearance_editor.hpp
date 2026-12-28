@@ -1,7 +1,7 @@
 #ifndef SHARED_UI_QT_APPEARANCE_EDITOR_HPP
 #define SHARED_UI_QT_APPEARANCE_EDITOR_HPP
 
-#include "shared_ui/qt/appearance_model.hpp"
+#include "appearance/appearance_model.hpp"
 #include "shared_ui/qt/material.hpp"
 
 #include <QList>
@@ -19,21 +19,21 @@ class QLabel;
 class QVBoxLayout;
 
 namespace shared_ui::qt {
-// Save/Cancel with an optional live trial (Kcuckoounter), or a settings
-// dialog's Defaults/Cancel/Apply/OK (Yodau, Chess Tales).
+/// Save/Cancel with an optional live trial (Kcuckoounter), or a settings
+/// dialog's Defaults/Cancel/Apply/OK (Yodau, Chess Tales).
 enum class commit_style { save_cancel, dialog };
 
 enum class editor_command { reset, cancel, trial, save, defaults, apply, ok };
 
-// Who opened the editor, as its header shows it.
+/// Who opened the editor, as its header shows it.
 struct editor_identity {
     QString brand; // e.g. "Kcuckoounter"
     QString title; // e.g. "Appearance"
     QString note; // what the editor does not touch
 };
 
-// Whether the host can apply edits to its live UI before they are saved.
-// Unsafe moments (a recording) are the host's call; @p unavailable says why.
+/// Whether the host can apply edits to its live UI before they are saved.
+/// Unsafe moments (a recording) are the host's call; @p unavailable says why.
 struct trial_policy {
     bool offered = false;
     QString label; // e.g. "Try on table"
@@ -43,17 +43,17 @@ struct trial_policy {
 
 class editor_notice;
 
-// The host-integrated Appearance editor. It lists only the families the host
-// declared on its model, with their supported/available/visible state, the
-// presets, each family's variants and the preset default, a preview the host
-// builds from real components, and host-owned settings shown for
-// convenience. The host stores what save_requested() hands it and reports the
-// outcome; the editor never writes preferences or applies anything itself.
+/// The host-integrated Appearance editor. It lists only the families the host
+/// declared on its model, with their supported/available/visible state, the
+/// presets, each family's variants and the preset default, a preview the host
+/// builds from real components, and host-owned settings shown for
+/// convenience. The host stores what save_requested() hands it and reports the
+/// outcome; the editor never writes preferences or applies anything itself.
 class appearance_editor final : public QWidget {
     Q_OBJECT
 public:
-    // Builds the preview of @p option for @p family; the editor owns the
-    // returned widget until the next preview.
+    /// Builds the preview of @p option for @p family; the editor owns the
+    /// returned widget until the next preview.
     using preview_factory
         = std::function<QWidget*(const QString& family, const QString& option)>;
 
@@ -69,12 +69,12 @@ public:
 
     void set_trial(const trial_policy& policy);
     void set_preview_factory(preview_factory factory);
-    // Host state changed without a model edit. Rebuilds only the preview.
+    /// Host state changed without a model edit. Rebuilds only the preview.
     void invalidate_preview();
     void set_preview_caption(const QString& caption);
-    // Takes ownership of an unparented panel; replacement deletes the old
-    // panel. Host retains its meaning, not its lifetime. nullptr removes the
-    // panel.
+    /// Takes ownership of an unparented panel; replacement deletes the old
+    /// panel. Host retains its meaning, not its lifetime. nullptr removes the
+    /// panel.
     void set_host_panel(QWidget* panel, const QString& caption);
     void set_presentation(
         material value, platform_profile profile,
@@ -87,9 +87,9 @@ public:
 
     [[nodiscard]] QString selected_family() const { return selected_; }
 
-    // IDs are editor-local, monotonic, and must accompany asynchronous replies.
-    // One save may be in flight; edits remain allowed. Stale replies are
-    // ignored.
+    /// IDs are editor-local, monotonic, and must accompany asynchronous replies.
+    /// One save may be in flight; edits remain allowed. Stale replies are
+    /// ignored.
     void report_saved(quint64 id);
     void report_save_failed(
         quint64 id, const QString& message, const QString& details
@@ -101,25 +101,25 @@ public:
 
     [[nodiscard]] QList<QAbstractButton*> preset_buttons() const;
     [[nodiscard]] QList<QAbstractButton*> family_buttons() const;
-    // The preset-default card first, then one per option.
+    /// The preset-default card first, then one per option.
     [[nodiscard]] QList<QAbstractButton*> option_buttons() const;
     [[nodiscard]] QAbstractButton* command(editor_command which) const;
     [[nodiscard]] QString status_text() const;
     [[nodiscard]] QStringList notices() const;
 
-    // Android: whether a family's detail screen is showing instead of the
-    // list.
+    /// Android: whether a family's detail screen is showing instead of the
+    /// list.
     [[nodiscard]] bool showing_detail() const { return phone_detail_; }
 
 signals:
-    // Apply @p state to the live UI for a trial (again on each edit).
+    /// Apply @p state to the live UI for a trial (again on each edit).
     void trial_requested(const shared_ui::qt::appearance_state& state);
-    // Restore the saved look; edits stay in the editor.
+    /// Restore the saved look; edits stay in the editor.
     void trial_reverted();
     // Store @p state and apply it; answer with report_saved/failed.
     void
     save_requested(quint64 id, const shared_ui::qt::appearance_state& state);
-    // Dialog style: OK after a successful save, or Cancel.
+    /// Dialog style: OK after a successful save, or Cancel.
     void finished(bool accepted);
 
 protected:
@@ -132,8 +132,8 @@ protected:
 
 private:
     void build();
-    // Desktop columns, a stacked narrow desktop, or Android's list and
-    // detail screens.
+    /// Desktop columns, a stacked narrow desktop, or Android's list and
+    /// detail screens.
     void adapt();
     void show_detail(bool detail);
     void restyle();

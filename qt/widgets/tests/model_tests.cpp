@@ -1,5 +1,5 @@
+#include "appearance/appearance_model.hpp"
 #include "include/shared_ui_tests.hpp"
-#include "shared_ui/qt/appearance_model.hpp"
 
 #include <QSignalSpy>
 #include <QtTest>

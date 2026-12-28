@@ -1,6 +1,6 @@
 #pragma once
 
-#include "shared_ui/qt/appearance_editor.hpp"
+#include "appearance/appearance_editor.hpp"
 #include "shared_ui/qt/status_badge.hpp"
 
 #include <QPushButton>

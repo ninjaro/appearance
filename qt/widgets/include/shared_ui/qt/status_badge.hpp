@@ -7,8 +7,8 @@
 #include <QWidget>
 
 namespace shared_ui::qt {
-// The kind of a host-supplied outcome or state. The badge communicates it and
-// never decides it.
+/// The kind of a host-supplied outcome or state. The badge communicates it and
+/// never decides it.
 enum class status_kind { positive, negative, warning, progress, neutral, live };
 
 struct status_colors {
@@ -18,14 +18,14 @@ struct status_colors {
     bool dashed = false;
 };
 
-// Colours and edge style of @p kind in @p tokens. Warning is dashed, so it
-// differs from the others by shape as well as colour.
+/// Colours and edge style of @p kind in @p tokens. Warning is dashed, so it
+/// differs from the others by shape as well as colour.
 [[nodiscard]] status_colors
 status_colors_for(status_kind kind, const material_tokens& tokens);
 
-// A compact labelled status: text, an icon or edge style per kind, and the
-// material's colours. Never colour alone: every kind but neutral carries an
-// icon or a dashed edge.
+/// A compact labelled status: text, an icon or edge style per kind, and the
+/// material's colours. Never colour alone: every kind but neutral carries an
+/// icon or a dashed edge.
 class status_badge final : public QWidget {
     Q_OBJECT
 public:

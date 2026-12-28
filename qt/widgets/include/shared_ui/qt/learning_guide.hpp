@@ -11,8 +11,8 @@ class QStackedWidget;
 
 namespace shared_ui::qt {
 
-// A modal reader and a host-supplied exercise. Hosts own all progression,
-// including what to restore and when a step or an attempt is complete.
+/// A modal reader and a host-supplied exercise. Hosts own all progression,
+/// including what to restore and when a step or an attempt is complete.
 class learning_guide : public QDialog {
     Q_OBJECT
 public:

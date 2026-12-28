@@ -99,8 +99,11 @@ void shared_ui_tests::materials_follow_profile() {
     using shared_ui::qt::resolve_material;
     // Every host material exists on phones too: the touch kit draws Felt,
     // Slate and Graphite; profiles differ in variants, not materials.
-    const QList<material> all { material::system, material::felt,
-                                material::slate, material::graphite };
+    const QList<material> all { material::system,       material::felt,
+                                material::slate,        material::graphite,
+                                material::midnight,     material::parchment,
+                                material::classic_red,  material::classic_green,
+                                material::classic_blue, material::night };
     QCOMPARE(materials_for(platform_profile::android), all);
     QCOMPARE(materials_for(platform_profile::desktop_kde), all);
     QCOMPARE(
@@ -115,6 +118,21 @@ void shared_ui_tests::materials_follow_profile() {
         resolve_material(material::slate, platform_profile::desktop_qt),
         material::slate
     );
+    // The story palette distinguishes the primary action from selection.
+    for (const auto profile :
+         { platform_profile::desktop_qt, platform_profile::desktop_kde,
+           platform_profile::android }) {
+        const auto paper = shared_ui::qt::tokens_for(
+            material::parchment, profile, QPalette()
+        );
+        QCOMPARE(paper.primary, QColor(0x2f, 0x7d, 0x3a));
+        QCOMPARE(paper.on_primary, QColor(Qt::white));
+        QCOMPARE(paper.accent, QColor(0x80, 0x47, 0x26));
+        const auto midnight = shared_ui::qt::tokens_for(
+            material::midnight, profile, QPalette()
+        );
+        QCOMPARE(midnight.panel, QColor(0x20, 0x23, 0x35));
+    }
 }
 
 void shared_ui_tests::contrast_matches_wcag() {

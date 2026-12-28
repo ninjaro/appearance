@@ -13,8 +13,8 @@ namespace shared_ui::qt {
 // Live-play pieces of the touch kit. Values are already formatted by the host;
 // nothing here counts, scores or times anything.
 
-// One HUD readout. Marks draw @p marks_on filled and @p marks_off hollow
-// symbols before the value (lives as hearts in the kit).
+/// One HUD readout. Marks draw @p marks_on filled and @p marks_off hollow
+/// symbols before the value (lives as hearts in the kit).
 struct touch_hud_field {
     QString caption;
     QString value;
@@ -25,10 +25,10 @@ struct touch_hud_field {
         = default;
 };
 
-// plain: running time (a pill with a positive dot at the start of the bar;
-// caption over value in the compact bar); stopped: the same time while
-// paused (accent dot); countdown: gold timer box at the end; held: a held
-// countdown, dashed box with a pause mark.
+/// plain: running time (a pill with a positive dot at the start of the bar;
+/// caption over value in the compact bar); stopped: the same time while
+/// paused (accent dot); countdown: gold timer box at the end; held: a held
+/// countdown, dashed box with a pause mark.
 enum class touch_clock_mode { plain, countdown, held, stopped };
 
 struct touch_hud_clock {
@@ -40,10 +40,10 @@ struct touch_hud_clock {
         = default;
 };
 
-// The table's status bar. Portrait: the running-time pill, then readouts as
-// "CAPTION value" (a field with marks shows only its marks), a countdown box
-// at the end. Compact (landscape): captions beside values, the clock at the
-// end and an inline title between them.
+/// The table's status bar. Portrait: the running-time pill, then readouts as
+/// "CAPTION value" (a field with marks shows only its marks), a countdown box
+/// at the end. Compact (landscape): captions beside values, the clock at the
+/// end and an inline title between them.
 class touch_hud final : public QWidget {
     Q_OBJECT
 public:
@@ -51,11 +51,11 @@ public:
     void set_fields(const QList<touch_hud_field>& fields);
     void set_clock(const touch_hud_clock& clock);
     void set_title(const QString& title);
-    // Compact: one 44 px line, captions beside values.
+    /// Compact: one 44 px line, captions beside values.
     void set_compact(bool compact);
-    // Filled and hollow mark glyphs (default ♥ and ♡).
+    /// Filled and hollow mark glyphs (default ♥ and ♡).
     void set_marks(const QString& filled, const QString& hollow);
-    // Places the bar's hairline at the top (footers) instead of the bottom.
+    /// Places the bar's hairline at the top (footers) instead of the bottom.
     void set_top_edge(bool top);
 
     [[nodiscard]] const QList<touch_hud_field>& fields() const {
@@ -81,8 +81,8 @@ private:
     bool top_edge_ = false;
 };
 
-// Digits, sign change and delete in the kit's 4 × 3 grid. Emits key presses
-// only; the host edits and validates its own value.
+/// Digits, sign change and delete in the kit's 4 × 3 grid. Emits key presses
+/// only; the host edits and validates its own value.
 class touch_keypad final : public QWidget {
     Q_OBJECT
 public:
@@ -100,7 +100,7 @@ private:
     QList<touch_button*> keys_;
 };
 
-// One open question in a frozen batch.
+/// One open question in a frozen batch.
 enum class touch_target_state { open, current, done };
 
 struct touch_target {
@@ -113,8 +113,8 @@ struct touch_target {
     friend bool operator==(const touch_target&, const touch_target&) = default;
 };
 
-// The batch's question chips. Tapping one emits activated(index). Wide lists
-// scroll sideways; compact chips stack the caption over the value.
+/// The batch's question chips. Tapping one emits activated(index). Wide lists
+/// scroll sideways; compact chips stack the caption over the value.
 class touch_target_strip final : public QWidget {
     Q_OBJECT
 public:
@@ -152,8 +152,8 @@ private:
     bool dragging_ = false;
 };
 
-// The current answer, large: caption and note at the start, the value with a
-// gold underline at the end.
+/// The current answer, large: caption and note at the start, the value with a
+/// gold underline at the end.
 class touch_entry final : public QWidget {
     Q_OBJECT
 public:
@@ -177,8 +177,8 @@ private:
     bool locked_ = false;
 };
 
-// −2 −1 [value] +1 +2 around the current answer. The value box is a button:
-// it can open a keypad. Steps emit nudged(delta).
+/// −2 −1 [value] +1 +2 around the current answer. The value box is a button:
+/// it can open a keypad. Steps emit nudged(delta).
 class touch_nudge_row final : public QWidget {
     Q_OBJECT
 public:

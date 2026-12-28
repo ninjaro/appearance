@@ -15,8 +15,8 @@ namespace shared_ui::qt {
 enum class answer_variant { numeric, chips };
 enum class answer_feedback_variant { classic, stamp };
 
-// Widgets and meaning come from the host. Adding them transfers Qt ownership
-// to the panel, without changing values, validators, ranges or connections.
+/// Widgets and meaning come from the host. Adding them transfers Qt ownership
+/// to the panel, without changing values, validators, ranges or connections.
 struct answer_widgets {
     QLabel* caption = nullptr;
     QWidget* editor
@@ -33,32 +33,32 @@ struct answer_step {
     bool emphasized = false;
 };
 
-// Already formatted by the host: no arithmetic, correctness or range policy.
+/// Already formatted by the host: no arithmetic, correctness or range policy.
 struct answer_feedback_field {
     QString label;
     QString value;
 };
 
-// Answer/feedback composition, independent of domain values and submission.
-// Accepts apply_presentation() like an ordinary scoped container. The host
-// selects the page, controls permissions, and decides whether to move this
-// same panel into a compact fallback window. No implicit commands or renders.
+/// Answer/feedback composition, independent of domain values and submission.
+/// Accepts apply_presentation() like an ordinary scoped container. The host
+/// selects the page, controls permissions, and decides whether to move this
+/// same panel into a compact fallback window. No implicit commands or renders.
 class answer_panel final : public QFrame {
     Q_OBJECT
 public:
     explicit answer_panel(QWidget* parent = nullptr);
-    // Configure once; the supplied editor can subsequently be replaced.
+    /// Configure once; the supplied editor can subsequently be replaced.
     void set_widgets(const answer_widgets& widgets);
     void set_editor(QWidget* editor);
     void set_steps(const QList<answer_step>& steps);
-    // Validation/correction content is host owned; the panel places it.
+    /// Validation/correction content is host owned; the panel places it.
     void add_notice(QWidget* notice);
     void set_variants(answer_variant answer, answer_feedback_variant feedback);
     void show_feedback(bool visible);
-    // Empty hides the band. Two fields show a submitted/reference stamp;
-    // strings are escaped and never interpreted as numbers or markup.
+    /// Empty hides the band. Two fields show a submitted/reference stamp;
+    /// strings are escaped and never interpreted as numbers or markup.
     void set_feedback_fields(const QList<answer_feedback_field>& fields);
-    // Allocated host area, not the panel's own minimum/layout feedback loop.
+    /// Allocated host area, not the panel's own minimum/layout feedback loop.
     void set_available_area(const QSize& area);
 
     [[nodiscard]] QWidget* step_area() const { return steps_; }

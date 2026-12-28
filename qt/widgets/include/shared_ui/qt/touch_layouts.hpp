@@ -16,8 +16,8 @@ namespace shared_ui::qt {
 // presentation; every command is a signal and every value comes from the
 // host.
 
-// 56 px page header: optional back, title and one trailing command. The
-// header of a home screen holds a wordmark instead (set_wordmark).
+/// 56 px page header: optional back, title and one trailing command. The
+/// header of a home screen holds a wordmark instead (set_wordmark).
 class touch_top_bar final : public touch_panel {
     Q_OBJECT
 public:
@@ -25,12 +25,12 @@ public:
         const QString& title = {}, QWidget* parent = nullptr
     );
     void set_title(const QString& title);
-    // Two-tone brand: @p accent_part is drawn in the accent colour.
+    /// Two-tone brand: @p accent_part is drawn in the accent colour.
     void set_wordmark(
         const QString& lead, const QString& accent_part, const QString& tail
     );
     void set_back_visible(bool visible, touch_icon icon = touch_icon::back);
-    // Ownership passes to the bar; nullptr removes the trailing command.
+    /// Ownership passes to the bar; nullptr removes the trailing command.
     void set_trailing(QWidget* widget);
 
     [[nodiscard]] touch_button* back_button() const { return back_; }
@@ -45,8 +45,8 @@ private:
     QPointer<QWidget> trailing_;
 };
 
-// One setting: label (and optional note) with a trailing control. Clickable
-// rows (set_clickable) emit clicked from anywhere on the row.
+/// One setting: label (and optional note) with a trailing control. Clickable
+/// rows (set_clickable) emit clicked from anywhere on the row.
 class touch_setting_row final : public QWidget {
     Q_OBJECT
 public:
@@ -79,16 +79,16 @@ private:
     touch_ink note_ink_ = touch_ink::muted;
 };
 
-// Uppercase caption, a translucent card of rows separated by dividers, and an
-// optional explanatory hint inside the card.
+/// Uppercase caption, a translucent card of rows separated by dividers, and an
+/// optional explanatory hint inside the card.
 class touch_section final : public QWidget {
     Q_OBJECT
 public:
     explicit touch_section(const QString& caption, QWidget* parent = nullptr);
     void add_row(QWidget* row);
-    // Explanatory text inside the card, below the rows.
+    /// Explanatory text inside the card, below the rows.
     touch_label* add_hint(const QString& text);
-    // A caption-row trailing text, e.g. "Tap a deck to change it".
+    /// A caption-row trailing text, e.g. "Tap a deck to change it".
     void set_caption_trailing(const QString& text);
 
     [[nodiscard]] touch_panel* card() const { return card_; }
@@ -101,8 +101,8 @@ private:
     int count_ = 0;
 };
 
-// A tappable list row: optional icon tile, title, mono subtitle and either a
-// trailing accent command text or a chevron.
+/// A tappable list row: optional icon tile, title, mono subtitle and either a
+/// trailing accent command text or a chevron.
 class touch_list_row final : public QAbstractButton {
     Q_OBJECT
 public:
@@ -111,14 +111,14 @@ public:
     void set_icon(touch_icon icon);
     void set_trailing_text(const QString& text);
     void set_chevron(bool chevron);
-    // Tags drawn at the trailing end (strategy levels, result reasons).
+    /// Tags drawn at the trailing end (strategy levels, result reasons).
     void set_tags(const QStringList& tags, touch_tag_style style);
     void set_title_type(touch_type type);
     void set_divider(bool divider);
-    // The icon's ink on its raised tile (default text).
+    /// The icon's ink on its raised tile (default text).
     void set_icon_ink(touch_ink ink);
-    // Draws the trailing text as an outlined command (e.g. Load) instead of
-    // accent text; the whole row stays the button.
+    /// Draws the trailing text as an outlined command (e.g. Load) instead of
+    /// accent text; the whole row stays the button.
     void set_trailing_outlined(bool outlined);
 
     [[nodiscard]] QSize sizeHint() const override;
@@ -139,14 +139,14 @@ private:
     bool divider_ = true;
 };
 
-// Exclusive radio rows with an optional mono hint and an optional extra
-// control under the selected row (e.g. how many decks per step).
+/// Exclusive radio rows with an optional mono hint and an optional extra
+/// control under the selected row (e.g. how many decks per step).
 class touch_radio_list final : public QWidget {
     Q_OBJECT
 public:
     explicit touch_radio_list(QWidget* parent = nullptr);
     void add_option(const QString& text, const QString& hint = {});
-    // Shown under option @p index while it is selected.
+    /// Shown under option @p index while it is selected.
     void set_detail(int index, QWidget* widget);
     void set_current(int index);
 
@@ -163,7 +163,7 @@ private:
     int current_ = 0;
 };
 
-// Paper deck card for setup lists: index plate, name, tags and a summary.
+/// Paper deck card for setup lists: index plate, name, tags and a summary.
 class touch_deck_card final : public QAbstractButton {
     Q_OBJECT
 public:
@@ -190,21 +190,21 @@ private:
     QStringList outline_;
 };
 
-// Bottom sheet (or, in landscape, a side panel) over a dimmed host page.
-// The sheet reparents itself to cover @p host and follows its geometry.
+/// Bottom sheet (or, in landscape, a side panel) over a dimmed host page.
+/// The sheet reparents itself to cover @p host and follows its geometry.
 class touch_sheet final : public QWidget {
     Q_OBJECT
 public:
     explicit touch_sheet(
         QWidget& host, touch_surface surface = touch_surface::sheet
     );
-    // Content is owned by the sheet.
+    /// Content is owned by the sheet.
     void set_content(QWidget* content);
     void set_handle(bool visible);
     void set_scrim(bool dim);
-    // Taps on the scrim and Back (or Escape) while open emit dismissed.
+    /// Taps on the scrim and Back (or Escape) while open emit dismissed.
     void set_dismissible(bool dismissible);
-    // Dock at the inline end with @p width instead of the bottom.
+    /// Dock at the inline end with @p width instead of the bottom.
     void set_side(bool side, int width = 300);
     void open();
     void close_sheet();
@@ -237,26 +237,26 @@ private:
     int side_width_ = 300;
 };
 
-// The phone's overflow menu: a dismissible sheet over @p host with @p title
-// and one row per action and icon. A row closes the sheet, then triggers its
-// action; rows follow their action's text, enabled state and visibility.
+/// The phone's overflow menu: a dismissible sheet over @p host with @p title
+/// and one row per action and icon. A row closes the sheet, then triggers its
+/// action; rows follow their action's text, enabled state and visibility.
 touch_sheet* make_touch_action_sheet(
     QWidget& host, const QString& title,
     const QList<std::pair<QAction*, touch_icon>>& actions
 );
 
-// The phone's question before a command with consequences: @p title,
-// @p explanation and two buttons. @p keep, a scrim tap and Back close the
-// sheet and emit dismissed; the second button, labelled and named after
-// @p confirm, closes the sheet and then triggers it. @p style marks the
-// command: alert for one that loses work.
+/// The phone's question before a command with consequences: @p title,
+/// @p explanation and two buttons. @p keep, a scrim tap and Back close the
+/// sheet and emit dismissed; the second button, labelled and named after
+/// @p confirm, closes the sheet and then triggers it. @p style marks the
+/// command: alert for one that loses work.
 touch_sheet* make_touch_confirm_sheet(
     QWidget& host, const QString& title, const QString& explanation,
     const QString& keep, QAction* confirm,
     touch_button_style style = touch_button_style::primary
 );
 
-// A session event: bold title, explanation and an optional command.
+/// A session event: bold title, explanation and an optional command.
 class touch_banner final : public touch_panel {
     Q_OBJECT
 public:
@@ -277,9 +277,9 @@ private:
     touch_button* action_;
 };
 
-// A page with nothing to show yet: an icon in a raised disc, a heading, one
-// explanation and, optionally, the one command that fills the page. Centred
-// in the space it is given.
+/// A page with nothing to show yet: an icon in a raised disc, a heading, one
+/// explanation and, optionally, the one command that fills the page. Centred
+/// in the space it is given.
 class touch_empty_state final : public QWidget {
     Q_OBJECT
 public:
@@ -305,12 +305,12 @@ private:
     touch_button* action_;
 };
 
-// neutral: surface card; accent: the one headline figure on an accent fill;
-// negative: the value in the negative ink (errors).
+/// neutral: surface card; accent: the one headline figure on an accent fill;
+/// negative: the value in the negative ink (errors).
 enum class touch_stat_tone { neutral, accent, negative };
 
-// Result figures: a big card tile (display figure over a note) or a small
-// one (mono figure). Both keep their content height; hosts never stretch them.
+/// Result figures: a big card tile (display figure over a note) or a small
+/// one (mono figure). Both keep their content height; hosts never stretch them.
 class touch_stat_tile final : public touch_panel {
     Q_OBJECT
 public:
@@ -331,7 +331,7 @@ private:
     touch_label* note_;
 };
 
-// A flow of tags or chips that wraps onto further lines.
+/// A flow of tags or chips that wraps onto further lines.
 class touch_tag_flow final : public QWidget {
     Q_OBJECT
 public:
@@ -353,8 +353,8 @@ private:
     touch_tag_style style_ = touch_tag_style::chip;
 };
 
-// One cell of a value grid: a key over a value; tone colours the value
-// (1 positive, -1 negative, 0 neutral); quiet cells have no tile.
+/// One cell of a value grid: a key over a value; tone colours the value
+/// (1 positive, -1 negative, 0 neutral); quiet cells have no tile.
 struct touch_grid_cell {
     QString key;
     QString value;
@@ -362,7 +362,7 @@ struct touch_grid_cell {
     bool quiet = false;
 };
 
-// Compact key/value tiles (e.g. a counting system's weights).
+/// Compact key/value tiles (e.g. a counting system's weights).
 class touch_value_grid final : public QWidget {
     Q_OBJECT
 public:
@@ -383,8 +383,8 @@ private:
     int columns_ = 7;
 };
 
-// A record: bold title with a trailing tag, a mono figure line and a detail
-// line. Used for history entries and per-item result rows on dark.
+/// A record: bold title with a trailing tag, a mono figure line and a detail
+/// line. Used for history entries and per-item result rows on dark.
 class touch_record_row final : public QAbstractButton {
     Q_OBJECT
 public:
@@ -411,18 +411,18 @@ private:
     int inset_ = 16;
 };
 
-// Bottom navigation between a host's top-level pages: one exclusive tool
-// button per page on a bar with a top hairline. The host owns the pages and
-// shows the one the bar reports.
+/// Bottom navigation between a host's top-level pages: one exclusive tool
+/// button per page on a bar with a top hairline. The host owns the pages and
+/// shows the one the bar reports.
 class touch_nav_bar final : public touch_panel {
     Q_OBJECT
 public:
     explicit touch_nav_bar(QWidget* parent = nullptr);
-    // Returns the item's button; items are numbered in the order added.
+    /// Returns the item's button; items are numbered in the order added.
     touch_tool_button* add_item(touch_icon icon, const QString& text);
     void set_current(int index);
-    // A rail along the page's inline start (a phone on its side, where a
-    // bottom bar would take the short height) instead of a bottom bar.
+    /// A rail along the page's inline start (a phone on its side, where a
+    /// bottom bar would take the short height) instead of a bottom bar.
     void set_rail(bool rail);
 
     [[nodiscard]] int current() const;
@@ -439,7 +439,7 @@ private:
     int current_ = 0;
 };
 
-// A page body or horizontal item strip with single-axis kinetic scrolling.
+/// A page body or horizontal item strip with single-axis kinetic scrolling.
 class touch_scroll final : public QScrollArea {
     Q_OBJECT
 public:
@@ -449,7 +449,7 @@ public:
     );
 };
 
-// Lays @p widgets out in a row with @p spacing; stretch factors in order.
+/// Lays @p widgets out in a row with @p spacing; stretch factors in order.
 [[nodiscard]] QHBoxLayout*
 touch_row_layout(std::initializer_list<QWidget*> widgets, int spacing = 10);
 } // namespace shared_ui::qt

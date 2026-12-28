@@ -1,5 +1,6 @@
 #include "shared_ui/graphics/qt/raster_image_binding.hpp"
 
+#include <QCoreApplication>
 #include <QThread>
 #include <cmath>
 #include <limits>
@@ -217,7 +218,10 @@ rasterflow::qt::image_status raster_image_binding::status() const {
     if (!service_)
         return { rasterflow::qt::image_state::failed,
                  rasterflow::admission_constraint::none,
-                 tr("Image service unavailable") };
+                 QCoreApplication::translate(
+                     "shared_ui::qt::raster_image_binding",
+                     "Image service unavailable"
+                 ) };
     if (!active_ || !request_.source.is_valid()
         || request_.physical_size.isEmpty())
         return {};

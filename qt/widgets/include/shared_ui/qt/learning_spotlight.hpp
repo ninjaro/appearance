@@ -5,8 +5,8 @@
 
 namespace shared_ui::qt {
 
-// Sits on the host's drawing surface. Only the host knows how to resolve a
-// square or a card, and only the host can decide what an activation means.
+/// Sits on the host's drawing surface. Only the host knows how to resolve a
+/// square or a card, and only the host can decide what an activation means.
 class learning_spotlight final : public QWidget {
     Q_OBJECT
 public:

@@ -1,5 +1,5 @@
+#include "appearance/appearance_editor.hpp"
 #include "include/shared_ui_tests.hpp"
-#include "shared_ui/qt/appearance_editor.hpp"
 
 #include <QAbstractButton>
 #include <QAccessible>
