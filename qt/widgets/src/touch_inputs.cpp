@@ -17,11 +17,11 @@
 
 namespace shared_ui::qt {
 touch_choice::touch_choice(
-    QStringList options, const touch_choice_style style, QWidget* parent
+    const QStringList& options, const touch_choice_style style, QWidget* parent
 )
     : QWidget(parent)
-    , options_(std::move(options))
     , style_(style) {
+    set_options(options);
     setFocusPolicy(Qt::StrongFocus);
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
     stretch_ = style == touch_choice_style::steps;

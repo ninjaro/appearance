@@ -23,7 +23,7 @@ class touch_choice final : public QWidget {
     Q_OBJECT
 public:
     explicit touch_choice(
-        QStringList options = {},
+        const QStringList& options = {},
         touch_choice_style style = touch_choice_style::segmented,
         QWidget* parent = nullptr
     );
