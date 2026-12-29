@@ -563,7 +563,7 @@ integration acceptance. Existing application visual variants are not retired by
 this library's limited component catalogue.
 
 Optional Rasterflow graphics
----------------------------
+----------------------------
 
 The separate ``graphics:qt`` artifact exports
 ``shared_ui::graphics__qt`` (library ``shared_ui_graphics_qt``). Its dependencies
