@@ -118,8 +118,10 @@ item_geometry deck_geometry_for(
         std::lerp(local.height(), local.width(), fraction)
     );
     const qreal room = 2.0 * result.jitter_limit + 4.0;
-    const qreal scale = std::min({ 1.0, (inner.width() - room) / shown.width(),
-                                   (inner.height() - room) / shown.height() });
+    const qreal scale = std::min(
+        { 1.0, (inner.width() - room) / shown.width(),
+          (inner.height() - room) / shown.height() }
+    );
     const QSizeF item = local * std::max(0.0, scale);
     result.item = QRectF(
         inner.center() - QPointF(item.width() / 2.0, item.height() / 2.0), item
@@ -197,16 +199,19 @@ namespace {
 
     private:
         const item_scene& scene;
-        void paint_slot_frame(QPainter& painter, const item_geometry& geometry)
-            const;
+        void paint_slot_frame(
+            QPainter& painter, const item_geometry& geometry
+        ) const;
         void paint_piping_frame(
             QPainter& painter, const item_geometry& geometry,
             const QColor& fill, const QColor& border
         ) const;
-        void paint_deck_frame(QPainter& painter, const item_geometry& geometry)
-            const;
-        void paint_deck_marks(QPainter& painter, const item_geometry& geometry)
-            const;
+        void paint_deck_frame(
+            QPainter& painter, const item_geometry& geometry
+        ) const;
+        void paint_deck_marks(
+            QPainter& painter, const item_geometry& geometry
+        ) const;
         void draw_item_mat(
             QPainter& painter, const QRectF& item_rect, qreal layout_rotation,
             qreal rotation_deg, const QPointF& offset, bool top_item
@@ -470,7 +475,8 @@ namespace {
         painter.setRenderHint(QPainter::Antialiasing, true);
         const bool failed = scene.tone == item_tone::negative;
         // Header: legend and tags at the start, position or ordinal at the end.
-        const QFont legend = touch_font(t, 11, QFont::Medium, touch_face::mono, 0.14);
+        const QFont legend
+            = touch_font(t, 11, QFont::Medium, touch_face::mono, 0.14);
         const QFontMetricsF legend_metrics(legend);
         const qreal header_y = frame.top() + 10;
         qreal right = frame.right() - 12;
@@ -489,7 +495,8 @@ namespace {
             );
             right = circle.left() - 8;
         } else if (!scene.trailing_legend.isEmpty()) {
-            const QFont trailing = touch_font(t, 11, QFont::Medium, touch_face::mono);
+            const QFont trailing
+                = touch_font(t, 11, QFont::Medium, touch_face::mono);
             const qreal w = QFontMetricsF(trailing).horizontalAdvance(
                 scene.trailing_legend
             );
@@ -530,7 +537,8 @@ namespace {
             x += size.width() + 6;
         }
         if (!marks.center_tag.isEmpty()) {
-            const QFont font = touch_font(t, 12, QFont::Bold, touch_face::mono, 0.2);
+            const QFont font
+                = touch_font(t, 12, QFont::Bold, touch_face::mono, 0.2);
             const QFontMetricsF metrics(font);
             const QSizeF size(
                 metrics.horizontalAdvance(marks.center_tag) + 20,
@@ -561,7 +569,8 @@ namespace {
                 marks.status, touch_tag_style::accent
             );
         } else if (band == 0 && !marks.live.isEmpty()) {
-            const QFont font = touch_font(t, 11, QFont::Medium, touch_face::mono, 0.14);
+            const QFont font
+                = touch_font(t, 11, QFont::Medium, touch_face::mono, 0.14);
             const QFontMetricsF metrics(font);
             const qreal y = bottom - 10 - metrics.height();
             painter.setPen(Qt::NoPen);
@@ -579,8 +588,10 @@ namespace {
             );
         }
         if (band == 0 && !marks.figure.isEmpty()) {
-            const QFont caption = touch_font(t, 10, QFont::Medium, touch_face::mono, 0.14);
-            const QFont figure = touch_font(t, 20, QFont::DemiBold, touch_face::mono);
+            const QFont caption
+                = touch_font(t, 10, QFont::Medium, touch_face::mono, 0.14);
+            const QFont figure
+                = touch_font(t, 20, QFont::DemiBold, touch_face::mono);
             const QFontMetricsF caption_metrics(caption);
             const QFontMetricsF figure_metrics(figure);
             const qreal caption_width = marks.figure_caption.isEmpty()
@@ -622,7 +633,8 @@ namespace {
                 painter.fillRect(strip, t.surface);
                 const QFont caption
                     = touch_font(t, 9, QFont::DemiBold, touch_face::mono, 0.14);
-                const QFont line = touch_font(t, 12, QFont::Normal, touch_face::mono);
+                const QFont line
+                    = touch_font(t, 12, QFont::Normal, touch_face::mono);
                 const QFontMetricsF caption_metrics(caption);
                 const QFontMetricsF line_metrics(line);
                 const qreal block
@@ -670,8 +682,10 @@ namespace {
                 }
                 const qreal end
                     = strip.right() - std::max(12, marks.band_end_reserve);
-                const QFont line = touch_font(t, 15, QFont::Normal, touch_face::mono);
-                const QFont emphasis = touch_font(t, 18, QFont::Bold, touch_face::mono);
+                const QFont line
+                    = touch_font(t, 15, QFont::Normal, touch_face::mono);
+                const QFont emphasis
+                    = touch_font(t, 18, QFont::Bold, touch_face::mono);
                 const QFont note = touch_font(t, 12);
                 const QFontMetricsF line_metrics(line);
                 const QFontMetricsF note_metrics(note);

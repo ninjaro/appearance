@@ -17,10 +17,10 @@ namespace {
         QColor fill;
         QColor edge;
         QColor ink;
-        qreal pixels;
-        int weight;
-        qreal tracking;
-        qreal radius;
+        qreal pixels {};
+        int weight {};
+        qreal tracking {};
+        qreal radius {};
         QMarginsF padding;
     };
 

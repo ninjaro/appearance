@@ -27,10 +27,11 @@ public:
     /// Read the saved preference. Unknown or absent codes resolve to English.
     [[nodiscard]] QString preference() const;
     /// Persist a supported language. On success a changed choice queues a
-    /// request for the host to apply it when safe. Returns false on write failure
-    /// or an unsupported code.
+    /// request for the host to apply it when safe. Returns false on write
+    /// failure or an unsupported code.
     bool select(const QString& code);
-    /// Install catalogs for the saved preference, using English for missing strings.
+    /// Install catalogs for the saved preference, using English for missing
+    /// strings.
     void apply();
     void defer(QWidget* parent) const;
 

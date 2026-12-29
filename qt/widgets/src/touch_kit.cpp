@@ -230,7 +230,7 @@ void prepare_touch_application(const material value) {
         != material::system) {
         // Qt's Android style paints the platform's light theme assets and
         // ignores most of the palette; Fusion draws native controls from it.
-        if (app->style()->name().compare(
+        if (QApplication::style()->name().compare(
                 QStringLiteral("fusion"), Qt::CaseInsensitive
             )
             != 0)
@@ -393,7 +393,7 @@ void touch_panel::paintEvent(QPaintEvent*) {
                 QColor(0, 0, 0, 6 + i * 4)
             );
         }
-        const QColor fill = property("touch_fill").value<QColor>();
+        const auto fill = property("touch_fill").value<QColor>();
         painter.fillRect(box, fill.isValid() ? fill : t.ground);
         painter.setPen(QPen(t.line, 1.0));
         painter.drawLine(QPointF(0, 0.5), QPointF(box.right(), 0.5));

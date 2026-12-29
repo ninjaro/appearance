@@ -24,9 +24,9 @@ void paint_raster_image(
     Qt::Alignment alignment = Qt::AlignCenter
 );
 
-/// Displays only the binding's current strict-coverage image. No source loading,
-/// renderer, QPixmap conversion or retained raster cache. Inherits scoped
-/// Appearance palette/material; host placeholders and semantic names are
+/// Displays only the binding's current strict-coverage image. No source
+/// loading, renderer, QPixmap conversion or retained raster cache. Inherits
+/// scoped Appearance palette/material; host placeholders and semantic names are
 /// optional.
 class svg_image_view final : public QWidget {
     Q_OBJECT

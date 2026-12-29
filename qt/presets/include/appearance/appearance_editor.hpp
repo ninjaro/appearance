@@ -87,9 +87,9 @@ public:
 
     [[nodiscard]] QString selected_family() const { return selected_; }
 
-    /// IDs are editor-local, monotonic, and must accompany asynchronous replies.
-    /// One save may be in flight; edits remain allowed. Stale replies are
-    /// ignored.
+    /// IDs are editor-local, monotonic, and must accompany asynchronous
+    /// replies. One save may be in flight; edits remain allowed. Stale replies
+    /// are ignored.
     void report_saved(quint64 id);
     void report_save_failed(
         quint64 id, const QString& message, const QString& details

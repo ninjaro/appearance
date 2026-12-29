@@ -26,17 +26,17 @@ namespace editor_detail {
     public:
         enum class shape { card, plain_card, row };
 
-        option_card(const shape form, QWidget* parent);
+        option_card(shape form, QWidget* parent);
 
         void set_content(
             const QString& title, const QString& note,
-            const QString& badge = {}, const bool badge_strong = false,
-            const QString& trailing = {}, const bool trailing_live = true
+            const QString& badge = {}, bool badge_strong = false,
+            const QString& trailing = {}, bool trailing_live = true
         );
 
         void set_look(
-            const material_tokens& tokens, const material shown,
-            const bool touch, const QColor& ground
+            const material_tokens& tokens, material shown, bool touch,
+            const QColor& ground
         );
 
         [[nodiscard]] QSize sizeHint() const override;
@@ -77,13 +77,11 @@ namespace editor_detail {
 
     class command_button final : public QPushButton {
     public:
-        command_button(
-            const QString& text, const button_kind kind, QWidget* parent
-        );
+        command_button(const QString& text, button_kind kind, QWidget* parent);
 
         void set_look(
-            const material_tokens& tokens, const material shown,
-            const bool touch, const QColor& ground
+            const material_tokens& tokens, material shown, bool touch,
+            const QColor& ground
         );
 
         [[nodiscard]] QSize sizeHint() const override;
@@ -111,15 +109,13 @@ public:
     };
 
     editor_notice(
-        const status_kind kind, const QString& heading, const QString& text,
+        status_kind kind, const QString& heading, const QString& text,
         const QList<command>& commands, QWidget* parent
     );
 
     [[nodiscard]] QString text() const;
 
-    void set_look(
-        const material_tokens& tokens, const material shown, const bool touch
-    );
+    void set_look(const material_tokens& tokens, material shown, bool touch);
 
 protected:
     void paintEvent(QPaintEvent*) override;

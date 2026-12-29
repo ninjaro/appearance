@@ -23,13 +23,14 @@ void install_decorations(const decorations& provider);
 /// Return null when the host uses native presentation without a provider.
 const decorations* installed_decorations();
 
-/// GUI-thread material selection shared by hosts that follow the application style.
+/// GUI-thread material selection shared by hosts that follow the application
+/// style.
 class visual_style final : public QObject {
     Q_OBJECT
 public:
     static visual_style& instance();
 
-    material current() const { return current_; }
+    [[nodiscard]] material current() const { return current_; }
 
     void select(material value);
     static QWidget* picker(QWidget* parent);

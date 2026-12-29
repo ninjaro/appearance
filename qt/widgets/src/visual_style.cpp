@@ -15,10 +15,9 @@ namespace {
     const decorations* skin = nullptr;
 
     QSettings preferences() {
-        return QSettings(
-            QSettings::IniFormat, QSettings::UserScope,
-            QStringLiteral("ninjaro"), QCoreApplication::applicationName()
-        );
+        return { QSettings::IniFormat, QSettings::UserScope,
+                 QStringLiteral("ninjaro"),
+                 QCoreApplication::applicationName() };
     }
 
     QString title() {

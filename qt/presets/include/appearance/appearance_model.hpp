@@ -101,7 +101,8 @@ public:
         bool visible, const QString& visibility
     );
 
-    /// Changes resolution constraints without rewriting saved or edited choices.
+    /// Changes resolution constraints without rewriting saved or edited
+    /// choices.
     void set_presentation(material fallback, platform_profile profile);
     [[nodiscard]] material presentation_material() const;
 

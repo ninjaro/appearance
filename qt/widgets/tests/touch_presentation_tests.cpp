@@ -360,6 +360,7 @@ void shared_ui_tests::touch_scope_ignores_helper_children() {
 
     struct counter final : QObject {
         int restyles = 0;
+
         bool eventFilter(QObject*, QEvent* event) override {
             if (event->type() == QEvent::StyleChange
                 || event->type() == QEvent::PaletteChange)
@@ -367,6 +368,7 @@ void shared_ui_tests::touch_scope_ignores_helper_children() {
             return false;
         }
     } changes;
+
     slider->installEventFilter(&changes);
     for (int i = 0; i < 5; ++i) {
         delete new QObject(&root);
@@ -403,7 +405,9 @@ void shared_ui_tests::touch_scope_follows_runtime_text_scale() {
     fixed_font.setPixelSize(31);
     fixed->setFont(fixed_font);
     inner.addWidget(fixed);
-    apply_presentation(*shell, { material::slate, platform_profile::android, {} });
+    apply_presentation(
+        *shell, { material::slate, platform_profile::android, {} }
+    );
     window.show();
     QVERIFY(QTest::qWaitForWindowExposed(&window));
     const qreal base = size(QApplication::font());

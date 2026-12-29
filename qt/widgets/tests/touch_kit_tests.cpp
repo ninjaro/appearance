@@ -6,13 +6,13 @@
 
 #include <QAccessible>
 #include <QAction>
+#include <QBoxLayout>
 #include <QGuiApplication>
 #include <QScrollBar>
 #include <QScroller>
 #include <QStyle>
 #include <QStyleHints>
 #include <QtTest>
-#include <QBoxLayout>
 
 using namespace shared_ui::qt;
 
@@ -162,9 +162,9 @@ void shared_ui_tests::touch_controls_choose_switch_and_step() {
     QCOMPARE(stepper->value(), 2.0);
     QCOMPARE(stepped.size(), 1);
     QVERIFY(more->isEnabled());
-    for (auto* widget : { static_cast<QWidget*>(choice),
-                          static_cast<QWidget*>(toggle),
-                          static_cast<QWidget*>(stepper) })
+    for (auto* widget :
+         { static_cast<QWidget*>(choice), static_cast<QWidget*>(toggle),
+           static_cast<QWidget*>(stepper) })
         QVERIFY(!widget->grab().isNull());
 }
 
@@ -172,7 +172,8 @@ void shared_ui_tests::touch_nav_bar_reports_page_changes_once() {
     QWidget root;
     scoped(root, material::slate);
     auto* bar = new touch_nav_bar(&root);
-    auto* monitor = bar->add_item(touch_icon::monitor, QStringLiteral("Monitor"));
+    auto* monitor
+        = bar->add_item(touch_icon::monitor, QStringLiteral("Monitor"));
     auto* streams = bar->add_item(touch_icon::grid, QStringLiteral("Streams"));
     auto* logs = bar->add_item(touch_icon::list, QStringLiteral("Logs"));
     root.resize(360, 80);
@@ -216,10 +217,12 @@ void shared_ui_tests::touch_nav_bar_reports_page_changes_once() {
 void shared_ui_tests::touch_text_scale_follows_reader_preference() {
     QWidget root;
     scoped(root, material::slate);
-    auto* body = new touch_label(QStringLiteral("Body"), touch_type::body,
-                                 touch_ink::text, &root);
-    auto* title = new touch_label(QStringLiteral("Title"), touch_type::heading,
-                                  touch_ink::text, &root);
+    auto* body = new touch_label(
+        QStringLiteral("Body"), touch_type::body, touch_ink::text, &root
+    );
+    auto* title = new touch_label(
+        QStringLiteral("Title"), touch_type::heading, touch_ink::text, &root
+    );
     root.show();
     QCOMPARE(touch_text_scale(), 1.0);
     QCOMPARE(body->font().pixelSize(), 15);
@@ -231,8 +234,13 @@ void shared_ui_tests::touch_text_scale_follows_reader_preference() {
     // A wide label steps back toward its unscaled size, never below it.
     const QFont grown = touch_font(touch_tokens_for(root), 15);
     QCOMPARE(grown.pixelSize(), 20);
-    QCOMPARE(fit_touch_font(grown, QStringLiteral("Next: deck"), 1, 15).pixelSize(), 15);
-    QCOMPARE(fit_touch_font(grown, QStringLiteral("Go"), 400, 15).pixelSize(), 20);
+    QCOMPARE(
+        fit_touch_font(grown, QStringLiteral("Next: deck"), 1, 15).pixelSize(),
+        15
+    );
+    QCOMPARE(
+        fit_touch_font(grown, QStringLiteral("Go"), 400, 15).pixelSize(), 20
+    );
     // Shown labels restyle at once; body text scales fully, large type
     // grows by what 18 px gains.
     QCOMPARE(body->font().pixelSize(), 20);
@@ -517,16 +525,19 @@ void shared_ui_tests::touch_action_sheet_runs_actions_after_closing() {
     sheet->open();
     emit sheet->dismissed();
     QVERIFY(!sheet->is_open());
+
     // Back closes the open sheet before the host page sees the key.
     struct back_counter final : QObject {
         int seen = 0;
+
         bool eventFilter(QObject*, QEvent* event) override {
             if (event->type() == QEvent::KeyPress
-                && static_cast<QKeyEvent*>(event)->key() == Qt::Key_Back)
+                && dynamic_cast<QKeyEvent*>(event)->key() == Qt::Key_Back)
                 ++seen;
             return false;
         }
     } host_keys;
+
     host.installEventFilter(&host_keys);
     auto* opener = new touch_button(
         QStringLiteral("Game"), touch_button_style::icon, &host
@@ -543,4 +554,3 @@ void shared_ui_tests::touch_action_sheet_runs_actions_after_closing() {
     QCOMPARE(QApplication::focusWidget(), opener);
     QVERIFY(!touch_keyboard_focus(*opener));
 }
-

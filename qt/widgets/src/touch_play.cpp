@@ -192,8 +192,10 @@ void touch_hud::paintEvent(QPaintEvent*) {
     const qreal edge = top_edge_ ? 0.5 : height() - 0.5;
     painter.drawLine(QPointF(0, edge), QPointF(width(), edge));
 
-    const QFont caption = touch_font(t, 9, QFont::Medium, touch_face::mono, 0.16);
-    const QFont value = touch_font(t, compact_ ? 14 : 16, QFont::Medium, touch_face::mono);
+    const QFont caption
+        = touch_font(t, 9, QFont::Medium, touch_face::mono, 0.16);
+    const QFont value
+        = touch_font(t, compact_ ? 14 : 16, QFont::Medium, touch_face::mono);
     const QFontMetricsF caption_metrics(caption);
     const QFontMetricsF value_metrics(value);
     const qreal gap = compact_ ? 20 : 16;
@@ -240,7 +242,8 @@ void touch_hud::paintEvent(QPaintEvent*) {
             const qreal h = compact_ ? 32 : 40;
             const QRectF box(right - w, (height() - h) / 2.0, w, h);
             if (held) {
-                painter.setPen(QPen(touch_alpha(t.text, 0.4), 1.0, Qt::DashLine)
+                painter.setPen(
+                    QPen(touch_alpha(t.text, 0.4), 1.0, Qt::DashLine)
                 );
                 painter.setBrush(Qt::NoBrush);
             } else {
@@ -270,7 +273,8 @@ void touch_hud::paintEvent(QPaintEvent*) {
         }
     }
     if (compact_ && !title_.isEmpty()) {
-        const QFont title_font = touch_font(t, 11, QFont::Medium, touch_face::mono, 0.14);
+        const QFont title_font
+            = touch_font(t, 11, QFont::Medium, touch_face::mono, 0.14);
         const qreal w = QFontMetricsF(title_font).horizontalAdvance(title_);
         painter.setFont(title_font);
         painter.setPen(t.muted);
@@ -525,7 +529,8 @@ void touch_target_strip::paintEvent(QPaintEvent*) {
             const QString head = done ? target.title + QStringLiteral(" ✓")
                                       : target.title + QStringLiteral(" · ")
                     + target.detail.section(QStringLiteral(" · "), 0, 0);
-            const QFont small = touch_font(t, 10, QFont::Normal, touch_face::mono);
+            const QFont small
+                = touch_font(t, 10, QFont::Normal, touch_face::mono);
             const QFont figure = fit_touch_font(
                 touch_font(
                     t, current ? 20 : 15,

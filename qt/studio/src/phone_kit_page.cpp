@@ -241,9 +241,7 @@ namespace {
             return screen_.data();
         }
 
-        [[nodiscard]] QWidget* focus_target() const override {
-            return choice_;
-        }
+        [[nodiscard]] QWidget* focus_target() const override { return choice_; }
 
         void apply(const scenario& s) override {
             // The kit is phone-only: whatever the Studio's profile, the

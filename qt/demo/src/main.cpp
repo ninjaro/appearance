@@ -91,7 +91,7 @@ int main(int argc, char** argv) {
     window.resize(480, 340);
     window.show();
     if (parser.isSet("check")) {
-        application.processEvents();
+        QApplication::processEvents();
         error->setChecked(true);
         const bool valid = section->row_count() == 3
             && section->field(0) == name && count->value() == 16
@@ -101,5 +101,5 @@ int main(int argc, char** argv) {
                   << (valid ? "verified" : "failed") << '\n';
         return valid ? 0 : 1;
     }
-    return application.exec();
+    return QApplication::exec();
 }

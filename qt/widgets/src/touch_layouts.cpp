@@ -15,6 +15,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <ranges>
+#include <utility>
 
 namespace shared_ui::qt {
 touch_top_bar::touch_top_bar(const QString& title, QWidget* parent)
@@ -46,7 +48,9 @@ void touch_top_bar::set_wordmark(
 ) {
     const auto tokens = touch_tokens_for(*this);
     title_->setTextFormat(Qt::RichText);
-    title_->set_custom_font(touch_font(tokens, 22, QFont::Bold, touch_face::sans, -0.01));
+    title_->set_custom_font(
+        touch_font(tokens, 22, QFont::Bold, touch_face::sans, -0.01)
+    );
     title_->setText(QStringLiteral("%1<span style=\"color:%2\">%3</span>%4")
                         .arg(
                             lead.toHtmlEscaped(), tokens.accent.name(),
@@ -310,12 +314,12 @@ void touch_list_row::paintEvent(QPaintEvent*) {
         );
         right -= w + 14;
     }
-    for (auto it = tags_.crbegin(); it != tags_.crend(); ++it) {
-        const QSizeF size = touch_tag_size(t, *it, tag_style_);
+    for (const auto& tag : std::views::reverse(std::as_const(tags_))) {
+        const QSizeF size = touch_tag_size(t, tag, tag_style_);
         paint_touch_tag(
             painter, t,
             QPointF(right - size.width(), (height() - size.height()) / 2.0),
-            *it, tag_style_
+            tag, tag_style_
         );
         right -= size.width() + 8;
     }
@@ -330,7 +334,8 @@ void touch_list_row::paintEvent(QPaintEvent*) {
             title_metrics.elidedText(text(), Qt::ElideRight, available)
         );
     } else {
-        const QFont sub_font = touch_font(t, 12, QFont::Normal, touch_face::mono);
+        const QFont sub_font
+            = touch_font(t, 12, QFont::Normal, touch_face::mono);
         const QFontMetricsF sub_metrics(sub_font);
         const qreal block = title_metrics.height() + 3 + sub_metrics.height();
         const qreal top = (height() - block) / 2.0;
@@ -360,9 +365,9 @@ void touch_list_row::paintEvent(QPaintEvent*) {
 namespace {
     class radio_row final : public QAbstractButton {
     public:
-        radio_row(const QString& text, const QString& hint, QWidget* parent)
+        radio_row(const QString& text, QString hint, QWidget* parent)
             : QAbstractButton(parent)
-            , hint_(hint) {
+            , hint_(std::move(hint)) {
             setText(text);
             setCheckable(true);
             setAutoExclusive(true);
@@ -401,7 +406,8 @@ namespace {
             }
             qreal right = width();
             if (!hint_.isEmpty()) {
-                const QFont font = touch_font(t, 12, QFont::Normal, touch_face::mono);
+                const QFont font
+                    = touch_font(t, 12, QFont::Normal, touch_face::mono);
                 const qreal w = QFontMetricsF(font).horizontalAdvance(hint_);
                 painter.setFont(font);
                 painter.setPen(t.muted);
@@ -476,7 +482,7 @@ void touch_radio_list::set_current(const int index) {
 
 void touch_radio_list::refresh() {
     for (int i = 0; i < rows_.size(); ++i) {
-        auto* row = static_cast<radio_row*>(rows_.at(i));
+        auto* row = dynamic_cast<radio_row*>(rows_.at(i));
         const QSignalBlocker blocker(row);
         row->setChecked(i == current_);
         row->set_last(
@@ -560,7 +566,8 @@ void touch_deck_card::paintEvent(QPaintEvent*) {
     const QFontMetricsF sub_metrics(sub_font);
     const bool wrap = height() > 90;
     const qreal tag_height
-        = touch_tag_size(t, QStringLiteral("X"), touch_tag_style::solid).height();
+        = touch_tag_size(t, QStringLiteral("X"), touch_tag_style::solid)
+              .height();
     const qreal line = std::max(name_metrics.height(), tag_height);
     const qreal block
         = line + (wrap ? tag_height + 6 : 0) + 5 + sub_metrics.height();
@@ -965,9 +972,7 @@ void touch_empty_state::paintEvent(QPaintEvent*) {
     painter.setPen(QPen(t.line, 1.0));
     painter.setBrush(t.raised);
     painter.drawEllipse(disc.adjusted(0.5, 0.5, -0.5, -0.5));
-    paint_touch_icon(
-        painter, icon_, disc.adjusted(22, 22, -22, -22), t.muted
-    );
+    paint_touch_icon(painter, icon_, disc.adjusted(22, 22, -22, -22), t.muted);
 }
 
 touch_stat_tile::touch_stat_tile(const bool big, QWidget* parent)
@@ -1141,9 +1146,8 @@ void touch_value_grid::paintEvent(QPaintEvent*) {
     const QFont value = touch_font(t, 13, QFont::Medium, touch_face::mono);
     for (int i = 0; i < cells_.size(); ++i) {
         const auto& cell = cells_.at(i);
-        const QRectF box(
-            (i % columns_) * (w + gap), (i / columns_) * 54.0, w, 50
-        );
+        const int row = i / columns_;
+        const QRectF box((i % columns_) * (w + gap), row * 54.0, w, 50);
         if (!cell.quiet) {
             painter.setPen(Qt::NoPen);
             painter.setBrush(t.raised);
@@ -1157,8 +1161,7 @@ void touch_value_grid::paintEvent(QPaintEvent*) {
         );
         painter.setFont(value);
         painter.setPen(
-            cell.tone > 0 ? t.positive
-                          : (cell.tone < 0 ? t.negative : t.muted)
+            cell.tone > 0 ? t.positive : (cell.tone < 0 ? t.negative : t.muted)
         );
         painter.drawText(
             box.adjusted(0, box.height() / 2, 0, -5),
@@ -1219,8 +1222,9 @@ void touch_record_row::paintEvent(QPaintEvent*) {
     const qreal right = width() - inset_;
     const QFont title = touch_font(t, 15, QFont::DemiBold);
     const QFont figures = touch_font(t, 12, QFont::Normal, touch_face::mono);
-    const QFont detail = mono_detail_ ? touch_font(t, 12, QFont::Normal, touch_face::mono)
-                                      : touch_font(t, 12);
+    const QFont detail = mono_detail_
+        ? touch_font(t, 12, QFont::Normal, touch_face::mono)
+        : touch_font(t, 12);
     const QFontMetricsF title_metrics(title);
     const QFontMetricsF figure_metrics(figures);
     const QFontMetricsF detail_metrics(detail);

@@ -17,10 +17,10 @@
 
 namespace shared_ui::qt {
 touch_choice::touch_choice(
-    const QStringList& options, const touch_choice_style style, QWidget* parent
+    QStringList options, const touch_choice_style style, QWidget* parent
 )
     : QWidget(parent)
-    , options_(options)
+    , options_(std::move(options))
     , style_(style) {
     setFocusPolicy(Qt::StrongFocus);
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
@@ -77,12 +77,9 @@ qreal touch_choice::natural_width(const int index) const {
     const auto tokens = touch_tokens_for(*this);
     const QFontMetricsF metrics(option_font(tokens, true));
     const qreal text = metrics.horizontalAdvance(options_.at(index));
-    switch (style_) {
-    case touch_choice_style::filters:
+    if (style_ == touch_choice_style::filters)
         return text + 28;
-    default:
-        return std::max(72.0, text + 24);
-    }
+    return std::max(72.0, text + 24);
 }
 
 QList<QRectF> touch_choice::segments() const {

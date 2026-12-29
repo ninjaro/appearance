@@ -9,8 +9,11 @@
 #include <QMessageBox>
 #include <QSettings>
 #include <QStyledItemDelegate>
+#include <QThread>
 #include <QTimer>
 #include <QTranslator>
+
+#include <algorithm>
 
 namespace shared_ui::qt {
 namespace {
@@ -25,10 +28,9 @@ namespace {
                                             { "de", "Deutsch" } };
 
     bool supported(const QString& code) {
-        for (const auto& language : languages)
-            if (code == QLatin1String(language.code))
-                return true;
-        return false;
+        return std::ranges::any_of(languages, [&code](const auto& language) {
+            return code == QLatin1String(language.code);
+        });
     }
 
     QSettings settings(const QString& application) {
@@ -110,6 +112,7 @@ void localization::apply() {
 }
 
 void localization::defer(QWidget* parent) const {
+    Q_ASSERT(QThread::currentThread() == thread());
     QMessageBox::information(
         parent, tr("Language"),
         tr("Language saved. Reopen the application to use it without "

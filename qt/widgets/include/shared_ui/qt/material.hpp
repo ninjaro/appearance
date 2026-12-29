@@ -88,8 +88,8 @@ struct material_tokens {
     int radius = 3;
 };
 
-/// Materials offered on @p profile, System first. Without a provider only System
-/// is offered.
+/// Materials offered on @p profile, System first. Without a provider only
+/// System is offered.
 [[nodiscard]] QList<material> materials_for(platform_profile profile);
 
 [[nodiscard]] bool material_available(material value, platform_profile profile);

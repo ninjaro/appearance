@@ -130,7 +130,7 @@ bool learning_spotlight::eventFilter(QObject* object, QEvent* e) {
     case QEvent::KeyPress:
     case QEvent::KeyRelease:
     case QEvent::ShortcutOverride: {
-        const auto key = static_cast<QKeyEvent*>(e)->key();
+        const auto key = dynamic_cast<QKeyEvent*>(e)->key();
         if (key == Qt::Key_Back || key == Qt::Key_Escape || key == Qt::Key_Tab
             || key == Qt::Key_Backtab)
             return false;
@@ -146,7 +146,7 @@ bool learning_spotlight::event(QEvent* e) {
     switch (e->type()) {
     case QEvent::MouseButtonPress:
     case QEvent::MouseButtonDblClick: {
-        auto* mouse = static_cast<QMouseEvent*>(e);
+        auto* mouse = dynamic_cast<QMouseEvent*>(e);
         pressed_
             = isVisible() && isEnabled() && mouse->button() == Qt::LeftButton
             ? hit(mouse->position())
@@ -155,12 +155,12 @@ bool learning_spotlight::event(QEvent* e) {
     }
     case QEvent::MouseMove: {
         if (pressed_ >= 0
-            && hit(static_cast<QMouseEvent*>(e)->position()) != pressed_)
+            && hit(dynamic_cast<QMouseEvent*>(e)->position()) != pressed_)
             pressed_ = -1;
         return true;
     }
     case QEvent::MouseButtonRelease: {
-        auto* mouse = static_cast<QMouseEvent*>(e);
+        auto* mouse = dynamic_cast<QMouseEvent*>(e);
         if (mouse->button() == Qt::LeftButton)
             release(mouse->position());
         return true;
@@ -168,11 +168,13 @@ bool learning_spotlight::event(QEvent* e) {
     case QEvent::TouchBegin:
     case QEvent::TouchUpdate:
     case QEvent::TouchEnd: {
-        auto* touch = static_cast<QTouchEvent*>(e);
+        auto* touch = dynamic_cast<QTouchEvent*>(e);
         e->accept();
-        if (!isVisible() || !isEnabled() || touch->points().size() != 1)
+        if (!isVisible() || !isEnabled() || touch->points().size() != 1) {
             pressed_ = -1;
-        else if (e->type() == QEvent::TouchBegin)
+            return true;
+        }
+        if (e->type() == QEvent::TouchBegin)
             pressed_ = hit(touch->points().front().position());
         else if (e->type() == QEvent::TouchEnd)
             release(touch->points().front().position());
@@ -192,7 +194,7 @@ bool learning_spotlight::event(QEvent* e) {
         break;
     case QEvent::ShortcutOverride:
     case QEvent::KeyPress: {
-        auto* key = static_cast<QKeyEvent*>(e);
+        auto* key = dynamic_cast<QKeyEvent*>(e);
         const int code = key->key();
         if (code == Qt::Key_Back || code == Qt::Key_Escape
             || code == Qt::Key_Tab || code == Qt::Key_Backtab)

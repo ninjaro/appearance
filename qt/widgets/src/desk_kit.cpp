@@ -35,7 +35,7 @@ namespace {
         return t;
     }
 
-    QRectF inner(const QWidget& widget) { return QRectF(widget.rect()); }
+    QRectF inner(const QWidget& widget) { return { widget.rect() }; }
 } // namespace
 
 desk_tokens desk_tokens_for(
@@ -178,7 +178,6 @@ int desk_button::padding_px() const {
     case desk_button_size::small:
         return primary ? 18 : 16;
     case desk_button_size::compact:
-        return 14;
     case desk_button_size::mini:
         return 14;
     }
