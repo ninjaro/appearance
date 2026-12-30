@@ -4,6 +4,6 @@
   "ecosystem_ref": "a541c074cae69aa5949e8d312e0a9f17409ae5c5",
   "thin_tool_repository": "ninecosystem/ecosystem",
   "thin_tool_sha": "a541c074cae69aa5949e8d312e0a9f17409ae5c5",
-  "thin_apt_packages": "qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools libclang-rt-23-dev",
+  "thin_apt_packages": "qt6-base-dev qt6-svg-dev qt6-svg-plugins qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools libclang-rt-23-dev",
   "thin_coverage": true
 }

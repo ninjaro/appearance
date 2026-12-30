@@ -31,7 +31,7 @@ jobs:
       tool-repository: ninecosystem/ecosystem
       tool-sha: a541c074cae69aa5949e8d312e0a9f17409ae5c5
       consumers: >-
-        [{"name":"shared-ui","path":".","apt":"qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools libclang-rt-23-dev","red_probe":""}]
+        [{"name":"shared-ui","path":".","apt":"qt6-base-dev qt6-svg-dev qt6-svg-plugins qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools libclang-rt-23-dev","red_probe":""}]
   pages:
     needs: ecosystem
     permissions:
